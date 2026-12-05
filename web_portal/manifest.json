@@ -1,0 +1,86 @@
+{
+  "version": "V61.5",
+  "timestamp": "2026-12-05T03:30:20.577695",
+  "environment": "LOCAL_CPU",
+  "hardware_device": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel (8 threads)",
+  "pytorch_version": "2.15.0+cpu",
+  "seed": 42,
+  "n_folds": 5,
+  "leak_free": true,
+  "gold58_fold_sha256": "b271fbd766b2e87e10517c5b352ec63735c213e3fe62c7053fcf8b7eea2e6b3f",
+  "cohort": {
+    "n_total": 258,
+    "n_gold": 58,
+    "n_nongold": 200,
+    "n_test": 3
+  },
+  "label_source": "1stPlace_Agentic_SoftLabels",
+  "accepted_backbones": [
+    "efficientnet_b0",
+    "convnext_tiny",
+    "densenet121",
+    "efficientnet_v2_s"
+  ],
+  "rejected_techniques": [
+    "swin_t",
+    "random_hflip",
+    "duplicate_seed",
+    "roi_only",
+    "gold58_weight_tuning",
+    "nested_oof_distill",
+    "3d_cnn_i3d"
+  ],
+  "per_backbone_gold_auc": {
+    "efficientnet_b0": 0.6981,
+    "convnext_tiny": 0.7019,
+    "densenet121": 0.7019,
+    "efficientnet_v2_s": 0.6434
+  },
+  "ensemble_raw_metrics": {
+    "gold_auc": 0.7241,
+    "macro_f1": 0.3112,
+    "macro_recall": 0.2393,
+    "log_loss": 0.5989,
+    "per_class_auc": {
+      "ACL": 0.7194,
+      "MCL": 0.585,
+      "Medial Meniscus": 0.7861,
+      "Lateral Meniscus": 0.6186,
+      "Medial OA": 0.8124,
+      "Lateral OA": 0.7176,
+      "PF OA": 0.6654,
+      "Effusion": 0.8534,
+      "Synovitis": 0.5699,
+      "Baker's": 0.8496,
+      "Contusion": 0.7692,
+      "Fracture": 0.7431
+    }
+  },
+  "calibrated_final_metrics": {
+    "gold_auc": 0.7246,
+    "macro_f1": 0.4277,
+    "macro_recall": 0.3731,
+    "log_loss": 0.5418,
+    "per_class_auc": {
+      "ACL": 0.7108,
+      "MCL": 0.5964,
+      "Medial Meniscus": 0.7861,
+      "Lateral Meniscus": 0.6211,
+      "Medial OA": 0.8155,
+      "Lateral OA": 0.7137,
+      "PF OA": 0.668,
+      "Effusion": 0.8497,
+      "Synovitis": 0.5711,
+      "Baker's": 0.8551,
+      "Contusion": 0.7652,
+      "Fracture": 0.7431
+    }
+  },
+  "calibration_status": "CAL_ACCEPTED (k=0.652)",
+  "temperature_k": 0.652,
+  "gradcam_focus_ratio": 0.6005,
+  "gradcam_pass": true,
+  "submission_ok": true,
+  "submission_md5": "8d2069168c0fec295ff52ddde10bb412",
+  "total_runtime_s": 18.73
+}

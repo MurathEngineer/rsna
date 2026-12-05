@@ -1,0 +1,174 @@
+"""Merkezi yapılandırma, cross-platform yol çözümleyici ve donanım koruması."""
+
+from __future__ import annotations
+
+import os
+import platform
+import shutil
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Dict, List, Tuple
+
+TARGET_COLS: List[str] = [
+    "ACL",
+    "MCL",
+    "Medial Meniscus",
+    "Lateral Meniscus",
+    "Medial OA",
+    "Lateral OA",
+    "PF OA",
+    "Effusion",
+    "Synovitis",
+    "Baker's",
+    "Contusion",
+    "Fracture",
+]
+
+# V56 MATOZ Otorite Rolleri: Dekanlar (yüksek güven) ve Bölüm Başkanları (rehberlik alanlar)
+DEAN_PATHOLOGIES: List[str] = [
+    "Baker's",
+    "MCL",
+    "Lateral OA",
+    "Effusion",
+    "Medial OA",
+    "Lateral Meniscus",
+]
+
+CHAIR_PATHOLOGIES: List[str] = [
+    "ACL",
+    "Medial Meniscus",
+    "PF OA",
+    "Synovitis",
+    "Contusion",
+    "Fracture",
+]
+
+# Anatomik komşuluk haritası: Bölüm Başkanı -> Kendisine danışmanlık veren Dekanlar
+DEAN_TO_CHAIR_GRAPH: Dict[str, List[str]] = {
+    "ACL": ["Effusion", "MCL", "Lateral Meniscus"],
+    "Medial Meniscus": ["Medial OA", "Effusion", "MCL"],
+    "PF OA": ["Medial OA", "Lateral OA", "Effusion"],
+    "Synovitis": ["Effusion", "Baker's", "Medial OA"],
+    "Contusion": ["Effusion", "MCL", "Lateral Meniscus"],
+    "Fracture": ["Effusion", "MCL", "Medial OA"],
+}
+
+PLANES: Tuple[str, str, str] = ("Sagittal", "Coronal", "Axial")
+
+
+def detect_data_dir() -> Path:
+    """Öncelik sırası: RSNA_DATA_DIR env -> D: diski -> Kaggle -> W08 data."""
+    env_dir = os.environ.get("RSNA_DATA_DIR")
+    if env_dir and Path(env_dir).exists():
+        return Path(env_dir)
+
+    candidates = [
+        Path(r"D:\rsna-knee-abnormality-detection"),
+        Path("/kaggle/input/rsna-knee-abnormality-detection"),
+        Path("/kaggle/input/competitions/rsna-knee-abnormality-detection"),
+        Path(__file__).resolve().parents[3].parent / "W08 data",
+    ]
+    for cand in candidates:
+        if cand.exists() and (cand / "train.csv").exists():
+            return cand
+    return candidates[0]
+
+
+def detect_output_dir() -> Path:
+    """Çıktı, model ağırlıkları, CV raporları ve submission klasörü."""
+    env_out = os.environ.get("RSNA_OUT_DIR")
+    if env_out:
+        out = Path(env_out)
+    elif Path("/kaggle/working").exists():
+        out = Path("/kaggle/working/w13_outputs")
+    elif Path("D:\\").exists():
+        out = Path(r"D:\rsna_w13_artifacts")
+    else:
+        out = Path(__file__).resolve().parents[3] / "artifacts"
+    out.mkdir(parents=True, exist_ok=True)
+    return out
+
+
+def get_system_resources() -> Dict[str, float | str | int]:
+    """Windows ve Linux uyumlu güvenli RAM / Disk / CPU ölçümü (psutil gerekmez)."""
+    info: Dict[str, float | str | int] = {
+        "os": platform.system(),
+        "cpu_cores": os.cpu_count() or 4,
+        "ram_total_gb": 0.0,
+        "ram_avail_gb": 0.0,
+        "ram_used_pct": 0.0,
+    }
+    try:
+        if platform.system() == "Windows":
+            import ctypes
+
+            class MEMORYSTATUSEX(ctypes.Structure):
+                _fields_ = [
+                    ("dwLength", ctypes.c_ulong),
+                    ("dwMemoryLoad", ctypes.c_ulong),
+                    ("ullTotalPhys", ctypes.c_ulonglong),
+                    ("ullAvailPhys", ctypes.c_ulonglong),
+                    ("ullTotalPageFile", ctypes.c_ulonglong),
+                    ("ullAvailPageFile", ctypes.c_ulonglong),
+                    ("ullTotalVirtual", ctypes.c_ulonglong),
+                    ("ullAvailVirtual", ctypes.c_ulonglong),
+                    ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+                ]
+
+            stat = MEMORYSTATUSEX()
+            stat.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
+            ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat))
+            info["ram_total_gb"] = round(stat.ullTotalPhys / (1024**3), 2)
+            info["ram_avail_gb"] = round(stat.ullAvailPhys / (1024**3), 2)
+            info["ram_used_pct"] = float(stat.dwMemoryLoad)
+        elif Path("/proc/meminfo").exists():
+            mem_total, mem_avail = 0, 0
+            for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
+                if line.startswith("MemTotal:"):
+                    mem_total = int(line.split()[1])
+                elif line.startswith("MemAvailable:"):
+                    mem_avail = int(line.split()[1])
+            if mem_total > 0:
+                info["ram_total_gb"] = round(mem_total / (1024**2), 2)
+                info["ram_avail_gb"] = round(mem_avail / (1024**2), 2)
+                info["ram_used_pct"] = round(100.0 * (1.0 - mem_avail / mem_total), 1)
+    except Exception:
+        pass
+
+    try:
+        disk_path = Path("D:\\") if Path("D:\\").exists() else Path.cwd()
+        usage = shutil.disk_usage(disk_path)
+        info["disk_path"] = str(disk_path)
+        info["disk_free_gb"] = round(usage.free / (1024**3), 2)
+        info["disk_total_gb"] = round(usage.total / (1024**3), 2)
+        info["disk_used_pct"] = round(100.0 * usage.used / max(usage.total, 1), 1)
+    except Exception:
+        pass
+    return info
+
+
+@dataclass
+class W13Config:
+    """W13 proje hiperparametreleri (8 GB RAM & 4 GB VRAM güvenli varsayılanlar)."""
+
+    data_dir: Path = field(default_factory=detect_data_dir)
+    output_dir: Path = field(default_factory=detect_output_dir)
+    n_folds: int = 5
+    seed: int = 42
+    image_size: int = 224
+    slices_per_plane: int = 8
+    num_workers: int = 0  # Windows + Kaggle GDCM deadlock engelleyici (V19 dersi)
+    batch_size: int = 8  # 8 GB RAM / 4 GB VRAM güvenli
+    learning_rate: float = 3e-4
+    weight_decay: float = 2e-2
+    ema_decay: float = 0.995
+    gold_oversample: int = 12
+    advisor_min_base_weight: float = 0.82  # V56 Best Practice monotonik koruma
+    abstention_low: float = 0.38
+    abstention_high: float = 0.62
+    backbone_name: str = "efficientnet_b0"  # efficientnet_b0 | resnet18 | convnext_tiny
+    clahe_clip_limit: float = 2.0
+    clahe_tile_grid: Tuple[int, int] = (8, 8)
+    window_low_pct: float = 0.5
+    window_high_pct: float = 99.5
+    max_ram_pct: float = 82.0

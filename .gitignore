@@ -1,0 +1,33 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+rsna_w13_venv/
+.venv/
+venv/
+.pytest_cache/
+
+# Local Windows Shortcuts & Secrets (NEVER commit!)
+*.lnk
+.env
+.env.*
+.tunnel_token
+*.pem
+*.key
+
+# Large Datasets, Binary Checkpoints & Local Cache (stored on D:)
+*.pt
+*.pth
+*.onnx
+*.npz
+*.parquet
+*.dcm
+*.dicom
+*.zip
+w13_outputs/
+rsna-knee-abnormality-detection/
+rsna_raw_dicom/
+rsna_w13_artifacts/
+$RECYCLE.BIN/
+Thumbs.db
+desktop.ini

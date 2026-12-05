@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GMM Engineering · PoweredBy / SUBÜ — RSNA Diz MR CV + XAI + Çoklu Ajan Portalı (V61.5)</title>
+  <style>
+    :root {
+      --bg: #070d19; --panel: #0f172a; --card: #131f36; --border: #233352;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --emerald: #10b981;
+      --amber: #f59e0b; --rose: #ef4444; --navy: #1b365d;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar {
+      background: linear-gradient(135deg, #0b1426 0%, #112240 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+    }
+    .brand { display: flex; flex-direction: column; gap: 3px; }
+    .brand .crumb { font-size: 12px; color: var(--accent); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
+    .brand h1 { margin: 0; font-size: 20px; color: #fff; }
+    .brand .sub { font-size: 13px; color: var(--muted); }
+    .status-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: #17253d; border: 1px solid var(--border); color: var(--text);
+    }
+    .pill.online { border-color: #059669; color: #6ee7b7; background: rgba(16,185,129,0.12); }
+    .pill.offline { border-color: #b45309; color: #fcd34d; background: rgba(245,158,11,0.12); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+    .pill.online .dot { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 22px 20px 44px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 14px 16px; }
+    .kpi.ok { border-top-color: var(--emerald); }
+    .kpi .l { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+    .kpi .v { font-size: 24px; font-weight: 800; color: #fff; margin-top: 4px; }
+    .kpi .s { font-size: 12px; color: #6ee7b7; margin-top: 2px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13.5px;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .panel { display: none; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .card h3 { margin: 0 0 8px; font-size: 15.5px; color: var(--accent); }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    input[type=file], input[type=text], select, textarea {
+      background: #070d19; color: var(--text); border: 1px solid #334155; border-radius: 8px;
+      padding: 9px 12px; font-family: inherit; font-size: 13.5px;
+    }
+    textarea { width: 100%; min-height: 115px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #0284c7; color: #fff; border: none; padding: 9px 16px;
+      border-radius: 8px; font-weight: 600; font-size: 13.5px; cursor: pointer;
+    }
+    .btn:hover { background: #0369a1; text-decoration: none; }
+    .btn.emerald { background: #059669; }
+    .btn.emerald:hover { background: #047857; }
+    .btn.ghost { background: #17253d; border: 1px solid var(--border); color: #e2e8f0; }
+    .btn.ghost:hover { border-color: var(--accent); }
+    .img-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+    .img-box { background: #040812; border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
+    .img-box img { width: 100%; max-height: 270px; object-fit: contain; border-radius: 6px; }
+    .bar-row { display: grid; grid-template-columns: 140px 1fr 56px; gap: 8px; align-items: center; margin: 6px 0; font-size: 13px; }
+    .bar-track { height: 10px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); border-radius: 99px; }
+    .bar-fill.high { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.8px; margin-top: 10px; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    th { background: #081021; color: var(--accent); }
+    tr.acc { background: rgba(16,185,129,0.12); }
+    tr.rej { background: rgba(239,68,68,0.12); color: #fecaca; }
+    tr.ref { background: rgba(56,189,248,0.10); }
+    pre.out { background: #040812; border: 1px solid var(--border); padding: 12px; border-radius: 8px; white-space: pre-wrap; font-size: 12.8px; color: #e2e8f0; }
+    .notice { background: rgba(56,189,248,0.10); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 6px; font-size: 13px; margin-bottom: 14px; }
+    .notice.warn { background: rgba(245,158,11,0.12); border-left-color: var(--amber); color: #fde68a; }
+    footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); }
+    code { background: #070d19; color: #7dd3fc; padding: 2px 5px; border-radius: 4px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="crumb"><a href="https://gmmengineering.com">GMM Engineering</a> &nbsp;/&nbsp; PoweredBy &nbsp;/&nbsp; SUBÜ BMM 517</div>
+      <h1>RSNA Diz MR — Sızıntısız 2.5D CV + Grad-CAM XAI + Çoklu Ajan Sistemi (V61.5)</h1>
+      <div class="sub">Mehmet Murat Güneş (SUBÜ) · Doç. Dr. Ali Furkan Kamanlı (BMM 517) Biyomedikal Yapay Zekâ İlkeleri</div>
+    </div>
+    <div class="status-wrap">
+      <span id="tunnelPill" class="pill offline"><span class="dot"></span><span id="tunnelText">AI Tüneli Kontrol Ediliyor...</span></span>
+      <a class="btn ghost" href="./gallery.html" target="_blank">Görsel Galeri ↗</a>
+      <a class="btn emerald" href="./paper.pdf" target="_blank">Bildiri PDF ↗</a>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="kpis">
+      <div class="kpi ok"><div class="l">5-Fold Sızıntısız Gold-AUC</div><div class="v" id="kAuc">0.7246</div><div class="s">V61.0 (0.5491) → +0.1755 Net Kazanç</div></div>
+      <div class="kpi ok"><div class="l">Kalibreli Log-Loss</div><div class="v" id="kLl">0.5418</div><div class="s">Nested Temp Scaling (k=0.652) | -0.4013</div></div>
+      <div class="kpi"><div class="l">EDA Kohortu (Gerçek MR)</div><div class="v">4,407 / 819,076</div><div class="s">24,371 Seri · 1D Sıralama r: 0.53→0.86</div></div>
+      <div class="kpi ok"><div class="l">Grad-CAM XAI Eklem Odak</div><div class="v" id="kCam">0.6005</div><div class="s">Kısayol Öğrenme Kontrolü: PASS</div></div>
+      <div class="kpi"><div class="l">Gold58 Fold SHA-256</div><div class="v" style="font-size:16px;padding-top:6px;" id="kSha">b271fbd766b2</div><div class="s">LEAK_FREE=TRUE · 0 Çakışma</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('live', this)">1. Canlı MR &amp; Grad-CAM (Lokal Tünel)</button>
+      <button class="tab-btn" onclick="openTab('agent', this)">2. Çok Dilli Rapor Ajanı (7/24 Çalışır)</button>
+      <button class="tab-btn" onclick="openTab('ablation', this)">3. V61.0→V61.5 CV Ablasyon &amp; Reddedilenler</button>
+      <button class="tab-btn" onclick="openTab('docs', this)">4. Akademik Bildiri, EDA PDF &amp; Kaggle Kodu</button>
+    </div>
+
+    <!-- TAB 1: LIVE MRI + TUNNEL -->
+    <section id="tab-live" class="panel active">
+      <div id="tunnelBanner" class="notice warn">
+        <strong>Tünel Durumu:</strong> Canlı PyTorch / Grad-CAM çıkarım sunucusu <code>https://subu-api.gmmengineering.com</code> adresinden kontrol ediliyor... Lokal PC'nizde <code>W13_5_Canli_Sunucu_ve_Tunnel_Baslat.lnk</code> çalıştırıldığında gerçek DICOM/MR analizi anında aktif olur.
+      </div>
+      <div class="controls">
+        <input type="file" id="mriFile" accept=".dcm,.dicom,.png,.jpg,.jpeg" />
+        <select id="targetSel"></select>
+        <button class="btn" onclick="runLiveUpload()">DICOM / MR Analiz Et (Tünel)</button>
+        <button class="btn emerald" onclick="runLiveDemo()">Örnek Diz MR Fantomu Test Et</button>
+        <input type="text" id="apiUrlInput" value="https://subu-api.gmmengineering.com" style="min-width:270px;" title="Tünel veya Lokal FastAPI URL" />
+        <button class="btn ghost" onclick="checkTunnel()">Bağlantıyı Yenile</button>
+      </div>
+      <div id="liveResult" class="grid-2" style="display:none;">
+        <div class="card">
+          <h3>Biyofiziksel Ön İşleme &amp; Canlı Grad-CAM XAI</h3>
+          <div class="img-pair">
+            <div class="img-box"><img id="imgPre" alt="Pre"/><small style="color:var(--muted);">Otsu ROI + CLAHE</small></div>
+            <div class="img-box"><img id="imgCam" alt="CAM"/><small id="camCap" style="color:var(--muted);">Grad-CAM Isı Haritası</small></div>
+          </div>
+          <h3 style="margin-top:14px;">Klinik Triyaj Ajanı (Human-in-the-Loop)</h3>
+          <pre id="triageOut" class="out"></pre>
+        </div>
+        <div class="card">
+          <h3>12 Patoloji Olasılık Dağılımı</h3>
+          <div id="probBars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MULTILINGUAL REPORT AGENT (24/7 IN-BROWSER + TUNNEL UPGRADE) -->
+    <section id="tab-agent" class="panel">
+      <div class="notice">
+        <strong>7/24 Aktif Ajan:</strong> Tünel açıksa doğrudan FastAPI Python Ajanı kullanılır; PC kapalıysa aynı 6 dilli olumsuzlama-korumalı (<code>AGENTS.md</code>) kural motoru tarayıcınızda anında çalışır.
+      </div>
+      <div class="controls">
+        <button class="btn ghost" onclick="fillSample('tr')">Türkçe Örnek Rapor</button>
+        <button class="btn ghost" onclick="fillSample('en')">English Sample Report</button>
+        <button class="btn emerald" onclick="runReportAgent()">Raporu Analiz Et (12 Patoloji)</button>
+      </div>
+      <textarea id="reportTxt" placeholder="Diz MR radyoloji raporunu buraya yapıştırın (TR / EN / DE / FR / ES / RU)..."></textarea>
+      <div id="agentOutWrap" class="grid-2" style="margin-top:16px; display:none;">
+        <div class="card">
+          <h3>Çıkarılan 12 Patoloji Olasılıkları</h3>
+          <div id="agentBars"></div>
+        </div>
+        <div class="card">
+          <h3>Klinik Triyaj &amp; Kanıt Özeti</h3>
+          <pre id="agentJson" class="out"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ABLATION & VISUAL GALLERY -->
+    <section id="tab-ablation" class="panel">
+      <div class="controls" style="justify-content:space-between;">
+        <div><strong>Sızıntısız 5-Fold Versiyonlu CV Ablasyonu (V61.0 → V61.5)</strong> — Yalnızca CV'yi artıran 4 CNN ailesi kabul edildi; 6 zararlı/overfit teknik reddedildi.</div>
+        <a class="btn emerald" href="./gallery.html" target="_blank">6 Panelli Gerçek MR Görsel Galerisini Aç ↗</a>
+      </div>
+      <div style="overflow-x:auto;">
+        <table id="ablTable">
+          <thead><tr><th>Sürüm</th><th>Değişiklik / Model</th><th>Gold-AUC</th><th>ΔAUC</th><th>Log-Loss</th><th>Karar</th><th>Gerekçe</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: PAPER, EDA, KAGGLE CODE & GITHUB -->
+    <section id="tab-docs" class="panel">
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. Akademik Bildiri (MSD Format)</h3>
+          <p style="font-size:13px;color:var(--muted);">Medical Science and Discovery iki sütunlu dergi/bildiri formatında 7 sayfalık tam metin, 4 adet 260-DPI şekil, 3 akademik tablo ve CRediT beyanları.</p>
+          <a class="btn emerald" href="./paper.pdf" target="_blank">Bildiri PDF İndir / Oku ↗</a>
+        </div>
+        <div class="card">
+          <h3>2. Kapsamlı EDA Dokümanı (4,407 MR)</h3>
+          <p style="font-size:13px;color:var(--muted);">819,076 gerçek MR kesiti, 24,371 seri, 292,452 3B ROI kutusu, 1D Sıralama (r: 0.528→0.862) ve Synovitis %88.9 sessiz rapor analizi.</p>
+          <a class="btn" href="./eda.pdf" target="_blank">EDA PDF İndir / Oku ↗</a>
+        </div>
+        <div class="card">
+          <h3>3. CV Görsel Anlatım Galerisi</h3>
+          <p style="font-size:13px;color:var(--muted);">4 gerçek Gold58 hasta MR'ı üzerinde Ham → CLAHE+Otsu → 2.5D RGB → 1. Sıra 3B ROI Kutuları → Canlı Grad-CAM → Tahmin şeritleri + Top-20 Matrisi.</p>
+          <a class="btn" href="./gallery.html" target="_blank">Görsel Galeriyi Aç ↗</a>
+        </div>
+        <div class="card">
+          <h3>4. Nihai Kaggle Master Kodu (V61.5)</h3>
+          <p style="font-size:13px;color:var(--muted);">Kaggle GPU (N=4,407) ve Lokal CPU (N=258) üzerinde birebir aynı SHA-256 fold imzasıyla çalışan tek dosya Python master betiği.</p>
+          <a class="btn ghost" href="./W13_RSNA_CV_Agent_Kaggle_Master.py" download>V61.5 Master .py İndir ↓</a>
+        </div>
+        <div class="card">
+          <h3>5. Lokal Doğrulama Manifestosu</h3>
+          <p style="font-size:13px;color:var(--muted);">Lokal vs. Kaggle 1'e 1 doğrulama için kriptografik fold hash, 12 patoloji AUC ve Log-Loss kaydı.</p>
+          <a class="btn ghost" href="./manifest.json" target="_blank">manifest.json İncele ↗</a>
+        </div>
+        <div class="card">
+          <h3>6. Canlı Tünel &amp; FastAPI Uçları</h3>
+          <p style="font-size:13px;color:var(--muted);">PC'nizdeki tünel açıkken tüm REST/Swagger API uçları <code>subu-api.gmmengineering.com/docs</code> adresinde canlıdır.</p>
+          <a class="btn ghost" href="https://subu-api.gmmengineering.com/docs" target="_blank">Swagger API Docs ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <strong>GMM Engineering</strong> · PoweredBy / <strong>Sakarya Uygulamalı Bilimler Üniversitesi (SUBÜ) BMM 517</strong> · Mehmet Murat Güneş (ORCID: 0000-0003-3491-2908) · Sürüm <code>W13 V61.5</code>
+    </footer>
+  </div>
+
+<script>
+const TARGETS = ["ACL","MCL","Medial Meniscus","Lateral Meniscus","Medial OA","Lateral OA","PF OA","Effusion","Synovitis","Baker's","Contusion","Fracture"];
+let tunnelOnline = false;
+
+function apiBase() {
+  return document.getElementById('apiUrlInput').value.replace(/\/+$/, '');
+}
+
+function openTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function renderBars(containerId, probsObj) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = TARGETS.map(t => {
+    const v = Number(probsObj[t] ?? 0);
+    const pct = Math.max(0, Math.min(100, v * 100));
+    const cls = v >= 0.55 ? 'bar-fill high' : 'bar-fill';
+    return `<div class="bar-row"><span>${t}</span><div class="bar-track"><div class="${cls}" style="width:${pct.toFixed(1)}%"></div></div><strong>${pct.toFixed(1)}%</strong></div>`;
+  }).join('');
+}
+
+async function checkTunnel() {
+  const pill = document.getElementById('tunnelPill');
+  const txt = document.getElementById('tunnelText');
+  const ban = document.getElementById('tunnelBanner');
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4500);
+    const r = await fetch(apiBase() + '/health', { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (r.ok) {
+      tunnelOnline = true;
+      pill.className = 'pill online';
+      txt.textContent = 'Canlı AI Tüneli: AKTİF';
+      ban.className = 'notice';
+      ban.innerHTML = `<strong>Canlı AI Tüneli Bağlı!</strong> <code>${apiBase()}</code> üzerinden gerçek PyTorch + Grad-CAM + Çoklu Ajan çıkarımı aktif.`;
+      return;
+    }
+  } catch (e) {}
+  tunnelOnline = false;
+  pill.className = 'pill offline';
+  txt.textContent = 'Lokal AI Tüneli Çevrimdışı (Bulut Modu)';
+  ban.className = 'notice warn';
+  ban.innerHTML = `<strong>Lokal AI Sunucu Tüneli Şu An Kapalı:</strong> Canlı DICOM/MR çıkarımı için PC masaüstünden <code>W13_5_Canli_Sunucu_ve_Tunnel_Baslat.lnk</code> kısayolunu açın. (Sekme 2 Rapor Ajanı, Sekme 3 Ablasyon ve Sekme 4 Bildiri/EDA/Galeri 7/24 bulutta çalışır.)`;
+}
+
+function showLivePayload(data) {
+  document.getElementById('liveResult').style.display = 'grid';
+  if (data.preprocessed_b64) document.getElementById('imgPre').src = 'data:image/png;base64,' + data.preprocessed_b64;
+  if (data.gradcam_b64) document.getElementById('imgCam').src = 'data:image/png;base64,' + data.gradcam_b64;
+  if (data.gradcam_focus_ratio !== undefined) {
+    document.getElementById('camCap').textContent = `Grad-CAM Eklem Odak: ${Number(data.gradcam_focus_ratio).toFixed(3)} (${data.gradcam_pass ? 'PASS' : 'WARN'})`;
+  }
+  const probs = data.probabilities || data.fp32_probabilities || {};
+  renderBars('probBars', probs);
+  document.getElementById('triageOut').textContent = data.triage_report_tr || JSON.stringify(data.triage || data, null, 2);
+}
+
+async function runLiveDemo() {
+  if (!tunnelOnline) { alert('Lokal AI Tüneli şu an çevrimdışı. Masaüstünden W13_5_Canli_Sunucu_ve_Tunnel_Baslat.lnk çalıştırıp "Bağlantıyı Yenile"ye basın.'); return; }
+  const target = document.getElementById('targetSel').value;
+  const r = await fetch(apiBase() + '/api/predict/demo', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ seed: 42, target_pathology: target })
+  });
+  showLivePayload(await r.json());
+}
+
+async function runLiveUpload() {
+  if (!tunnelOnline) { alert('Lokal AI Tüneli şu an çevrimdışı. Masaüstünden W13_5_Canli_Sunucu_ve_Tunnel_Baslat.lnk çalıştırın.'); return; }
+  const f = document.getElementById('mriFile').files[0];
+  if (!f) { alert('Lütfen bir DICOM (.dcm) veya MR görüntüsü (.png/.jpg) seçin.'); return; }
+  const fd = new FormData();
+  fd.append('file', f);
+  fd.append('target_pathology', document.getElementById('targetSel').value);
+  const r = await fetch(apiBase() + '/api/predict/image', { method: 'POST', body: fd });
+  showLivePayload(await r.json());
+}
+
+function fillSample(lang) {
+  document.getElementById('reportTxt').value = lang === 'tr'
+    ? 'Ön çapraz bağda (ACL) tam kat yırtık izlendi. Medial menisküs arka boynuzunda kompleks yırtık ve eklem aralığında belirgin efüzyon mevcuttur. Popliteal fossada 3.5 cm Baker kisti izlendi. MCL intakt ve normaldir. Kırık izlenmedi.'
+    : 'Complete full-thickness tear of the anterior cruciate ligament (ACL) with pivot-shift bone marrow contusion. Complex tear of the posterior horn of the medial meniscus and moderate joint effusion. MCL is intact. No acute fracture identified.';
+}
+
+function browserReportAgent(txt) {
+  const neg = /\b(no|not|without|absent|negative|intact|normal|unremarkable|yok|izlenmedi|normaldir|korunmus|sin|aucun|kein|ohne)\b/i;
+  const contrast = /\b(but|however|although|except|ancak|fakat|ama|pero|mais|aber)\b/i;
+  const kw = {
+    "ACL": /\b(acl|anterior cruciate|ön çapraz|on capraz|lca)\b.*\b(tear|ruptur|yırtık|yirtik|complete|full)/i,
+    "MCL": /\b(mcl|medial collateral|iç yan bağ|ic yan bag)\b.*\b(tear|sprain|yırtık|yirtik|injury)/i,
+    "Medial Meniscus": /\b(medial menisc|medial menisk|iç menisk|ic menisk)\b.*\b(tear|yırtık|yirtik|complex|kompleks|ruptur)/i,
+    "Lateral Meniscus": /\b(lateral menisc|lateral menisk|dış menisk|dis menisk)\b.*\b(tear|yırtık|yirtik|complex|ruptur)/i,
+    "Medial OA": /\b(medial|tricompartment)\b.*\b(osteoarthr|arthros|cartilage|kıkırdak|kondromalazi|degenerat)/i,
+    "Lateral OA": /\b(lateral|tricompartment)\b.*\b(osteoarthr|arthros|cartilage|kıkırdak|degenerat)/i,
+    "PF OA": /\b(patellofemoral|patella|trochlea)\b.*\b(osteoarthr|arthros|cartilage|kondromalazi|kıkırdak)/i,
+    "Effusion": /\b(effusion|efüzyon|efuzyon|hydrarthros|erguss|derrame|sıvı artışı)/i,
+    "Synovitis": /\b(synovit|sinovit|synovial thicken|hoffa)/i,
+    "Baker's": /\b(baker|popliteal cyst|popliteal kist)/i,
+    "Contusion": /\b(contusion|bone bruise|marrow edema|kemik iliği ödemi|kontüzyon)/i,
+    "Fracture": /\b(fracture|fraktur|kırık|kirik|avulsion|segond)/i,
+  };
+  const sents = txt.split(/[.;\n]+/);
+  const probs = {};
+  const evidence = [];
+  for (const t of TARGETS) {
+    let hp = false, hn = false;
+    for (const s of sents) {
+      if (kw[t].test(s)) {
+        const cl = s.split(contrast).find(c => kw[t].test(c)) || s;
+        if (neg.test(cl)) hn = true;
+        else { hp = true; evidence.push(`[${t}] ${cl.trim()}`); }
+      }
+    }
+    probs[t] = hp ? 0.86 : (hn ? 0.03 : 0.08);
+  }
+  const high = TARGETS.filter(t => probs[t] >= 0.65);
+  const cluster = (probs["Fracture"] >= 0.5 || probs["ACL"] >= 0.65) ? "K4_ACIL_RADYOLOG (Kırmızı Düğme Aktif)" : (high.length ? "K2_ONCELIKLI_INCELEME" : "K1_DUSUK_RISK_RUTIN");
+  return { mode: "Tarayıcı İçi 7/24 Ajan (AGENTS.md Kural Motoru)", triage_cluster: cluster, high_risk_findings: high, probabilities: probs, evidence };
+}
+
+async function runReportAgent() {
+  const txt = document.getElementById('reportTxt').value.trim();
+  if (!txt) { alert('Lütfen bir radyoloji raporu girin.'); return; }
+  let res;
+  if (tunnelOnline) {
+    try {
+      const r = await fetch(apiBase() + '/api/agent/report', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ study_id: 'WEB_PORTAL_001', report_text: txt })
+      });
+      if (r.ok) res = await r.json();
+    } catch (e) {}
+  }
+  if (!res) res = browserReportAgent(txt);
+  document.getElementById('agentOutWrap').style.display = 'grid';
+  renderBars('agentBars', res.probabilities || res.soft_probabilities || {});
+  document.getElementById('agentJson').textContent = JSON.stringify(res, null, 2);
+}
+
+async function loadStaticData() {
+  const sel = document.getElementById('targetSel');
+  TARGETS.forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; sel.appendChild(o); });
+  sel.value = 'Effusion';
+  try {
+    const man = await (await fetch('./manifest.json')).json();
+    document.getElementById('kAuc').textContent = Number(man.calibrated_final_metrics.gold_auc).toFixed(4);
+    document.getElementById('kLl').textContent = Number(man.calibrated_final_metrics.log_loss).toFixed(4);
+    document.getElementById('kCam').textContent = Number(man.gradcam_focus_ratio).toFixed(4);
+    document.getElementById('kSha').textContent = String(man.gold58_fold_sha256).slice(0, 12);
+  } catch (e) {}
+  try {
+    const abl = await (await fetch('./ablation.json')).json();
+    const tbody = document.querySelector('#ablTable tbody');
+    tbody.innerHTML = abl.ledger.map(r => {
+      const cls = r.decision === 'KABUL' ? 'acc' : (r.decision === 'REFERANS' ? 'ref' : (r.decision === 'RED' ? 'rej' : ''));
+      return `<tr class="${cls}"><td><strong>${r.version}</strong></td><td>${r.name}</td><td><strong>${r.gold_auc.toFixed(4)}</strong></td><td>${r.delta_auc >= 0 ? '+' : ''}${r.delta_auc.toFixed(4)}</td><td>${r.log_loss.toFixed(4)}</td><td><strong>${r.decision}</strong></td><td>${r.reason}</td></tr>`;
+    }).join('');
+  } catch (e) {}
+}
+
+loadStaticData();
+checkTunnel();
+</script>
+</body>
+</html>

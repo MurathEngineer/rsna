@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RSNA W13 — Biyomedikal CV + XAI + Çoklu Ajan Klinik Paneli</title>
+  <style>
+    :root {
+      --bg: #0b1120; --card: #111827; --border: #1f2937; --text: #e5e7eb;
+      --muted: #9ca3af; --accent: #38bdf8; --ok: #22c55e; --warn: #f59e0b; --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    header { padding: 18px 24px; border-bottom: 1px solid var(--border); background: #0f172a; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 1.15rem; color: #f8fafc; }
+    header p { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; background: #1e293b; color: var(--accent); border: 1px solid #334155; }
+    .badge.ok { color: var(--ok); border-color: #166534; }
+    .badge.warn { color: var(--warn); border-color: #92400e; }
+    .badge.danger { color: var(--danger); border-color: #991b1b; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 20px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .kpi .label { font-size: 0.78rem; color: var(--muted); }
+    .kpi .val { font-size: 1.45rem; font-weight: 700; margin-top: 4px; color: #f8fafc; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .tab-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+    input[type=file], select, textarea { background: #0f172a; color: var(--text); border: 1px solid #334155; border-radius: 8px; padding: 8px 12px; font-family: inherit; }
+    textarea { width: 100%; min-height: 110px; }
+    button.primary { background: #0284c7; color: #fff; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 9px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .img-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .img-box { background: #020617; border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
+    .img-box img { width: 100%; max-height: 280px; object-fit: contain; border-radius: 6px; }
+    .img-box small { display: block; margin-top: 6px; color: var(--muted); }
+    .bar-row { display: grid; grid-template-columns: 145px 1fr 64px 52px; gap: 8px; align-items: center; margin: 6px 0; font-size: 0.85rem; }
+    .bar-track { height: 10px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); }
+    .bar-fill.high { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+    pre.report { background: #020617; border: 1px solid #1e293b; padding: 14px; border-radius: 8px; white-space: pre-wrap; font-size: 0.86rem; line-height: 1.5; color: #e2e8f0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>RSNA W13 — Diz MR Bilgisayarlı Görü (CV) + Grad-CAM XAI + Çoklu Ajan Paneli</h1>
+      <p>SUBÜ BMM 517 (Doç. Dr. Ali Furkan Kamanlı Prensipleri) · V56 MATOZ Danışman Otoritesi · İnsan-Döngüde Triyaj</p>
+    </div>
+    <div>
+      <span id="healthBadge" class="badge">Sistem denetleniyor...</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="kpis">
+      <div class="kpi"><div class="label">5-Fold Sızıntısız Gold-AUC</div><div class="val" id="kpiGold">--</div></div>
+      <div class="kpi"><div class="label">Rapor Ajanı (Trained Guide OOF)</div><div class="val" id="kpiAgent">--</div></div>
+      <div class="kpi"><div class="label">Veri Sızıntısı Denetimi</div><div class="val" id="kpiLeak">--</div></div>
+      <div class="kpi"><div class="label">Grad-CAM XAI Odak</div><div class="val" id="kpiXai">--</div></div>
+      <div class="kpi"><div class="label">D: Diski Boş Alan</div><div class="val" id="kpiDisk">--</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('cv', this)">1. MR Görüntü &amp; Grad-CAM (CV + XAI)</button>
+      <button class="tab-btn" onclick="showTab('agent', this)">2. Çok Dilli Rapor Ajanı (AGENTS.md)</button>
+      <button class="tab-btn" onclick="showTab('report', this)">3. 5-Fold CV &amp; Denetim Raporu</button>
+      <a class="tab-btn" href="/gallery" target="_blank" style="text-decoration:none;border-color:#10b981;color:#34d399;">4. Gerçek MR CV Görsel Galerisi &amp; Top-20 Ablasyon ↗</a>
+    </div>
+
+    <section id="tab-cv" class="panel active">
+      <div class="controls">
+        <input type="file" id="mriFile" accept=".dcm,.dicom,.png,.jpg,.jpeg" />
+        <select id="targetSelect"></select>
+        <button class="primary" onclick="runUpload()">DICOM / MR Analiz Et</button>
+        <button class="secondary" onclick="runDemo()">Örnek Diz MR Fantomu ile Test Et</button>
+      </div>
+      <div id="cvOutput" class="grid-2" style="display:none;">
+        <div>
+          <h3>Biyofiziksel Ön İşleme (Otsu ROI + CLAHE) &amp; Grad-CAM XAI</h3>
+          <div class="img-pair">
+            <div class="img-box"><img id="imgPre" /><small>Otsu ROI + CLAHE Ön İşleme</small></div>
+            <div class="img-box"><img id="imgCam" /><small id="camCaption">Grad-CAM Isı Haritası</small></div>
+          </div>
+          <h3 style="margin-top:16px;">Klinik Triyaj Ajanı Raporu (Human-in-the-Loop)</h3>
+          <pre id="triageText" class="report"></pre>
+        </div>
+        <div>
+          <h3>12 Patoloji Olasılık Dağılımı (FP32 + 1.58-Bit Ternary + K1-K4)</h3>
+          <div id="probBars"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-agent" class="panel">
+      <h3>Kanıt-Öncelikli Çok Dilli Radyoloji Rapor Ajanı (EN / ES / DE / FR / PT / TR)</h3>
+      <textarea id="reportInput">Teknik: Sol diz MRG. Bulgular: Ön çapraz bağda (ACL) tam kat yırtık ve lateral femoral kondilde kemik iliği ödemi (kontüzyon) izlenmiştir. Eklem aralığında orta düzeyde efüzyon mevcuttur. Medial ve lateral menisküsler normal sınırlardadır, yırtık izlenmedi.</textarea>
+      <div class="controls" style="margin-top:10px;">
+        <button class="primary" onclick="runReportAgent()">Raporu Ajan ile Analiz Et</button>
+      </div>
+      <div id="agentOut" style="display:none;" class="grid-2">
+        <div>
+          <h4>Klinik Triyaj Özeti</h4>
+          <pre id="agentTriage" class="report"></pre>
+        </div>
+        <div>
+          <h4>AGENTS.md Kanıt Tablosu</h4>
+          <div id="agentEvidence"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-report" class="panel">
+      <h3>5-Katlı Sızıntısız Çapraz Doğrulama (Gold58 + 4.349 Raporlu Çalışma)</h3>
+      <div id="cvTableContainer">Yükleniyor...</div>
+    </section>
+  </div>
+
+  <script>
+    function showTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    async function boot() {
+      const [hRes, tRes, rRes] = await Promise.all([
+        fetch('/health').then(r => r.json()),
+        fetch('/api/targets').then(r => r.json()),
+        fetch('/api/cv-report').then(r => r.json()),
+      ]);
+      const hb = document.getElementById('healthBadge');
+      hb.textContent = `ONLINE · ${hRes.backbone} · Vault=${hRes.vault_loaded ? 'YÜKLÜ' : 'HAZIR'}`;
+      hb.classList.add('ok');
+      document.getElementById('kpiDisk').textContent = (hRes.hardware?.disk_free_gb ?? '--') + ' GB';
+
+      const sel = document.getElementById('targetSelect');
+      sel.innerHTML = '<option value="">Grad-CAM Hedefi: Otomatik (En Yüksek)</option>';
+      (tRes.targets || []).forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t; opt.textContent = 'Grad-CAM: ' + t;
+        sel.appendChild(opt);
+      });
+
+      if (rRes.cv_gold_metrics_advisor) {
+        document.getElementById('kpiGold').textContent = rRes.cv_gold_metrics_advisor.macro_roc_auc.toFixed(4);
+        document.getElementById('kpiAgent').textContent = (rRes.labeling_agent_summary?.trained_guide_oof_gold_auc ?? 0).toFixed(4);
+        document.getElementById('kpiLeak').textContent = rRes.leakage_audit?.leakage_free ? '0 SIZINTI ✓' : 'UYARI';
+        document.getElementById('kpiXai').textContent = rRes.gradcam_sanity?.status || '--';
+        renderCvTable(rRes);
+      } else {
+        document.getElementById('cvTableContainer').textContent = rRes.message || 'CV raporu henüz oluşturulmadı.';
+      }
+    }
+
+    function renderCvTable(rep) {
+      const pc = rep.cv_gold_metrics_advisor?.per_class || {};
+      const ag = rep.labeling_agent_summary?.per_class_gold_auc || {};
+      let html = '<table><thead><tr><th>Patoloji</th><th>CV Gold ROC-AUC</th><th>Ajan Rapor OOF AUC</th><th>F1</th><th>Recall</th><th>Log-Loss</th><th>Pozitif (Gold)</th></tr></thead><tbody>';
+      Object.keys(pc).forEach(k => {
+        const v = pc[k];
+        html += `<tr><td><b>${k}</b></td><td>${v.roc_auc ?? '--'}</td><td>${ag[k] ?? '--'}</td><td>${v.f1}</td><td>${v.recall}</td><td>${v.log_loss}</td><td>${v.positives}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      html += `<p style="color:#9ca3af;margin-top:12px;">Mod: <b>${rep.modality_mode}</b> · Submission: <b>${rep.submission?.path}</b> (Şema Geçerli: ${rep.submission?.schema_valid})</p>`;
+      document.getElementById('cvTableContainer').innerHTML = html;
+    }
+
+    function renderCvResult(data) {
+      document.getElementById('cvOutput').style.display = 'grid';
+      document.getElementById('imgPre').src = 'data:image/png;base64,' + data.gradcam.preprocessed_b64_png;
+      document.getElementById('imgCam').src = 'data:image/png;base64,' + data.gradcam.overlay_b64_png;
+      document.getElementById('camCaption').textContent =
+        `Grad-CAM (${data.gradcam.target_pathology}) · Odak=${data.gradcam.center_focus_score} · ${data.gradcam.sanity_status}`;
+      document.getElementById('triageText').textContent = data.triage_agent.clinical_report_tr;
+
+      const bars = document.getElementById('probBars');
+      bars.innerHTML = '';
+      data.predictions.forEach(p => {
+        const pct = Math.round(p.probability * 100);
+        const cls = p.probability >= 0.65 ? 'bar-fill high' : 'bar-fill';
+        bars.innerHTML += `
+          <div class="bar-row">
+            <span><b>${p.pathology}</b> <small style="color:#9ca3af">(${p.role})</small></span>
+            <div class="bar-track"><div class="${cls}" style="width:${pct}%"></div></div>
+            <span><b>%${pct}</b></span>
+            <span class="badge ${p.abstention_cluster !== 'K0' ? 'warn' : ''}">${p.abstention_cluster}</span>
+          </div>`;
+      });
+    }
+
+    async function runDemo() {
+      const target = document.getElementById('targetSelect').value || 'Effusion';
+      const res = await fetch('/api/predict/demo', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({seed: 42, target_pathology: target})
+      }).then(r => r.json());
+      renderCvResult(res);
+    }
+
+    async function runUpload() {
+      const f = document.getElementById('mriFile').files[0];
+      if (!f) { alert('Lütfen bir .dcm, .png veya .jpg MR kesiti seçin.'); return; }
+      const fd = new FormData();
+      fd.append('file', f);
+      const t = document.getElementById('targetSelect').value;
+      if (t) fd.append('target_pathology', t);
+      const res = await fetch('/api/predict/image', {method: 'POST', body: fd}).then(r => r.json());
+      if (res.detail) { alert(res.detail); return; }
+      renderCvResult(res);
+    }
+
+    async function runReportAgent() {
+      const txt = document.getElementById('reportInput').value;
+      const res = await fetch('/api/agent/report', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({study_id: 'WEB_UI_REPORT', report_text: txt})
+      }).then(r => r.json());
+      document.getElementById('agentOut').style.display = 'grid';
+      document.getElementById('agentTriage').textContent = res.triage_agent.clinical_report_tr;
+      const f = res.labeling_agent.findings;
+      let html = '<table><thead><tr><th>Patoloji</th><th>Olasılık</th><th>Güven</th><th>Kanıt</th></tr></thead><tbody>';
+      Object.keys(f).forEach(k => {
+        const d = f[k];
+        html += `<tr><td><b>${k}</b></td><td>%${Math.round(d.present_probability*100)}</td><td>${d.confidence_tier}</td><td>${(d.report_evidence||[]).join(' | ') || '-'}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('agentEvidence').innerHTML = html;
+    }
+
+    boot();
+  </script>
+</body>
+</html>
