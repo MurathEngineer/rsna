@@ -1,9 +1,9 @@
 @echo off
 chcp 65001 >nul
-set OPENBLAS_NUM_THREADS=2
-set OMP_NUM_THREADS=2
-set MKL_NUM_THREADS=2
-set PYTHONPATH=%~dp0src
+set "OPENBLAS_NUM_THREADS=2"
+set "OMP_NUM_THREADS=2"
+set "MKL_NUM_THREADS=2"
+set "PYTHONPATH=%~dp0src"
 title W13 RSNA - Klinik CV + Grad-CAM + Ajan Web Paneli
 echo ========================================================================
 echo  W13 RSNA KLINIK WEB PANELI BASLATILIYOR (http://127.0.0.1:8000)
