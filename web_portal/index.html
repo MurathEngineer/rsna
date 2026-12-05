@@ -89,6 +89,51 @@
     .notice.warn { background: rgba(245,158,11,0.12); border-left-color: var(--amber); color: #fde68a; }
     footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); }
     code { background: #070d19; color: #7dd3fc; padding: 2px 5px; border-radius: 4px; font-size: 12px; }
+    /* RTC-Style Bottom-Left Diagnostic State Bar & Reverse Log Drawer */
+    .rtc-hud { position: fixed; left: 14px; bottom: 14px; z-index: 9999; font-family: 'Consolas', 'Segoe UI', monospace; max-width: 94vw; }
+    .rtc-bar {
+      display: inline-flex; align-items: center; gap: 9px; cursor: pointer; user-select: none;
+      padding: 8px 13px; border-radius: 10px; background: rgba(11, 20, 38, 0.96);
+      border: 1.5px solid #334155; box-shadow: 0 8px 24px rgba(0,0,0,0.55); font-size: 12px; color: #f8fafc;
+    }
+    .rtc-bar:hover { border-color: #38bdf8; }
+    .rtc-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: #64748b; }
+    .rtc-st-INIT .rtc-dot { background: #38bdf8; }
+    .rtc-st-PROBING .rtc-dot, .rtc-st-WORKING .rtc-dot { background: #38bdf8; animation: rtcPulse 1s infinite; }
+    .rtc-st-ONLINE .rtc-dot { background: #10b981; box-shadow: 0 0 10px #10b981; }
+    .rtc-st-OFFLINE .rtc-dot { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+    .rtc-st-ERROR .rtc-dot { background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: rtcPulse 0.8s infinite; }
+    .rtc-st-ONLINE { border-color: #059669; }
+    .rtc-st-OFFLINE { border-color: #d97706; }
+    .rtc-st-ERROR { border-color: #dc2626; }
+    .rtc-st-WORKING { border-color: #0284c7; }
+    @keyframes rtcPulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.25); } }
+    .rtc-badge { background: #1e293b; color: #7dd3fc; padding: 2px 6px; border-radius: 5px; font-size: 11px; font-weight: 700; }
+    .rtc-drawer {
+      display: none; width: 640px; max-width: 92vw; max-height: 360px; margin-bottom: 8px;
+      background: rgba(7, 13, 25, 0.98); border: 1.5px solid #334155; border-radius: 10px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.7); overflow: hidden; flex-direction: column;
+    }
+    .rtc-drawer.open { display: flex; }
+    .rtc-dhdr {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 8px 12px; background: #0f172a; border-bottom: 1px solid #233352; font-size: 11.5px;
+    }
+    .rtc-actions { display: flex; gap: 6px; }
+    .rtc-btn {
+      background: #17253d; color: #e2e8f0; border: 1px solid #334155; border-radius: 5px;
+      padding: 3px 8px; font-size: 11px; cursor: pointer; font-family: inherit;
+    }
+    .rtc-btn:hover { border-color: #38bdf8; color: #fff; }
+    .rtc-list { overflow-y: auto; padding: 6px 10px; max-height: 295px; font-size: 11.5px; }
+    .rtc-row {
+      display: grid; grid-template-columns: 78px 94px 1fr 74px; gap: 8px; align-items: start;
+      padding: 5px 4px; border-bottom: 1px dashed #1e293b;
+    }
+    .rtc-row.lv-ok { color: #a7f3d0; }
+    .rtc-row.lv-warn { color: #fde68a; }
+    .rtc-row.lv-err { color: #fca5a5; background: rgba(239,68,68,0.08); }
+    .rtc-row.lv-info { color: #cbd5e1; }
   </style>
 </head>
 <body>
@@ -229,9 +274,96 @@
     </footer>
   </div>
 
+  <!-- RTC-Style Bottom-Left Diagnostic State Bar & Reverse-Chronological Session Log Drawer -->
+  <div class="rtc-hud">
+    <div id="rtcDrawer" class="rtc-drawer">
+      <div class="rtc-dhdr">
+        <div><strong>RTC DIAGNOSTIC &amp; MÜDAHALE BAR</strong> · <span id="rtcMeta">Session Cache (Ters Kronolojik)</span></div>
+        <div class="rtc-actions">
+          <button class="rtc-btn" onclick="checkTunnel()">Ping /health</button>
+          <button class="rtc-btn" onclick="runLiveDemo()">Test Demo</button>
+          <button class="rtc-btn" onclick="rtcCopyLogs()">Kopyala JSON</button>
+          <button class="rtc-btn" onclick="rtcClearLogs()">Temizle</button>
+          <button class="rtc-btn" onclick="rtcToggle()">✕</button>
+        </div>
+      </div>
+      <div id="rtcList" class="rtc-list"></div>
+    </div>
+    <div id="rtcBar" class="rtc-bar rtc-st-INIT" onclick="rtcToggle()" title="Ters kronolojik tanı loglarını ve müdahale panelini aç/kapat">
+      <span class="rtc-dot"></span>
+      <strong id="rtcStateLbl">INIT</strong>
+      <span id="rtcOpLbl" style="color:#cbd5e1;">Başlatılıyor...</span>
+      <span id="rtcRtt" class="rtc-badge">-- ms</span>
+      <span id="rtcCnt" class="rtc-badge">0 log</span>
+    </div>
+  </div>
+
 <script>
 const TARGETS = ["ACL","MCL","Medial Meniscus","Lateral Meniscus","Medial OA","Lateral OA","PF OA","Effusion","Synovitis","Baker's","Contusion","Fracture"];
 let tunnelOnline = false;
+
+// --- RTC Diagnostic State Machine + sessionStorage Cache (Reverse Chronological) ---
+const RTC_KEY = 'w13_rtc_diag_logs_v1';
+let rtcLogs = [];
+try { rtcLogs = JSON.parse(sessionStorage.getItem(RTC_KEY) || '[]'); } catch (e) { rtcLogs = []; }
+
+function rtcTimeStr() {
+  const d = new Date();
+  return d.toTimeString().slice(0, 8) + '.' + String(d.getMilliseconds()).padStart(3, '0');
+}
+
+function rtcSetState(cls, stateName, opText, rttMs) {
+  const bar = document.getElementById('rtcBar');
+  if (!bar) return;
+  bar.className = 'rtc-bar rtc-st-' + cls;
+  document.getElementById('rtcStateLbl').textContent = stateName;
+  document.getElementById('rtcOpLbl').textContent = opText;
+  if (rttMs !== undefined && rttMs !== null) {
+    document.getElementById('rtcRtt').textContent = Math.round(rttMs) + ' ms';
+  }
+}
+
+function rtcRender() {
+  const list = document.getElementById('rtcList');
+  const cnt = document.getElementById('rtcCnt');
+  if (cnt) cnt.textContent = rtcLogs.length + ' log';
+  if (!list) return;
+  list.innerHTML = rtcLogs.map(x =>
+    `<div class="rtc-row lv-${x.lv}"><span>${x.t}</span><strong>${x.st}</strong><span>${x.op}: ${x.msg}</span><span style="text-align:right">${x.rtt}</span></div>`
+  ).join('') || '<div style="padding:10px;color:#64748b">Henüz kayıt yok.</div>';
+}
+
+function rtcLog(st, op, msg, lv = 'info', rttMs = null) {
+  rtcLogs.unshift({ t: rtcTimeStr(), st, op, msg: String(msg), lv, rtt: rttMs !== null ? Math.round(rttMs) + 'ms' : '—' });
+  if (rtcLogs.length > 200) rtcLogs.length = 200;
+  try { sessionStorage.setItem(RTC_KEY, JSON.stringify(rtcLogs)); } catch (e) {}
+  rtcRender();
+}
+
+function rtcToggle() {
+  document.getElementById('rtcDrawer').classList.toggle('open');
+  rtcRender();
+}
+
+function rtcClearLogs() {
+  rtcLogs = [];
+  try { sessionStorage.removeItem(RTC_KEY); } catch (e) {}
+  rtcLog('CLEAR', 'SESSION_CACHE', 'Oturum log önbelleği temizlendi', 'info');
+}
+
+function rtcCopyLogs() {
+  const payload = JSON.stringify({ url: location.href, api: apiBase(), tunnelOnline, logs: rtcLogs }, null, 2);
+  navigator.clipboard?.writeText(payload).then(() => rtcLog('COPY', 'CLIPBOARD', rtcLogs.length + ' log JSON kopyalandı', 'ok'));
+}
+
+window.addEventListener('error', e => {
+  rtcSetState('ERROR', 'JS_ERROR', e.message || 'Runtime hatası');
+  rtcLog('JS_ERROR', 'WINDOW', (e.message || 'Error') + ' @' + (e.lineno || 0), 'err');
+});
+window.addEventListener('unhandledrejection', e => {
+  rtcSetState('ERROR', 'PROMISE_ERR', String(e.reason || 'Unhandled'));
+  rtcLog('PROMISE', 'REJECT', String(e.reason || 'Unhandled rejection'), 'err');
+});
 
 function apiBase() {
   return document.getElementById('apiUrlInput').value.replace(/\/+$/, '');
@@ -242,6 +374,7 @@ function openTab(id, btn) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-' + id).classList.add('active');
   btn.classList.add('active');
+  rtcLog('UI_NAV', 'TAB', 'Sekme açıldı -> ' + id, 'info');
 }
 
 function renderBars(containerId, probsObj) {
@@ -258,20 +391,33 @@ async function checkTunnel() {
   const pill = document.getElementById('tunnelPill');
   const txt = document.getElementById('tunnelText');
   const ban = document.getElementById('tunnelBanner');
+  const t0 = performance.now();
+  rtcSetState('PROBING', 'TUNNEL_PROBE', 'GET /health bekleniyor...');
+  rtcLog('PROBING', 'GET /health', apiBase() + '/health yoklanıyor', 'info');
   try {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 4500);
+    const timer = setTimeout(() => ctrl.abort(), 5000);
     const r = await fetch(apiBase() + '/health', { signal: ctrl.signal });
     clearTimeout(timer);
+    const dt = performance.now() - t0;
     if (r.ok) {
+      const js = await r.json().catch(() => ({}));
       tunnelOnline = true;
       pill.className = 'pill online';
-      txt.textContent = 'Canlı AI Tüneli: AKTİF';
+      txt.textContent = 'Canlı AI Tüneli: AKTİF (' + Math.round(dt) + 'ms)';
       ban.className = 'notice';
-      ban.innerHTML = `<strong>Canlı AI Tüneli Bağlı!</strong> <code>${apiBase()}</code> üzerinden gerçek PyTorch + Grad-CAM + Çoklu Ajan çıkarımı aktif.`;
+      ban.innerHTML = `<strong>Canlı AI Tüneli Bağlı!</strong> <code>${apiBase()}</code> üzerinden gerçek PyTorch + Grad-CAM + Çoklu Ajan çıkarımı aktif (<code>${Math.round(dt)} ms</code>).`;
+      rtcSetState('ONLINE', 'TUNNEL_ONLINE', 'Bağlı · Hazır (FastAPI 8000)', dt);
+      rtcLog('ONLINE', 'GET /health', 'HTTP 200 OK · device=' + (js.device || 'cpu'), 'ok', dt);
       return;
     }
-  } catch (e) {}
+    rtcSetState('ERROR', 'HTTP_' + r.status, 'Tünel yanıt kodu: ' + r.status, dt);
+    rtcLog('ERROR', 'GET /health', 'HTTP ' + r.status + ' (' + r.statusText + ')', 'err', dt);
+  } catch (e) {
+    const dt = performance.now() - t0;
+    rtcSetState('OFFLINE', 'TUNNEL_OFFLINE', 'Bulut Modu (Lokal PC kapalı)', dt);
+    rtcLog('OFFLINE', 'GET /health', e.name === 'AbortError' ? 'Timeout (5s)' : String(e.message || e), 'warn', dt);
+  }
   tunnelOnline = false;
   pill.className = 'pill offline';
   txt.textContent = 'Lokal AI Tüneli Çevrimdışı (Bulut Modu)';
@@ -292,30 +438,67 @@ function showLivePayload(data) {
 }
 
 async function runLiveDemo() {
-  if (!tunnelOnline) { alert('Lokal AI Tüneli şu an çevrimdışı. Masaüstünden W13_5_Canli_Sunucu_ve_Tunnel_Baslat.lnk çalıştırıp "Bağlantıyı Yenile"ye basın.'); return; }
+  if (!tunnelOnline) {
+    rtcLog('BLOCKED', 'POST /predict/demo', 'Tünel çevrimdışı; önce Ping /health veya lokal tüneli açın', 'warn');
+    alert('Lokal AI Tüneli şu an çevrimdışı. Masaüstünden W13_5_Canli_Sunucu_ve_Tunnel_Baslat.lnk çalıştırıp "Bağlantıyı Yenile"ye basın.');
+    return;
+  }
   const target = document.getElementById('targetSel').value;
-  const r = await fetch(apiBase() + '/api/predict/demo', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ seed: 42, target_pathology: target })
-  });
-  showLivePayload(await r.json());
+  const t0 = performance.now();
+  rtcSetState('WORKING', 'INFERRING_DEMO', 'PyTorch + Grad-CAM (' + target + ') çalışıyor...');
+  rtcLog('WORKING', 'POST /predict/demo', 'target=' + target + ' gönderildi', 'info');
+  try {
+    const r = await fetch(apiBase() + '/api/predict/demo', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ seed: 42, target_pathology: target })
+    });
+    const dt = performance.now() - t0;
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    showLivePayload(data);
+    rtcSetState('ONLINE', 'TUNNEL_ONLINE', 'Demo tamamlandı · Hazır', dt);
+    rtcLog('DONE', 'POST /predict/demo', 'HTTP 200 · GradCAM focus=' + Number(data.gradcam_focus_ratio || 0).toFixed(3), 'ok', dt);
+  } catch (e) {
+    const dt = performance.now() - t0;
+    rtcSetState('ERROR', 'INFER_ERR', String(e.message || e), dt);
+    rtcLog('ERROR', 'POST /predict/demo', String(e.message || e), 'err', dt);
+  }
 }
 
 async function runLiveUpload() {
-  if (!tunnelOnline) { alert('Lokal AI Tüneli şu an çevrimdışı. Masaüstünden W13_5_Canli_Sunucu_ve_Tunnel_Baslat.lnk çalıştırın.'); return; }
+  if (!tunnelOnline) {
+    rtcLog('BLOCKED', 'POST /predict/image', 'Tünel çevrimdışı', 'warn');
+    alert('Lokal AI Tüneli şu an çevrimdışı. Masaüstünden W13_5_Canli_Sunucu_ve_Tunnel_Baslat.lnk çalıştırın.');
+    return;
+  }
   const f = document.getElementById('mriFile').files[0];
   if (!f) { alert('Lütfen bir DICOM (.dcm) veya MR görüntüsü (.png/.jpg) seçin.'); return; }
-  const fd = new FormData();
-  fd.append('file', f);
-  fd.append('target_pathology', document.getElementById('targetSel').value);
-  const r = await fetch(apiBase() + '/api/predict/image', { method: 'POST', body: fd });
-  showLivePayload(await r.json());
+  const t0 = performance.now();
+  rtcSetState('WORKING', 'INFERRING_MRI', 'Yükleniyor: ' + f.name + ' (' + Math.round(f.size / 1024) + ' KB)...');
+  rtcLog('WORKING', 'POST /predict/image', f.name + ' (' + Math.round(f.size / 1024) + ' KB) -> Otsu+CLAHE+GradCAM', 'info');
+  try {
+    const fd = new FormData();
+    fd.append('file', f);
+    fd.append('target_pathology', document.getElementById('targetSel').value);
+    const r = await fetch(apiBase() + '/api/predict/image', { method: 'POST', body: fd });
+    const dt = performance.now() - t0;
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    showLivePayload(data);
+    rtcSetState('ONLINE', 'TUNNEL_ONLINE', 'MR analizi tamamlandı · Hazır', dt);
+    rtcLog('DONE', 'POST /predict/image', 'HTTP 200 · ' + f.name + ' analiz edildi', 'ok', dt);
+  } catch (e) {
+    const dt = performance.now() - t0;
+    rtcSetState('ERROR', 'UPLOAD_ERR', String(e.message || e), dt);
+    rtcLog('ERROR', 'POST /predict/image', String(e.message || e), 'err', dt);
+  }
 }
 
 function fillSample(lang) {
   document.getElementById('reportTxt').value = lang === 'tr'
     ? 'Ön çapraz bağda (ACL) tam kat yırtık izlendi. Medial menisküs arka boynuzunda kompleks yırtık ve eklem aralığında belirgin efüzyon mevcuttur. Popliteal fossada 3.5 cm Baker kisti izlendi. MCL intakt ve normaldir. Kırık izlenmedi.'
     : 'Complete full-thickness tear of the anterior cruciate ligament (ACL) with pivot-shift bone marrow contusion. Complex tear of the posterior horn of the medial meniscus and moderate joint effusion. MCL is intact. No acute fracture identified.';
+  rtcLog('SAMPLE', 'REPORT_UI', 'Örnek rapor dolduruldu (' + lang.toUpperCase() + ')', 'info');
 }
 
 function browserReportAgent(txt) {
@@ -357,6 +540,8 @@ function browserReportAgent(txt) {
 async function runReportAgent() {
   const txt = document.getElementById('reportTxt').value.trim();
   if (!txt) { alert('Lütfen bir radyoloji raporu girin.'); return; }
+  const t0 = performance.now();
+  rtcSetState('WORKING', 'AGENT_PARSING', 'Rapor analiz ediliyor...');
   let res;
   if (tunnelOnline) {
     try {
@@ -364,34 +549,51 @@ async function runReportAgent() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ study_id: 'WEB_PORTAL_001', report_text: txt })
       });
-      if (r.ok) res = await r.json();
-    } catch (e) {}
+      if (r.ok) {
+        res = await r.json();
+        const dt = performance.now() - t0;
+        rtcSetState('ONLINE', 'TUNNEL_ONLINE', 'Python Rapor Ajanı tamamlandı', dt);
+        rtcLog('AGENT_API', 'POST /agent/report', 'HTTP 200 · FastAPI Ajan yanıtladı', 'ok', dt);
+      }
+    } catch (e) {
+      rtcLog('FALLBACK', 'POST /agent/report', 'Tünel hatası -> tarayıcı ajanına düşüldü', 'warn');
+    }
   }
-  if (!res) res = browserReportAgent(txt);
+  if (!res) {
+    res = browserReportAgent(txt);
+    const dt = performance.now() - t0;
+    rtcSetState(tunnelOnline ? 'ONLINE' : 'OFFLINE', tunnelOnline ? 'TUNNEL_ONLINE' : 'BROWSER_AGENT', 'Tarayıcı içi ajan tamamlandı', dt);
+    rtcLog('AGENT_JS', 'LOCAL_RULE_ENGINE', res.triage_cluster, 'ok', dt);
+  }
   document.getElementById('agentOutWrap').style.display = 'grid';
   renderBars('agentBars', res.probabilities || res.soft_probabilities || {});
   document.getElementById('agentJson').textContent = JSON.stringify(res, null, 2);
 }
 
 async function loadStaticData() {
+  rtcLog('BOOT', 'PORTAL_INIT', 'W13 V61.5 Portalı açıldı (session cache aktif)', 'info');
   const sel = document.getElementById('targetSel');
   TARGETS.forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; sel.appendChild(o); });
   sel.value = 'Effusion';
   try {
+    const t0 = performance.now();
     const man = await (await fetch('./manifest.json')).json();
     document.getElementById('kAuc').textContent = Number(man.calibrated_final_metrics.gold_auc).toFixed(4);
     document.getElementById('kLl').textContent = Number(man.calibrated_final_metrics.log_loss).toFixed(4);
     document.getElementById('kCam').textContent = Number(man.gradcam_focus_ratio).toFixed(4);
     document.getElementById('kSha').textContent = String(man.gold58_fold_sha256).slice(0, 12);
-  } catch (e) {}
+    rtcLog('DATA_OK', 'GET manifest.json', 'V61.5 Gold-AUC=' + man.calibrated_final_metrics.gold_auc, 'ok', performance.now() - t0);
+  } catch (e) { rtcLog('DATA_ERR', 'GET manifest.json', String(e), 'err'); }
   try {
+    const t1 = performance.now();
     const abl = await (await fetch('./ablation.json')).json();
     const tbody = document.querySelector('#ablTable tbody');
     tbody.innerHTML = abl.ledger.map(r => {
       const cls = r.decision === 'KABUL' ? 'acc' : (r.decision === 'REFERANS' ? 'ref' : (r.decision === 'RED' ? 'rej' : ''));
       return `<tr class="${cls}"><td><strong>${r.version}</strong></td><td>${r.name}</td><td><strong>${r.gold_auc.toFixed(4)}</strong></td><td>${r.delta_auc >= 0 ? '+' : ''}${r.delta_auc.toFixed(4)}</td><td>${r.log_loss.toFixed(4)}</td><td><strong>${r.decision}</strong></td><td>${r.reason}</td></tr>`;
     }).join('');
-  } catch (e) {}
+    rtcLog('DATA_OK', 'GET ablation.json', abl.ledger.length + ' versiyon kaydı yüklendi', 'ok', performance.now() - t1);
+  } catch (e) { rtcLog('DATA_ERR', 'GET ablation.json', String(e), 'err'); }
 }
 
 loadStaticData();
