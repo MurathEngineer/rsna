@@ -186,12 +186,16 @@
         <strong>Tünel Durumu:</strong> Canlı PyTorch / Grad-CAM çıkarım sunucusu <code>https://subu-api.gmmengineering.com</code> adresinden kontrol ediliyor... Lokal PC'nizde <code>W13_5_Canli_Sunucu_ve_Tunnel_Baslat.lnk</code> çalıştırıldığında gerçek DICOM/MR analizi anında aktif olur.
       </div>
       <div class="controls">
-        <input type="file" id="mriFile" accept=".dcm,.dicom,.png,.jpg,.jpeg" />
+        <input type="file" id="mriFile" accept=".dcm,.dicom,.png,.jpg,.jpeg" title="Sadece Diz MR görüntüsü (.dcm, .png, .jpg) seçin — PDF/Word değil!" />
         <select id="targetSel"></select>
-        <button class="btn" onclick="runLiveUpload()">DICOM / MR Analiz Et (Tünel)</button>
-        <button class="btn emerald" onclick="runLiveDemo()">Örnek Diz MR Fantomu Test Et</button>
-        <input type="text" id="apiUrlInput" value="https://subu-api.gmmengineering.com" style="min-width:270px;" title="Tünel veya Lokal FastAPI URL" />
+        <button class="btn" onclick="runLiveUpload()">MR Kesiti Analiz Et</button>
+        <button class="btn emerald" onclick="runRealGold(1)">Gerçek Gold58 Hasta MR'ı Test Et</button>
+        <button class="btn ghost" onclick="runLiveDemo()">Sentetik Fantom Demo</button>
+        <input type="text" id="apiUrlInput" value="https://subu-api.gmmengineering.com" style="min-width:250px;" title="Tünel veya Lokal FastAPI URL" />
         <button class="btn ghost" onclick="checkTunnel()">Bağlantıyı Yenile</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin:-6px 0 12px 2px;">
+        ℹ️ <strong>Dosya Kuralı:</strong> <code>Choose File</code> bölümüne Word/PDF dokümanı değil, <strong>yalnızca tek bir Diz MR kesit görüntüsü</strong> (<code>.dcm</code> DICOM, <code>.png</code> veya <code>.jpg</code>) yüklenir. Elinizde MR dosyası yoksa doğrudan yeşil <strong>"Gerçek Gold58 Hasta MR'ı Test Et"</strong> butonuna basın.
       </div>
       <div id="liveResult" class="grid-2" style="display:none;">
         <div class="card">
@@ -446,14 +450,60 @@ async function checkTunnel() {
 
 function showLivePayload(data) {
   document.getElementById('liveResult').style.display = 'grid';
-  if (data.preprocessed_b64) document.getElementById('imgPre').src = 'data:image/png;base64,' + data.preprocessed_b64;
-  if (data.gradcam_b64) document.getElementById('imgCam').src = 'data:image/png;base64,' + data.gradcam_b64;
-  if (data.gradcam_focus_ratio !== undefined) {
-    document.getElementById('camCap').textContent = `Grad-CAM Eklem Odak: ${Number(data.gradcam_focus_ratio).toFixed(3)} (${data.gradcam_pass ? 'PASS' : 'WARN'})`;
+  const gc = data.gradcam || {};
+  const preB64 = gc.preprocessed_b64_png || data.preprocessed_b64;
+  const camB64 = gc.overlay_b64_png || data.gradcam_b64;
+  if (preB64) document.getElementById('imgPre').src = 'data:image/png;base64,' + preB64;
+  if (camB64) document.getElementById('imgCam').src = 'data:image/png;base64,' + camB64;
+  const focus = gc.center_focus_score ?? data.gradcam_focus_ratio;
+  const status = gc.sanity_status || (data.gradcam_pass ? 'PASS' : 'OK');
+  if (focus !== undefined) {
+    document.getElementById('camCap').textContent = `Grad-CAM (${gc.target_pathology || 'Auto'}) · Odak=${Number(focus).toFixed(3)} · ${status}`;
   }
-  const probs = data.probabilities || data.fp32_probabilities || {};
-  renderBars('probBars', probs);
-  document.getElementById('triageOut').textContent = data.triage_report_tr || JSON.stringify(data.triage || data, null, 2);
+  // Support BOTH FastAPI predictions[] array AND flat probabilities dict!
+  let probs = {};
+  if (Array.isArray(data.predictions)) {
+    const el = document.getElementById('probBars');
+    el.innerHTML = data.predictions.map(p => {
+      const v = Number(p.probability ?? 0);
+      const pct = Math.max(0, Math.min(100, v * 100));
+      const cls = v >= 0.55 ? 'bar-fill high' : 'bar-fill';
+      const clus = p.abstention_cluster ? ` <span style="color:#fcd34d;font-size:11px">[${p.abstention_cluster}]</span>` : '';
+      return `<div class="bar-row"><span><strong>${p.pathology}</strong>${clus}</span><div class="bar-track"><div class="${cls}" style="width:${pct.toFixed(1)}%"></div></div><strong>${pct.toFixed(1)}%</strong></div>`;
+    }).join('');
+  } else {
+    probs = data.probabilities || data.fp32_probabilities || {};
+    renderBars('probBars', probs);
+  }
+  const reportTr = data.triage_agent?.clinical_report_tr || data.triage_report_tr;
+  const headerInfo = data.real_study_uid ? `[GERÇEK GOLD58 HASTA MR: ...${data.real_study_uid.slice(-12)} | Slot: ${data.real_slot}]\n\n` : '';
+  document.getElementById('triageOut').textContent = reportTr ? (headerInfo + reportTr) : JSON.stringify(data, null, 2);
+  return focus;
+}
+
+async function runRealGold(caseId) {
+  if (!tunnelOnline) {
+    rtcLog('BLOCKED', 'POST /real-gold', 'Tünel çevrimdışı', 'warn');
+    alert('Lokal AI Tüneli şu an çevrimdışı.');
+    return;
+  }
+  const target = document.getElementById('targetSel').value;
+  const t0 = performance.now();
+  rtcSetState('WORKING', 'INFERRING_GOLD', 'Gerçek Gold58 Hasta MR + Grad-CAM (' + target + ')...');
+  rtcLog('WORKING', 'POST /real-gold/' + caseId, 'D: diskinden gerçek Gold58 MR yükleniyor', 'info');
+  try {
+    const r = await fetch(apiBase() + '/api/predict/real-gold/' + caseId + '?target_pathology=' + encodeURIComponent(target), { method: 'POST' });
+    const dt = performance.now() - t0;
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    const focus = showLivePayload(data);
+    rtcSetState('ONLINE', 'TUNNEL_ONLINE', 'Gerçek Gold58 MR analizi bitti · Hazır', dt);
+    rtcLog('DONE', 'POST /real-gold/' + caseId, 'HTTP 200 · Study=...' + String(data.real_study_uid || '').slice(-8) + ' · Focus=' + Number(focus || 0).toFixed(3), 'ok', dt);
+  } catch (e) {
+    const dt = performance.now() - t0;
+    rtcSetState('ERROR', 'GOLD_ERR', String(e.message || e), dt);
+    rtcLog('ERROR', 'POST /real-gold/' + caseId, String(e.message || e), 'err', dt);
+  }
 }
 
 async function runLiveDemo() {
@@ -474,9 +524,9 @@ async function runLiveDemo() {
     const dt = performance.now() - t0;
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const data = await r.json();
-    showLivePayload(data);
+    const focus = showLivePayload(data);
     rtcSetState('ONLINE', 'TUNNEL_ONLINE', 'Demo tamamlandı · Hazır', dt);
-    rtcLog('DONE', 'POST /predict/demo', 'HTTP 200 · GradCAM focus=' + Number(data.gradcam_focus_ratio || 0).toFixed(3), 'ok', dt);
+    rtcLog('DONE', 'POST /predict/demo', 'HTTP 200 · GradCAM focus=' + Number(focus || 0).toFixed(3), 'ok', dt);
   } catch (e) {
     const dt = performance.now() - t0;
     rtcSetState('ERROR', 'INFER_ERR', String(e.message || e), dt);
@@ -492,6 +542,11 @@ async function runLiveUpload() {
   }
   const f = document.getElementById('mriFile').files[0];
   if (!f) { alert('Lütfen bir DICOM (.dcm) veya MR görüntüsü (.png/.jpg) seçin.'); return; }
+  if (!/\.(dcm|dicom|png|jpg|jpeg)$/i.test(f.name)) {
+    rtcLog('REJECT', 'FILE_CHECK', 'Desteklenmeyen dosya: ' + f.name + ' (sadece .dcm/.png/.jpg)', 'warn');
+    alert('Sadece MR görüntüsü (.dcm, .png, .jpg) yüklenebilir; PDF/Word dokümanları kabul edilmez.');
+    return;
+  }
   const t0 = performance.now();
   rtcSetState('WORKING', 'INFERRING_MRI', 'Yükleniyor: ' + f.name + ' (' + Math.round(f.size / 1024) + ' KB)...');
   rtcLog('WORKING', 'POST /predict/image', f.name + ' (' + Math.round(f.size / 1024) + ' KB) -> Otsu+CLAHE+GradCAM', 'info');
@@ -503,9 +558,9 @@ async function runLiveUpload() {
     const dt = performance.now() - t0;
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const data = await r.json();
-    showLivePayload(data);
+    const focus = showLivePayload(data);
     rtcSetState('ONLINE', 'TUNNEL_ONLINE', 'MR analizi tamamlandı · Hazır', dt);
-    rtcLog('DONE', 'POST /predict/image', 'HTTP 200 · ' + f.name + ' analiz edildi', 'ok', dt);
+    rtcLog('DONE', 'POST /predict/image', 'HTTP 200 · ' + f.name + ' · Focus=' + Number(focus || 0).toFixed(3), 'ok', dt);
   } catch (e) {
     const dt = performance.now() - t0;
     rtcSetState('ERROR', 'UPLOAD_ERR', String(e.message || e), dt);
@@ -585,8 +640,15 @@ async function runReportAgent() {
     rtcLog('AGENT_JS', 'LOCAL_RULE_ENGINE', res.triage_cluster, 'ok', dt);
   }
   document.getElementById('agentOutWrap').style.display = 'grid';
-  renderBars('agentBars', res.probabilities || res.soft_probabilities || {});
-  document.getElementById('agentJson').textContent = JSON.stringify(res, null, 2);
+  let agentProbs = res.probabilities || res.soft_probabilities || {};
+  if (res.labeling_agent?.findings) {
+    agentProbs = {};
+    for (const [k, v] of Object.entries(res.labeling_agent.findings)) {
+      agentProbs[k] = Number(v.present_probability ?? 0);
+    }
+  }
+  renderBars('agentBars', agentProbs);
+  document.getElementById('agentJson').textContent = res.triage_agent?.clinical_report_tr || JSON.stringify(res, null, 2);
 }
 
 async function loadStaticData() {

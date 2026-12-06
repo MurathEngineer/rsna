@@ -129,6 +129,33 @@ def predict_demo(req: DemoRequest):
     return get_service().predict_demo_phantom(seed=req.seed, target_pathology=req.target_pathology)
 
 
+@app.post("/api/predict/real-gold/{case_id}")
+def predict_real_gold(case_id: int = 1, target_pathology: Optional[str] = "Effusion"):
+    """Runs live CV + Grad-CAM + Triage on a real Gold58 patient knee MRI slice from D:."""
+    import json
+    ser_path = Path(r"D:\rsna_w13_artifacts\ablation_v61\seriated_slots_n258.json")
+    if not ser_path.exists():
+        raise HTTPException(status_code=404, detail="Gerçek Gold58 MR önbelleği bulunamadı.")
+    ser = json.loads(ser_path.read_text(encoding="utf-8"))
+    uids = [u for u, v in ser.items() if v.get("slots")]
+    if not uids:
+        raise HTTPException(status_code=404, detail="Uygun MR çalışması yok.")
+    uid = uids[(max(1, case_id) - 1) % len(uids)]
+    slots = ser[uid]["slots"]
+    sname = next((s for s in ["SAG_FS", "COR_FS", "SAG_NOFS", "AX_FS"] if s in slots), list(slots.keys())[0])
+    img_path = Path(slots[sname]["triplet"][1])
+    if not img_path.exists():
+        raise HTTPException(status_code=404, detail=f"MR kesiti bulunamadı: {img_path}")
+    res = get_service().predict_image_bytes(
+        file_bytes=img_path.read_bytes(),
+        filename=f"GOLD58_{uid[-10:]}_{sname}.jpeg",
+        target_pathology=target_pathology or "Effusion",
+    )
+    res["real_study_uid"] = uid
+    res["real_slot"] = sname
+    return res
+
+
 @app.post("/api/predict/image")
 async def predict_image(
     file: UploadFile = File(...),
