@@ -20,10 +20,13 @@ venv/
 *.pth
 *.onnx
 *.npz
+*.pkl
 *.parquet
 *.dcm
 *.dicom
 *.zip
+DISK C/
+DISK C backup/
 w13_outputs/
 rsna-knee-abnormality-detection/
 rsna_raw_dicom/
