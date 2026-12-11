@@ -3,578 +3,2201 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GMM Engineering · PoweredBy / SUBÜ — RSNA Diz MR CV + XAI + Çoklu Ajan Portalı (V61.5)</title>
+  <title>MR4I Expert · GMM Engineering — Diz MR Yapay Zekâ Görüntüleme ve Ön Değerlendirme Merkezi</title>
   <style>
     :root {
-      --bg: #070d19; --panel: #0f172a; --card: #131f36; --border: #233352;
-      --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --emerald: #10b981;
-      --amber: #f59e0b; --rose: #ef4444; --navy: #1b365d;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --navy: #0b1f3a;
+      --emerald: #059669;
+      --amber: #d97706;
+      --crimson: #dc2626;
+      --dicom-bg: #050912;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 18px 48px rgba(15, 23, 42, 0.16);
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
-    a { color: var(--accent); text-decoration: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--primary); text-decoration: none; }
     a:hover { text-decoration: underline; }
+
+    /* ===== TOP IMAGING CENTER HEADER ===== */
     .topbar {
-      background: linear-gradient(135deg, #0b1426 0%, #112240 100%);
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 16px 24px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
     }
-    .brand { display: flex; flex-direction: column; gap: 3px; }
-    .brand .crumb { font-size: 12px; color: var(--accent); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
-    .brand h1 { margin: 0; font-size: 20px; color: #fff; }
-    .brand .sub { font-size: 13px; color: var(--muted); }
-    .status-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
-      background: #17253d; border: 1px solid var(--border); color: var(--text);
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
-    .pill.online { border-color: #059669; color: #6ee7b7; background: rgba(16,185,129,0.12); }
-    .pill.offline { border-color: #b45309; color: #fcd34d; background: rgba(245,158,11,0.12); }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
-    .pill.online .dot { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
-    .wrap { max-width: 1360px; margin: 0 auto; padding: 22px 20px 44px; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .kpi { background: var(--panel); border: 1px solid var(--border); border-top: 3px solid var(--accent); border-radius: 10px; padding: 14px 16px; }
-    .kpi.ok { border-top-color: var(--emerald); }
-    .kpi .l { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
-    .kpi .v { font-size: 24px; font-weight: 800; color: #fff; margin-top: 4px; }
-    .kpi .s { font-size: 12px; color: #6ee7b7; margin-top: 2px; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .tab-btn {
-      background: var(--panel); color: var(--text); border: 1px solid var(--border);
-      padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13.5px;
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0b1f3a 0%, #0284c7 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: -0.5px;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+      flex-shrink: 0;
+    }
+    .brand-text .crumb {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    .brand-text h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.2;
+    }
+    .brand-text .sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .badge-exp {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      letter-spacing: 0.3px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    /* Tunnel pill: ONLY shown when live engine is online */
+    .live-pill {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .live-pill.visible { display: inline-flex; }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+      animation: pulseLive 1.8s infinite;
+    }
+    @keyframes pulseLive {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.65; }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.22);
+    }
+    .btn-primary:hover { background: var(--primary-dark); text-decoration: none; }
+    .btn-navy {
+      background: var(--navy);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(11, 31, 58, 0.18);
+    }
+    .btn-navy:hover { background: #163258; text-decoration: none; }
+    .btn-emerald {
+      background: var(--emerald);
+      color: #fff;
+    }
+    .btn-emerald:hover { background: #047857; text-decoration: none; }
+    .btn-outline {
+      background: #fff;
+      color: var(--ink-2);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); background: #f0f9ff; text-decoration: none; }
+    .btn-academic {
+      background: linear-gradient(135deg, #0b1f3a 0%, #173a67 100%);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(11, 31, 58, 0.2);
+    }
+    .btn-academic:hover { filter: brightness(1.12); transform: translateY(-1px); }
+
+    /* ===== MAIN SHELL ===== */
+    .shell {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 20px 22px 56px;
+    }
+
+    .mode-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      padding: 8px 16px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .center-tagline {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ===== CLINICAL WORKSPACE GRID ===== */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(350px, 0.88fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+    }
+    .card-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* ===== DROPZONE / UPLOAD BAR ===== */
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      transition: all 0.16s ease;
+      margin-bottom: 14px;
+    }
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: #f0f9ff;
+    }
+    .dz-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .dz-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #e0f2fe;
+      color: #0284c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .dz-text strong {
+      display: block;
+      font-size: 14px;
+      color: var(--navy);
+    }
+    .dz-text span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dz-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .file-input-hidden { display: none; }
+
+    /* ===== DICOM VIEWER + 2X MAGNIFIER ===== */
+    .viewer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(240px, 0.95fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 780px) {
+      .viewer-grid { grid-template-columns: 1fr; }
+    }
+    .dicom-stage {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      background: var(--dicom-bg);
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+      overflow: hidden;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: crosshair;
+    }
+    .dicom-stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .dicom-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 6px;
+    }
+    .dicom-chip {
+      background: rgba(5, 9, 18, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #e2e8f0;
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      backdrop-filter: blur(4px);
+    }
+    .dicom-chip.live {
+      border-color: rgba(16, 185, 129, 0.6);
+      color: #6ee7b7;
+    }
+    .dicom-controls {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .dicom-toggle {
+      background: rgba(15, 23, 42, 0.84);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+    .dicom-toggle.on {
+      background: rgba(2, 132, 199, 0.88);
+      border-color: #38bdf8;
+    }
+
+    /* 2x Magnified Focus Card */
+    .zoom-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .zoom-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .zoom-badge {
+      background: #0b1f3a;
+      color: #38bdf8;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .zoom-viewport {
+      background: var(--dicom-bg);
+      border-radius: 10px;
+      border: 1px solid #1e293b;
+      overflow: hidden;
+      aspect-ratio: 1 / 1;
+      position: relative;
+    }
+    .zoom-viewport canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .why-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 10px 11px;
+      font-size: 12.2px;
+      flex: 1;
+    }
+    .why-box.risk-high { border-left-color: var(--crimson); background: #fffbfb; }
+    .why-box.risk-mid { border-left-color: var(--amber); background: #fffdf7; }
+    .why-title {
+      font-weight: 800;
+      color: var(--navy);
+      font-size: 13px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .why-meta {
+      color: var(--ink-2);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .why-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 7px;
+    }
+    .tag-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--ink-2);
+      border: 1px solid #e2e8f0;
+    }
+
+    /* ===== REPORT DOWNLOAD & MANDATORY CONSENT STRIP ===== */
+    .report-cta-strip {
+      margin-top: 16px;
+      background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .report-cta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .medical-warn {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-left: 4px solid #ea580c;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 12.3px;
+      color: #7c2d12;
+      line-height: 1.45;
+    }
+    .consent-note {
+      font-size: 11.8px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ===== RANKED FINDINGS LIST (HIGH -> LOW) ===== */
+    .ranked-section {
+      margin-top: 18px;
+    }
+    .ranked-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 8px;
+    }
+    .finding-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      cursor: pointer;
       transition: all 0.15s ease;
     }
-    .tab-btn:hover { border-color: var(--accent); }
-    .tab-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
-    .panel { display: none; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
-    .panel.active { display: block; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
-    .card h3 { margin: 0 0 8px; font-size: 15.5px; color: var(--accent); }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
-    input[type=file], input[type=text], select, textarea {
-      background: #070d19; color: var(--text); border: 1px solid #334155; border-radius: 8px;
-      padding: 9px 12px; font-family: inherit; font-size: 13.5px;
+    .finding-item:hover {
+      border-color: var(--primary);
+      background: #f8fbff;
+      transform: translateY(-1px);
     }
-    textarea { width: 100%; min-height: 115px; }
-    .btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: #0284c7; color: #fff; border: none; padding: 9px 16px;
-      border-radius: 8px; font-weight: 600; font-size: 13.5px; cursor: pointer;
+    .finding-item.selected {
+      border-color: var(--primary);
+      background: #f0f9ff;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.14);
     }
-    .btn:hover { background: #0369a1; text-decoration: none; }
-    .btn.emerald { background: #059669; }
-    .btn.emerald:hover { background: #047857; }
-    .btn.ghost { background: #17253d; border: 1px solid var(--border); color: #e2e8f0; }
-    .btn.ghost:hover { border-color: var(--accent); }
-    .img-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
-    .img-box { background: #040812; border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
-    .img-box img { width: 100%; max-height: 270px; object-fit: contain; border-radius: 6px; }
-    .bar-row { display: grid; grid-template-columns: 140px 1fr 56px; gap: 8px; align-items: center; margin: 6px 0; font-size: 13px; }
-    .bar-track { height: 10px; background: #1e293b; border-radius: 99px; overflow: hidden; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); border-radius: 99px; }
-    .bar-fill.high { background: linear-gradient(90deg, #f59e0b, #ef4444); }
-    table { width: 100%; border-collapse: collapse; font-size: 12.8px; margin-top: 10px; }
-    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
-    th { background: #081021; color: var(--accent); }
-    tr.acc { background: rgba(16,185,129,0.12); }
-    tr.rej { background: rgba(239,68,68,0.12); color: #fecaca; }
-    tr.ref { background: rgba(56,189,248,0.10); }
-    pre.out { background: #040812; border: 1px solid var(--border); padding: 12px; border-radius: 8px; white-space: pre-wrap; font-size: 12.8px; color: #e2e8f0; }
-    .notice { background: rgba(56,189,248,0.10); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 6px; font-size: 13px; margin-bottom: 14px; }
-    .notice.warn { background: rgba(245,158,11,0.12); border-left-color: var(--amber); color: #fde68a; }
-    footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); }
-    code { background: #070d19; color: #7dd3fc; padding: 2px 5px; border-radius: 4px; font-size: 12px; }
-    /* RTC-Style Bottom-Left Diagnostic State Bar & Reverse Log Drawer */
-    .rtc-hud { position: fixed; left: 14px; bottom: 14px; z-index: 9999; font-family: 'Consolas', 'Segoe UI', monospace; max-width: 94vw; }
-    .rtc-bar {
-      display: inline-flex; align-items: center; gap: 9px; cursor: pointer; user-select: none;
-      padding: 8px 13px; border-radius: 10px; background: rgba(11, 20, 38, 0.96);
-      border: 1.5px solid #334155; box-shadow: 0 8px 24px rgba(0,0,0,0.55); font-size: 12px; color: #f8fafc;
+    .rank-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: var(--ink-2);
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
-    .rtc-bar:hover { border-color: #38bdf8; }
-    .rtc-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: #64748b; }
-    .rtc-st-INIT .rtc-dot { background: #38bdf8; }
-    .rtc-st-PROBING .rtc-dot, .rtc-st-WORKING .rtc-dot { background: #38bdf8; animation: rtcPulse 1s infinite; }
-    .rtc-st-ONLINE .rtc-dot { background: #10b981; box-shadow: 0 0 10px #10b981; }
-    .rtc-st-OFFLINE .rtc-dot { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
-    .rtc-st-ERROR .rtc-dot { background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: rtcPulse 0.8s infinite; }
-    .rtc-st-ONLINE { border-color: #059669; }
-    .rtc-st-OFFLINE { border-color: #d97706; }
-    .rtc-st-ERROR { border-color: #dc2626; }
-    .rtc-st-WORKING { border-color: #0284c7; }
-    @keyframes rtcPulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.25); } }
-    .rtc-badge { background: #1e293b; color: #7dd3fc; padding: 2px 6px; border-radius: 5px; font-size: 11px; font-weight: 700; }
+    .finding-item.high .rank-num { background: #fee2e2; color: #b91c1c; }
+    .finding-item.mid .rank-num { background: #fef3c7; color: #b45309; }
+    .finding-body { flex: 1; min-width: 0; }
+    .finding-name {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .finding-reason {
+      font-size: 11.3px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .prob-pill {
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ===== RIGHT COLUMN: FIXED 12-GON SPOKE CHART ===== */
+    .sticky-col {
+      position: sticky;
+      top: 82px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .dodecagon-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .dodecagon-wrap svg {
+      width: 100%;
+      max-width: 500px;
+      height: auto;
+      display: block;
+    }
+    .spoke-hit { cursor: pointer; transition: opacity 0.15s ease; }
+    .spoke-hit:hover { opacity: 0.92; }
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      margin-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .grad-strip {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2563eb 0%, #0ea5e9 32%, #f59e0b 55%, #dc2626 100%);
+    }
+
+    .triage-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+    .triage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .triage-badge.red { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+    .triage-badge.amber { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .triage-badge.green { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .triage-text {
+      font-size: 12.6px;
+      color: var(--ink-2);
+      white-space: pre-wrap;
+      margin: 0;
+      font-family: inherit;
+    }
+
+    /* ===== MULTILINGUAL REPORT AGENT PANEL ===== */
+    .text-agent-wrap { display: none; }
+    .text-agent-wrap.active { display: block; }
+    .mri-workspace-wrap { display: block; }
+    .mri-workspace-wrap.hidden { display: none; }
+
+    textarea.report-input {
+      width: 100%;
+      min-height: 135px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: #fff;
+      resize: vertical;
+    }
+    textarea.report-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+
+    /* ===== ACADEMIC BACKGROUND SLIDE-OVER DRAWER ===== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px);
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .acad-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(860px, 95vw);
+      background: #ffffff;
+      z-index: 130;
+      box-shadow: -16px 0 48px rgba(15, 23, 42, 0.24);
+      transform: translateX(102%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    .acad-drawer.open { transform: translateX(0); }
+    .acad-hdr {
+      padding: 18px 24px;
+      background: linear-gradient(135deg, #0b1f3a 0%, #14335c 100%);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .acad-hdr h2 { margin: 0; font-size: 19px; font-weight: 800; }
+    .acad-hdr p { margin: 4px 0 0; font-size: 12.8px; color: #cbd5e1; }
+    .close-x {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .close-x:hover { background: rgba(255, 255, 255, 0.25); }
+    .acad-body {
+      overflow-y: auto;
+      padding: 20px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .trust-banner {
+      background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 100%);
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .trust-banner h3 {
+      margin: 0 0 6px;
+      font-size: 15.5px;
+      color: var(--navy);
+    }
+    .trust-banner p {
+      margin: 0;
+      font-size: 13.2px;
+      color: var(--ink-2);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .kpi-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi-box.ok { border-top-color: var(--emerald); }
+    .kpi-box .kl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .kpi-box .kv { font-size: 20px; font-weight: 800; color: var(--navy); margin-top: 2px; }
+    .kpi-box .ks { font-size: 11px; color: var(--emerald); font-weight: 600; }
+
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+    }
+    .doc-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .doc-card strong { font-size: 13.5px; color: var(--navy); display: block; }
+    .doc-card span { font-size: 12px; color: var(--muted); }
+
+    table.acad-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.2px;
+    }
+    table.acad-table th, table.acad-table td {
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      text-align: left;
+    }
+    table.acad-table th {
+      background: #0b1f3a;
+      color: #fff;
+      font-weight: 700;
+    }
+    table.acad-table tr.acc { background: #ecfdf5; }
+    table.acad-table tr.rej { background: #fef2f2; color: #991b1b; }
+    table.acad-table tr.ref { background: #f0f9ff; }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 8px;
+    }
+    .m-cell {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.2px;
+    }
+    .m-cell strong { color: var(--navy); }
+    .m-auc { font-weight: 800; color: var(--primary-dark); }
+
+    /* ===== TERMS / PREVIEW MODAL ===== */
+    .modal-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-wrap.open { display: flex; }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 14px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      padding: 22px 24px;
+    }
+
+    /* ===== FOOTER ===== */
+    footer.site-footer {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 16px 22px 32px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ===== MINIMAL RTC DIAGNOSTIC PILL (BOTTOM-RIGHT SUBTLE) ===== */
+    .rtc-hud {
+      position: fixed;
+      right: 16px;
+      bottom: 12px;
+      z-index: 90;
+      font-family: 'Consolas', 'Segoe UI', monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    .rtc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #e2e8f0;
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      font-size: 11px;
+      cursor: pointer;
+      opacity: 0.75;
+      transition: opacity 0.16s ease;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+    }
+    .rtc-pill:hover { opacity: 1; }
+    .rtc-dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }
+    .rtc-pill.online .rtc-dot { background: #10b981; }
+    .rtc-pill.working .rtc-dot { background: #38bdf8; }
     .rtc-drawer {
-      width: 680px; max-width: 93vw; max-height: 0; opacity: 0; pointer-events: none;
-      transform: translateY(16px); margin-bottom: 0;
-      transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), margin-bottom 0.25s ease;
-      background: rgba(7, 13, 25, 0.98); border: 0 solid #334155; border-radius: 12px;
-      box-shadow: 0 16px 42px rgba(0,0,0,0.75); overflow: hidden; display: flex; flex-direction: column;
+      display: none;
+      width: min(620px, 92vw);
+      max-height: 300px;
+      overflow-y: auto;
+      background: #0b1426;
+      color: #e2e8f0;
+      border: 1px solid #38bdf8;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 11px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
-    .rtc-drawer.open {
-      max-height: 410px; opacity: 1; pointer-events: auto; transform: translateY(0);
-      margin-bottom: 10px; border: 1.5px solid #38bdf8;
-    }
-    .rtc-dhdr {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-      padding: 9px 12px; background: #0f172a; border-bottom: 1px solid #233352; font-size: 11.5px; flex-shrink: 0;
-    }
-    .rtc-actions { display: flex; gap: 6px; }
-    .rtc-btn {
-      background: #17253d; color: #e2e8f0; border: 1px solid #334155; border-radius: 5px;
-      padding: 3px 8px; font-size: 11px; cursor: pointer; font-family: inherit;
-    }
-    .rtc-btn:hover { border-color: #38bdf8; color: #fff; }
-    .rtc-list {
-      overflow-y: scroll; padding: 6px 10px; height: 320px; max-height: 320px; font-size: 11.5px;
-      scrollbar-width: auto; scrollbar-color: #38bdf8 #0b1426;
-    }
-    .rtc-list::-webkit-scrollbar { width: 11px; }
-    .rtc-list::-webkit-scrollbar-track { background: #0b1426; border-left: 1px solid #1e293b; border-radius: 0 0 10px 0; }
-    .rtc-list::-webkit-scrollbar-thumb { background: #2563eb; border-radius: 6px; border: 2px solid #0b1426; }
-    .rtc-list::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
-    .rtc-chev { color: #38bdf8; font-weight: 800; font-size: 11px; margin-left: 2px; transition: transform 0.25s ease; }
-    .rtc-bar.is-open .rtc-chev { transform: rotate(180deg); }
+    .rtc-drawer.open { display: block; }
     .rtc-row {
-      display: grid; grid-template-columns: 78px 94px 1fr 74px; gap: 8px; align-items: start;
-      padding: 5px 4px; border-bottom: 1px dashed #1e293b;
+      display: grid;
+      grid-template-columns: 72px 86px 1fr 56px;
+      gap: 6px;
+      padding: 4px 0;
+      border-bottom: 1px dashed #1e293b;
     }
-    .rtc-row.lv-ok { color: #a7f3d0; }
-    .rtc-row.lv-warn { color: #fde68a; }
-    .rtc-row.lv-err { color: #fca5a5; background: rgba(239,68,68,0.08); }
-    .rtc-row.lv-info { color: #cbd5e1; }
+
+    /* ===== SINGLE-PAGE WHITE A4 PRINT REPORT ===== */
+    #printSheet { display: none; }
+    @media print {
+      @page { size: A4 portrait; margin: 9mm; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .topbar, .shell, .site-footer, .rtc-hud, .drawer-backdrop, .acad-drawer, .modal-wrap {
+        display: none !important;
+      }
+      #printSheet {
+        display: block !important;
+        width: 100%;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 10.5pt;
+        line-height: 1.35;
+      }
+    }
+    .a4-sheet {
+      background: #ffffff;
+      color: #0f172a;
+      font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    }
+    .a4-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2.5px solid #0b1f3a;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .a4-brand {
+      font-size: 16pt;
+      font-weight: 900;
+      color: #0b1f3a;
+      letter-spacing: -0.3px;
+    }
+    .a4-brand span { color: #0284c7; }
+    .a4-meta-right {
+      text-align: right;
+      font-size: 8.5pt;
+      color: #475569;
+    }
+    .a4-info-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      font-size: 8.5pt;
+    }
+    .a4-info-strip div strong { display: block; color: #0b1f3a; font-size: 9pt; }
+    .a4-visuals {
+      display: grid;
+      grid-template-columns: 1fr 0.85fr 1.15fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .a4-fig {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px;
+      text-align: center;
+      background: #ffffff;
+    }
+    .a4-fig img {
+      width: 100%;
+      max-height: 175px;
+      object-fit: contain;
+      border-radius: 4px;
+      background: #050912;
+      display: block;
+      margin: 0 auto;
+    }
+    .a4-fig svg {
+      width: 100%;
+      max-height: 185px;
+      display: block;
+      margin: 0 auto;
+    }
+    .a4-fig-cap {
+      font-size: 7.8pt;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 4px;
+    }
+    .a4-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.4pt;
+      margin-bottom: 9px;
+    }
+    .a4-table th, .a4-table td {
+      border: 1px solid #cbd5e1;
+      padding: 4px 6px;
+      text-align: left;
+    }
+    .a4-table th {
+      background: #0b1f3a;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .a4-summary {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #0284c7;
+      border-radius: 5px;
+      padding: 7px 10px;
+      font-size: 8.6pt;
+      margin-bottom: 9px;
+    }
+    .a4-disclaimer {
+      border: 1.5px solid #dc2626;
+      background: #fef2f2;
+      color: #7f1d1d;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 8.3pt;
+      font-weight: 600;
+    }
+    .a4-foot {
+      margin-top: 7px;
+      font-size: 7.5pt;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+    }
   </style>
 </head>
 <body>
+
+  <!-- ===== TOP HEADER ===== -->
   <header class="topbar">
-    <div class="brand">
-      <div class="crumb"><a href="https://gmmengineering.com">GMM Engineering</a> &nbsp;/&nbsp; PoweredBy &nbsp;/&nbsp; SUBÜ BMM 517</div>
-      <h1>RSNA Diz MR — Sızıntısız 2.5D CV + Grad-CAM XAI + Çoklu Ajan Sistemi (V61.5)</h1>
-      <div class="sub">Mehmet Murat Güneş (SUBÜ) · Doç. Dr. Ali Furkan Kamanlı (BMM 517) Biyomedikal Yapay Zekâ İlkeleri</div>
+    <div class="brand-group">
+      <div class="brand-mark">MR4I</div>
+      <div class="brand-text">
+        <div class="crumb"><a href="https://gmmengineering.com">GMM Engineering</a> · PoweredBy SUBÜ</div>
+        <h1>MR4I Expert <span class="badge-exp">Diz MR Ön Değerlendirme</span></h1>
+        <div class="sub">12 Anatomik Patoloji · Canlı Bölgesel Odak &amp; 2× Yakınlaştırma · Tek Sayfa A4 Agent Raporu</div>
+      </div>
     </div>
-    <div class="status-wrap">
-      <span id="tunnelPill" class="pill offline"><span class="dot"></span><span id="tunnelText">AI Tüneli Kontrol Ediliyor...</span></span>
-      <a class="btn ghost" href="./gallery.html" target="_blank">Görsel Galeri ↗</a>
-      <a class="btn emerald" href="./paper.pdf" target="_blank">Bildiri PDF ↗</a>
+    <div class="top-actions">
+      <!-- Shown ONLY when the live GPU/PyTorch tunnel is active -->
+      <span id="liveEnginePill" class="live-pill" title="Lokal PyTorch / Grad-CAM çıkarım motoru aktif">
+        <span class="live-dot"></span>
+        <span id="liveEngineText">Canlı MR Analiz Motoru · Aktif</span>
+      </span>
+      <button class="btn btn-academic" onclick="openAcademicDrawer()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        Academic Background
+      </button>
     </div>
   </header>
 
-  <div class="wrap">
-    <div class="kpis">
-      <div class="kpi ok"><div class="l">5-Fold Sızıntısız Gold-AUC</div><div class="v" id="kAuc">0.7246</div><div class="s">V61.0 (0.5491) → +0.1755 Net Kazanç</div></div>
-      <div class="kpi ok"><div class="l">Kalibreli Log-Loss</div><div class="v" id="kLl">0.5418</div><div class="s">Nested Temp Scaling (k=0.652) | -0.4013</div></div>
-      <div class="kpi"><div class="l">EDA Kohortu (Gerçek MR)</div><div class="v">4,407 / 819,076</div><div class="s">24,371 Seri · 1D Sıralama r: 0.53→0.86</div></div>
-      <div class="kpi ok"><div class="l">Grad-CAM XAI Eklem Odak</div><div class="v" id="kCam">0.6005</div><div class="s">Kısayol Öğrenme Kontrolü: PASS</div></div>
-      <div class="kpi"><div class="l">Gold58 Fold SHA-256</div><div class="v" style="font-size:16px;padding-top:6px;" id="kSha">b271fbd766b2</div><div class="s">LEAK_FREE=TRUE · 0 Çakışma</div></div>
+  <!-- ===== MAIN IMAGING CENTER WORKSPACE ===== -->
+  <main class="shell">
+    <div class="mode-bar">
+      <div class="mode-switch">
+        <button id="modeBtnMri" class="mode-btn active" onclick="switchMode('mri')">MR Görüntüsü Analizi</button>
+        <button id="modeBtnText" class="mode-btn" onclick="switchMode('text')">Çok Dilli Rapor Ajanı (7/24)</button>
+      </div>
+      <div class="center-tagline">
+        <span>Sabit 12-Gen Takip Diyagramı · Yüksekten Düşüğe Sıralı Bulgular · Deneysel Karar Destek</span>
+      </div>
     </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" onclick="openTab('live', this)">1. Canlı MR &amp; Grad-CAM (Lokal Tünel)</button>
-      <button class="tab-btn" onclick="openTab('agent', this)">2. Çok Dilli Rapor Ajanı (7/24 Çalışır)</button>
-      <button class="tab-btn" onclick="openTab('ablation', this)">3. V61.0→V61.5 CV Ablasyon &amp; Reddedilenler</button>
-      <button class="tab-btn" onclick="openTab('docs', this)">4. Akademik Bildiri, EDA PDF &amp; Kaggle Kodu</button>
-    </div>
-
-    <!-- TAB 1: LIVE MRI + TUNNEL -->
-    <section id="tab-live" class="panel active">
-      <div id="tunnelBanner" class="notice warn">
-        <strong>Tünel Durumu:</strong> Canlı PyTorch / Grad-CAM çıkarım sunucusu <code>https://subu-api.gmmengineering.com</code> adresinden kontrol ediliyor... Lokal PC'nizde <code>W13_5_Canli_Sunucu_ve_Tunnel_Baslat.lnk</code> çalıştırıldığında gerçek DICOM/MR analizi anında aktif olur.
-      </div>
-      <div class="controls">
-        <input type="file" id="mriFile" accept=".dcm,.dicom,.png,.jpg,.jpeg" title="Sadece Diz MR görüntüsü (.dcm, .png, .jpg) seçin — PDF/Word değil!" />
-        <select id="targetSel"></select>
-        <button class="btn" onclick="runLiveUpload()">MR Kesiti Analiz Et</button>
-        <button class="btn emerald" onclick="runRealGold(1)">Gerçek Gold58 Hasta MR'ı Test Et</button>
-        <button class="btn ghost" onclick="runLiveDemo()">Sentetik Fantom Demo</button>
-        <input type="text" id="apiUrlInput" value="https://subu-api.gmmengineering.com" style="min-width:250px;" title="Tünel veya Lokal FastAPI URL" />
-        <button class="btn ghost" onclick="checkTunnel()">Bağlantıyı Yenile</button>
-      </div>
-      <div style="font-size:12px;color:var(--muted);margin:-6px 0 12px 2px;">
-        ℹ️ <strong>Dosya Kuralı:</strong> <code>Choose File</code> bölümüne Word/PDF dokümanı değil, <strong>yalnızca tek bir Diz MR kesit görüntüsü</strong> (<code>.dcm</code> DICOM, <code>.png</code> veya <code>.jpg</code>) yüklenir. Elinizde MR dosyası yoksa doğrudan yeşil <strong>"Gerçek Gold58 Hasta MR'ı Test Et"</strong> butonuna basın.
-      </div>
-      <div id="liveResult" class="grid-2" style="display:none;">
+    <!-- ===== MODE 1: CLINICAL MRI IMAGING CENTER ===== -->
+    <div id="mriWorkspace" class="mri-workspace-wrap">
+      <div class="workspace">
+        <!-- LEFT COLUMN: UPLOADER + DICOM VIEWER + 2X ZOOM + DOWNLOAD + RANKED LIST -->
         <div class="card">
-          <h3>Biyofiziksel Ön İşleme &amp; Canlı Grad-CAM XAI</h3>
-          <div class="img-pair">
-            <div class="img-box"><img id="imgPre" alt="Pre"/><small style="color:var(--muted);">Otsu ROI + CLAHE</small></div>
-            <div class="img-box"><img id="imgCam" alt="CAM"/><small id="camCap" style="color:var(--muted);">Grad-CAM Isı Haritası</small></div>
+          <div class="card-hdr">
+            <div>
+              <h2 class="card-title">Diz MR Görüntüleme ve Bölgesel Odak Analizi</h2>
+              <div class="card-sub" id="studyCaption">Yüklü Vaka: Gerçek Gold58 Diz MR (Sagittal PD/T2 FS) — Önizleme</div>
+            </div>
+            <span id="modeOriginTag" class="badge-exp">Örnek Gerçek MR (Gold58)</span>
           </div>
-          <h3 style="margin-top:14px;">Klinik Triyaj Ajanı (Human-in-the-Loop)</h3>
-          <pre id="triageOut" class="out"></pre>
-        </div>
-        <div class="card">
-          <h3>12 Patoloji Olasılık Dağılımı</h3>
-          <div id="probBars"></div>
-        </div>
-      </div>
-    </section>
 
-    <!-- TAB 2: MULTILINGUAL REPORT AGENT (24/7 IN-BROWSER + TUNNEL UPGRADE) -->
-    <section id="tab-agent" class="panel">
-      <div class="notice">
-        <strong>7/24 Aktif Ajan:</strong> Tünel açıksa doğrudan FastAPI Python Ajanı kullanılır; PC kapalıysa aynı 6 dilli olumsuzlama-korumalı (<code>AGENTS.md</code>) kural motoru tarayıcınızda anında çalışır.
-      </div>
-      <div class="controls">
-        <button class="btn ghost" onclick="fillSample('tr')">Türkçe Örnek Rapor</button>
-        <button class="btn ghost" onclick="fillSample('en')">English Sample Report</button>
-        <button class="btn emerald" onclick="runReportAgent()">Raporu Analiz Et (12 Patoloji)</button>
-      </div>
-      <textarea id="reportTxt" placeholder="Diz MR radyoloji raporunu buraya yapıştırın (TR / EN / DE / FR / ES / RU)..."></textarea>
-      <div id="agentOutWrap" class="grid-2" style="margin-top:16px; display:none;">
-        <div class="card">
-          <h3>Çıkarılan 12 Patoloji Olasılıkları</h3>
-          <div id="agentBars"></div>
-        </div>
-        <div class="card">
-          <h3>Klinik Triyaj &amp; Kanıt Özeti</h3>
-          <pre id="agentJson" class="out"></pre>
-        </div>
-      </div>
-    </section>
+          <!-- Dropzone -->
+          <div id="dropZone" class="dropzone">
+            <div class="dz-left">
+              <div class="dz-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div class="dz-text">
+                <strong>Diz MR Kesitini Yükleyin veya Sürükleyin</strong>
+                <span>Desteklenen: <code>.dcm</code> (DICOM), <code>.png</code>, <code>.jpg</code> — Yükleme ile deneysel kullanım şartları otomatik kabul edilir.</span>
+              </div>
+            </div>
+            <div class="dz-actions">
+              <input type="file" id="mriFile" class="file-input-hidden" accept=".dcm,.dicom,.png,.jpg,.jpeg" />
+              <button class="btn btn-primary" onclick="document.getElementById('mriFile').click()">MR Görüntüsü Seç</button>
+              <button class="btn btn-outline" onclick="loadBuiltInSample()">Örnek MR (Vaka 1)</button>
+              <button id="btnLiveGold" class="btn btn-emerald" style="display:none;" onclick="runRealGold(1)">Canlı Gold58 Analizi</button>
+            </div>
+          </div>
 
-    <!-- TAB 3: ABLATION & VISUAL GALLERY -->
-    <section id="tab-ablation" class="panel">
-      <div class="controls" style="justify-content:space-between;">
-        <div><strong>Sızıntısız 5-Fold Versiyonlu CV Ablasyonu (V61.0 → V61.5)</strong> — Yalnızca CV'yi artıran 4 CNN ailesi kabul edildi; 6 zararlı/overfit teknik reddedildi.</div>
-        <a class="btn emerald" href="./gallery.html" target="_blank">6 Panelli Gerçek MR Görsel Galerisini Aç ↗</a>
-      </div>
-      <div style="overflow-x:auto;">
-        <table id="ablTable">
-          <thead><tr><th>Sürüm</th><th>Değişiklik / Model</th><th>Gold-AUC</th><th>ΔAUC</th><th>Log-Loss</th><th>Karar</th><th>Gerekçe</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
+          <!-- Dual Viewer: Annotated MRI + 2x Magnified Focus -->
+          <div class="viewer-grid">
+            <div class="dicom-stage" id="dicomStage" title="İncelemek için MR üzerinde gezinin veya bir patolojiye tıklayın">
+              <canvas id="mriCanvas" width="480" height="480"></canvas>
+              <div class="dicom-hud-top">
+                <span class="dicom-chip" id="dicomSliceInfo">SAG_FS · 480×480</span>
+                <span class="dicom-chip" id="dicomFocusInfo">Odak: ACL (%86.0)</span>
+              </div>
+              <div class="dicom-controls">
+                <div style="display:flex;gap:6px;">
+                  <button id="btnToggleRoi" class="dicom-toggle on" onclick="toggleLayer('roi')">Anatomik Bölge Çizimi</button>
+                  <button id="btnToggleCam" class="dicom-toggle on" onclick="toggleLayer('cam')">Grad-CAM Isı Haritası</button>
+                </div>
+                <span class="dicom-chip" style="font-size:10.5px;">İmleç / Tıkla → 2× Odak</span>
+              </div>
+            </div>
 
-    <!-- TAB 4: PAPER, EDA, KAGGLE CODE & GITHUB -->
-    <section id="tab-docs" class="panel">
-      <div class="grid-3">
-        <div class="card">
-          <h3>1. Akademik Bildiri (MSD Format)</h3>
-          <p style="font-size:13px;color:var(--muted);">Medical Science and Discovery iki sütunlu dergi/bildiri formatında 7 sayfalık tam metin, 4 adet 260-DPI şekil, 3 akademik tablo ve CRediT beyanları.</p>
-          <a class="btn emerald" href="./paper.pdf" target="_blank">Bildiri PDF İndir / Oku ↗</a>
+            <div class="zoom-card">
+              <div class="zoom-hdr">
+                <span>Anatomik Odak Penceresi</span>
+                <span class="zoom-badge">2× ZOOM</span>
+              </div>
+              <div class="zoom-viewport">
+                <canvas id="zoomCanvas" width="260" height="260"></canvas>
+              </div>
+              <div id="whyBox" class="why-box risk-high">
+                <div class="why-title">
+                  <span id="whyName">ACL (Ön Çapraz Bağ)</span>
+                  <span id="whyPct">86.0%</span>
+                </div>
+                <div id="whyText" class="why-meta">
+                  İnterkondiler çentik bölgesinde yüksek sinyal odaklanması ve lif sürekliliğinde düzensizlik şüphesi işaretlendi.
+                </div>
+                <div id="whyTags" class="why-tags"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Download Agent Report CTA + Medical Safety Warning + Terms -->
+          <div class="report-cta-strip">
+            <div class="report-cta-row">
+              <div>
+                <strong style="font-size:14.5px;color:var(--navy);display:block;">MR4I Expert · Tek Sayfa A4 Ön Değerlendirme Raporu</strong>
+                <span style="font-size:12.2px;color:var(--muted);">İşaretli MR görüntüsü, 2× odak kesiti, 12-gen diyagramı ve sıralı bulgu tablosunu beyaz A4 PDF olarak alın.</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-outline" onclick="openReportPreview()">A4 Önizle</button>
+                <button class="btn btn-navy" onclick="downloadA4Report()">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Agent Raporu İndir (A4 PDF)
+                </button>
+              </div>
+            </div>
+            <div class="medical-warn">
+              <strong>⚠️ Önemli Klinik Uyarı:</strong> Bu çıktı <strong>deneysel yapay zekâ tahmini</strong> üzerine oluşturulmuştur ve kesin tıbbi tanı yerine geçmez. Herhangi bir tıbbi işlem, tanı veya tedavi öncesinde mutlaka <strong>Uzman Radyoloji / Ortopedi Hekimi</strong> onayı alınız.
+            </div>
+            <div class="consent-note">
+              <span>Bu platforma görüntü yükleyerek ve rapor oluşturarak <strong>Kullanım Şartları &amp; Deneysel Tahmin Beyanı</strong>'nı otomatik olarak kabul etmiş sayılırsınız.</span>
+              <a href="javascript:void(0)" onclick="openTermsModal()">Kullanım Şartlarını Oku →</a>
+            </div>
+          </div>
+
+          <!-- Ranked Findings List (High -> Low) -->
+          <div class="ranked-section">
+            <div class="card-hdr" style="margin-bottom:10px;">
+              <div>
+                <h3 class="card-title" style="font-size:15px;">Olasılığa Göre Sıralı 12 Patoloji (Yüksek → Düşük)</h3>
+                <div class="card-sub">Herhangi bir bulguya tıklayın: MR üzerinde ilgili bölge çizilir ve 2× pencere o noktaya odaklanır.</div>
+              </div>
+            </div>
+            <div id="rankedList" class="ranked-list"></div>
+          </div>
         </div>
-        <div class="card">
-          <h3>2. Kapsamlı EDA Dokümanı (4,407 MR)</h3>
-          <p style="font-size:13px;color:var(--muted);">819,076 gerçek MR kesiti, 24,371 seri, 292,452 3B ROI kutusu, 1D Sıralama (r: 0.528→0.862) ve Synovitis %88.9 sessiz rapor analizi.</p>
-          <a class="btn" href="./eda.pdf" target="_blank">EDA PDF İndir / Oku ↗</a>
-        </div>
-        <div class="card">
-          <h3>3. CV Görsel Anlatım Galerisi</h3>
-          <p style="font-size:13px;color:var(--muted);">4 gerçek Gold58 hasta MR'ı üzerinde Ham → CLAHE+Otsu → 2.5D RGB → 1. Sıra 3B ROI Kutuları → Canlı Grad-CAM → Tahmin şeritleri + Top-20 Matrisi.</p>
-          <a class="btn" href="./gallery.html" target="_blank">Görsel Galeriyi Aç ↗</a>
-        </div>
-        <div class="card">
-          <h3>4. Nihai Kaggle Master Kodu (V61.5)</h3>
-          <p style="font-size:13px;color:var(--muted);">Kaggle GPU (N=4,407) ve Lokal CPU (N=258) üzerinde birebir aynı SHA-256 fold imzasıyla çalışan tek dosya Python master betiği.</p>
-          <a class="btn ghost" href="./W13_RSNA_CV_Agent_Kaggle_Master.py" download>V61.5 Master .py İndir ↓</a>
-        </div>
-        <div class="card">
-          <h3>5. Lokal Doğrulama Manifestosu</h3>
-          <p style="font-size:13px;color:var(--muted);">Lokal vs. Kaggle 1'e 1 doğrulama için kriptografik fold hash, 12 patoloji AUC ve Log-Loss kaydı.</p>
-          <a class="btn ghost" href="./manifest.json" target="_blank">manifest.json İncele ↗</a>
-        </div>
-        <div class="card">
-          <h3>6. Canlı Tünel &amp; FastAPI Uçları</h3>
-          <p style="font-size:13px;color:var(--muted);">PC'nizdeki tünel açıkken tüm REST/Swagger API uçları <code>subu-api.gmmengineering.com/docs</code> adresinde canlıdır.</p>
-          <a class="btn ghost" href="https://subu-api.gmmengineering.com/docs" target="_blank">Swagger API Docs ↗</a>
+
+        <!-- RIGHT STICKY COLUMN: FIXED-ORDER 12-GON SPOKE CHART + TRIAGE -->
+        <div class="sticky-col">
+          <div class="card">
+            <div class="card-hdr" style="margin-bottom:6px;">
+              <div>
+                <h2 class="card-title">12-Gen Sabit Olasılık Diyagramı</h2>
+                <div class="card-sub">Sabit anatomik sıralama (1→12) · Düşük: Mavi · Yüksek: Kırmızı</div>
+              </div>
+            </div>
+            <div id="dodecagonWrap" class="dodecagon-wrap"></div>
+            <div class="legend-bar">
+              <span><strong>0%</strong> (Düşük · Mavi)</span>
+              <div class="grad-strip"></div>
+              <span><strong>100%</strong> (Yüksek · Kırmızı)</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr" style="margin-bottom:8px;">
+              <h3 class="card-title" style="font-size:15px;">MR4I Klinik Triyaj Özeti</h3>
+              <span class="tag-pill">Human-in-the-Loop</span>
+            </div>
+            <div class="triage-card">
+              <div id="triageBadge" class="triage-badge red">K4 · RADYOLOG ONAYI GEREKLİ</div>
+              <pre id="triageText" class="triage-text"></pre>
+            </div>
+          </div>
         </div>
       </div>
-    </section>
+    </div>
 
-    <footer>
-      <strong>GMM Engineering</strong> · PoweredBy / <strong>Sakarya Uygulamalı Bilimler Üniversitesi (SUBÜ) BMM 517</strong> · Mehmet Murat Güneş (ORCID: 0000-0003-3491-2908) · Sürüm <code>W13 V61.5</code>
-    </footer>
+    <!-- ===== MODE 2: MULTILINGUAL RADIOLOGY REPORT AGENT (7/24) ===== -->
+    <div id="textWorkspace" class="text-agent-wrap">
+      <div class="workspace">
+        <div class="card">
+          <div class="card-hdr">
+            <div>
+              <h2 class="card-title">Çok Dilli Radyoloji Rapor Ajanı (TR / EN / DE / FR / ES / RU)</h2>
+              <div class="card-sub">Olumsuzlama korumalı (Negation Guard) 12 patoloji metin çıkarımı — 7/24 kesintisiz çalışır.</div>
+            </div>
+            <span class="badge-exp">7/24 Tarayıcı &amp; API Motoru</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <button class="btn btn-outline" onclick="fillSample('tr')">Türkçe Örnek Rapor</button>
+            <button class="btn btn-outline" onclick="fillSample('en')">English Sample Report</button>
+            <button class="btn btn-primary" onclick="runReportAgent()">Raporu Analiz Et (12 Patoloji)</button>
+          </div>
+          <textarea id="reportTxt" class="report-input" placeholder="Diz MR radyoloji rapor metnini buraya yapıştırın (TR / EN / DE / FR / ES / RU)..."></textarea>
+          <div id="agentEvidenceWrap" style="margin-top:16px;display:none;">
+            <h3 class="card-title" style="font-size:14.5px;margin-bottom:8px;">Kanıt &amp; Triyaj Çıktısı</h3>
+            <pre id="agentJson" class="triage-text" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px;"></pre>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr">
+            <div>
+              <h2 class="card-title">Rapor Çıkarımı — 12-Gen Diyagramı</h2>
+              <div class="card-sub">Metin analizinden üretilen sabit sıralı olasılık dağılımı</div>
+            </div>
+          </div>
+          <div id="agentDodecagonWrap" class="dodecagon-wrap">
+            <div style="padding:40px 16px;text-align:center;color:var(--muted);font-size:13px;">
+              Rapor metni girip <strong>"Raporu Analiz Et"</strong> butonuna bastığınızda 12 patoloji burada 12-gen olarak çizilir.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div><strong>GMM Engineering</strong> · <strong>MR4I Expert</strong> (PoweredBy SUBÜ BMM 517) · Deneysel Karar Destek Platformu</div>
+    <div><a href="javascript:void(0)" onclick="openTermsModal()">Kullanım Şartları</a> &nbsp;·&nbsp; <a href="javascript:void(0)" onclick="openAcademicDrawer()">Academic Background</a> &nbsp;·&nbsp; Sürüm <code>W13 V61.5</code></div>
+  </footer>
+
+  <!-- ===== ACADEMIC BACKGROUND SLIDE-OVER DRAWER ===== -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="closeAcademicDrawer()"></div>
+  <aside id="acadDrawer" class="acad-drawer" aria-hidden="true">
+    <div class="acad-hdr">
+      <div>
+        <h2>Academic Background · Bilimsel Doğrulama &amp; Eğitim Arka Planı</h2>
+        <p>SUBÜ BMM 517 · Doç. Dr. Ali Furkan Kamanlı Biyomedikal Yapay Zekâ İlkeleri · Mehmet Murat Güneş (ORCID: 0000-0003-3491-2908)</p>
+      </div>
+      <button class="close-x" onclick="closeAcademicDrawer()" title="Kapat">✕</button>
+    </div>
+    <div class="acad-body">
+      <!-- Trust & Scale Hero -->
+      <div class="trust-banner">
+        <h3>500+ GB Çok Merkezli RSNA Kaggle Veri Seti · Sızıntısız 5-Fold Doğrulama</h3>
+        <p>
+          <strong>MR4I Expert</strong> çekirdeği, <strong>500+ GB</strong> ham <strong>RSNA 2026 Diz MR Kaggle</strong> veri seti
+          (<strong>4,407 hasta çalışması · 24,371 seri · 819,076 gerçek MR kesiti · 292,452 3B ROI kutusu</strong>) üzerinde geliştirildi ve doğrulandı.
+          1D Anatomik Kesit Sıralama tutarlılığı <strong>%86.2 (r = 0.528 → 0.862)</strong> seviyesine yükseltildi; aynı <code>StudyInstanceUID</code> asla eğitim ve doğrulama arasında paylaşılmadan (<strong>LEAK_FREE=TRUE</strong>) 4 CNN ailesi (<code>EffNet-B0</code>, <code>ConvNeXt-Tiny</code>, <code>DenseNet-121</code>, <code>EffNetV2-S</code>) ile eğitildi.
+        </p>
+        <div class="kpi-grid">
+          <div class="kpi-box ok">
+            <div class="kl">1D Sıralama Tutarlılığı</div>
+            <div class="kv">%86.2</div>
+            <div class="ks">r: 0.528 → 0.862 (24,371 Seri)</div>
+          </div>
+          <div class="kpi-box ok">
+            <div class="kl">5-Fold Gold-AUC</div>
+            <div class="kv" id="kAuc">0.7246</div>
+            <div class="ks">V61.0 → +0.1755 Net Kazanç</div>
+          </div>
+          <div class="kpi-box ok">
+            <div class="kl">Kalibreli Log-Loss</div>
+            <div class="kv" id="kLl">0.5418</div>
+            <div class="ks">Temp Scaling (k=0.652) · -0.4013</div>
+          </div>
+          <div class="kpi-box ok">
+            <div class="kl">Grad-CAM Eklem Odak</div>
+            <div class="kv" id="kCam">0.6005</div>
+            <div class="ks">Kısayol Kontrolü: PASS</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kl">Fold SHA-256 İmzası</div>
+            <div class="kv" id="kSha" style="font-size:14px;padding-top:5px;">b271fbd766b2</div>
+            <div class="ks">0 Veri Sızıntısı · Kanıtlı</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Direct Links to Full Academic Pages / PDFs -->
+      <div>
+        <h3 class="card-title" style="margin-bottom:10px;">Akademik Dokümanlar, EDA, Görsel Galeri ve Kaynak Kodu</h3>
+        <div class="doc-grid">
+          <div class="doc-card">
+            <div>
+              <strong>1. Akademik Bildiri (MSD Format PDF)</strong>
+              <span>7 sayfalık iki sütunlu tam metin, 4 adet 260-DPI şekil, 3 akademik tablo ve CRediT beyanları.</span>
+            </div>
+            <a class="btn btn-emerald" href="./paper.pdf" target="_blank">Bildiri PDF Aç ↗</a>
+          </div>
+          <div class="doc-card">
+            <div>
+              <strong>2. Kapsamlı EDA Dokümanı (4,407 MR)</strong>
+              <span>500+ GB ham veri analizi, 819,076 kesit, 292,452 ROI kutusu ve Synovitis %88.9 sessiz rapor bulgusu.</span>
+            </div>
+            <a class="btn btn-primary" href="./eda.pdf" target="_blank">EDA PDF Aç ↗</a>
+          </div>
+          <div class="doc-card">
+            <div>
+              <strong>3. 6 Panelli Gerçek MR Görsel Galerisi</strong>
+              <span>Gold58 vakaları üzerinde Ham → CLAHE+Otsu → 2.5D → 3B ROI → Canlı Grad-CAM → Top-20 Matrisi.</span>
+            </div>
+            <a class="btn btn-navy" href="./gallery.html" target="_blank">Görsel Galeriyi Aç ↗</a>
+          </div>
+          <div class="doc-card">
+            <div>
+              <strong>4. Nihai Kaggle Master Kodu (V61.5)</strong>
+              <span>Kaggle GPU (N=4,407) ve Lokal CPU (N=258) üzerinde aynı SHA-256 fold imzasıyla çalışan betik.</span>
+            </div>
+            <a class="btn btn-outline" href="./W13_RSNA_CV_Agent_Kaggle_Master.py" download>Master .py İndir ↓</a>
+          </div>
+          <div class="doc-card">
+            <div>
+              <strong>5. Doğrulama Manifestosu (JSON)</strong>
+              <span>Kriptografik fold hash, 12 patoloji kalibreli AUC ve Log-Loss doğrulama kaydı.</span>
+            </div>
+            <a class="btn btn-outline" href="./manifest.json" target="_blank">manifest.json İncele ↗</a>
+          </div>
+          <div class="doc-card">
+            <div>
+              <strong>6. Canlı FastAPI / Swagger Uçları</strong>
+              <span>Lokal GPU tüneli açıkken tüm canlı çıkarım uçları <code>subu-api.gmmengineering.com/docs</code> altında.</span>
+            </div>
+            <a class="btn btn-outline" href="https://subu-api.gmmengineering.com/docs" target="_blank">Swagger Docs ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12 Pathology Per-Class AUC & Consistency Matrix -->
+      <div>
+        <h3 class="card-title" style="margin-bottom:8px;">12 Patoloji Kalibreli Gold-AUC &amp; V56 Otorite Tutarlılık Matrisi</h3>
+        <div id="classMatrix" class="matrix-grid"></div>
+      </div>
+
+      <!-- Ablation Ledger -->
+      <div>
+        <h3 class="card-title" style="margin-bottom:8px;">Sızıntısız 5-Fold Versiyonlu CV Ablasyonu (V61.0 → V61.5)</h3>
+        <div style="overflow-x:auto;">
+          <table class="acad-table" id="ablTable">
+            <thead>
+              <tr><th>Sürüm</th><th>Değişiklik / Model</th><th>Gold-AUC</th><th>ΔAUC</th><th>Log-Loss</th><th>Karar</th><th>Gerekçe</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- References & Competition Context -->
+      <div class="card" style="box-shadow:none;background:#f8fafc;">
+        <h3 class="card-title" style="font-size:14.5px;margin-bottom:6px;">Yarışma Referansları ve Protokol İlkeleri</h3>
+        <ul style="margin:0;padding-left:18px;font-size:12.6px;color:var(--ink-2);line-height:1.6;">
+          <li><strong>RSNA 2026 Knee Abnormality Detection (Kaggle):</strong> 1. Sıra (<em>Team Kangaroo</em>) kanıt-öncelikli ajan etiketleme + 3B anatomik ROI hiyerarşisi.</li>
+          <li><strong>SUBÜ BMM 517 — Doç. Dr. Ali Furkan Kamanlı:</strong> Biyomedikal yapay zekâda sızıntısız çapraz doğrulama, Grad-CAM kısayol denetimi ve insan-döngüde (Human-in-the-Loop) güvenlik.</li>
+          <li><strong>V56 MATOZ Monotonik Danışman Koruma Kuralı (<code>w_base ≥ 0.82</code>):</strong> Bağlam hakemi baz CV modelini asla ezemez; OOF Gold-AUC artırmayan hiçbir ağırlık kabul edilmez.</li>
+          <li><strong>Çekimserlik ve Kırmızı Düğme (<code>0.38 ≤ p ≤ 0.62</code>):</strong> Kritik akut patolojilerde (<code>ACL</code>, <code>Fracture</code>, <code>MCL</code>) yüksek belirsizlikte otomatik <code>RADYOLOG_ONAYI_GEREKLI</code> bayrağı yükselir.</li>
+        </ul>
+      </div>
+
+      <!-- Subtle Tunnel / FDE Settings inside Academic Drawer -->
+      <details style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
+        <summary style="cursor:pointer;font-weight:700;font-size:12.8px;color:var(--navy);">Geliştirici / Canlı MR Motoru Tünel Ayarı (FDE)</summary>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
+          <input type="text" id="apiUrlInput" value="https://subu-api.gmmengineering.com" style="flex:1;min-width:240px;padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;" />
+          <button class="btn btn-outline" onclick="checkTunnel()">Bağlantıyı Test Et</button>
+          <button class="btn btn-outline" onclick="runLiveDemo()">Sentetik Fantom Test</button>
+        </div>
+        <div id="tunnelDrawerStatus" style="margin-top:8px;font-size:12px;color:var(--muted);">Durum kontrol ediliyor...</div>
+      </details>
+    </div>
+  </aside>
+
+  <!-- ===== TERMS MODAL ===== -->
+  <div id="termsModal" class="modal-wrap" onclick="if(event.target===this) closeTermsModal()">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;color:var(--navy);">Kullanım Şartları &amp; Deneysel Tahmin Beyanı (MR4I Expert)</h3>
+        <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeTermsModal()">✕</button>
+      </div>
+      <div style="font-size:13.2px;color:var(--ink-2);line-height:1.6;">
+        <p><strong>1. Deneysel Karar Destek Niteliği:</strong> MR4I Expert, akademik araştırma (SUBÜ BMM 517) ve yapay zekâ karar destek geliştirme amacıyla hazırlanmış deneysel bir sistemdir. Üretilen olasılık yüzdeleri, bölgesel çizimler ve A4 PDF raporları <strong>kesin tıbbi tanı değildir</strong>.</p>
+        <p><strong>2. Zorunlu Uzman Hekim Onayı:</strong> Herhangi bir tıbbi müdahale, ilaç, fizik tedavi veya cerrahi karar öncesinde MR görüntülerinin mutlaka <strong>Uzman Radyoloji / Ortopedi Hekimi</strong> tarafından değerlendirilmesi ve onaylanması zorunludur.</p>
+        <p><strong>3. Otomatik Kabul &amp; Gizlilik:</strong> Platforma MR görüntüsü veya rapor metni yükleyen kullanıcı, bu şartları otomatik olarak kabul etmiş sayılır. Yüklenen görüntüler hasta kimlik bilgisinden (TCKN/Ad-Soyad) arındırılmış olmalıdır; sunucuda kalıcı arşiv tutulmaz.</p>
+      </div>
+      <div style="text-align:right;margin-top:14px;">
+        <button class="btn btn-primary" onclick="closeTermsModal()">Anladım, Kapat</button>
+      </div>
+    </div>
   </div>
 
-  <!-- RTC-Style Bottom-Left Diagnostic State Bar & Reverse-Chronological Session Log Drawer -->
-  <div class="rtc-hud">
-    <div id="rtcDrawer" class="rtc-drawer">
-      <div class="rtc-dhdr">
-        <div><strong>RTC DIAGNOSTIC &amp; MÜDAHALE BAR</strong> · <span id="rtcMeta">Session Cache (Ters Kronolojik)</span></div>
-        <div class="rtc-actions">
-          <button class="rtc-btn" onclick="checkTunnel()">Ping /health</button>
-          <button class="rtc-btn" onclick="runLiveDemo()">Test Demo</button>
-          <button class="rtc-btn" onclick="rtcCopyLogs()">Kopyala JSON</button>
-          <button class="rtc-btn" onclick="rtcClearLogs()">Temizle</button>
-          <button class="rtc-btn" onclick="rtcToggle()">✕</button>
+  <!-- ===== ON-SCREEN A4 REPORT PREVIEW MODAL ===== -->
+  <div id="previewModal" class="modal-wrap" onclick="if(event.target===this) closeReportPreview()">
+    <div class="modal-box" style="max-width:860px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap;">
+        <strong style="color:var(--navy);font-size:15px;">Tek Sayfa A4 Rapor Önizleme</strong>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-navy" onclick="downloadA4Report()">PDF Olarak İndir / Yazdır</button>
+          <button class="btn btn-outline" onclick="closeReportPreview()">✕ Kapat</button>
         </div>
       </div>
-      <div id="rtcList" class="rtc-list"></div>
+      <div id="previewContainer" style="border:1px solid #cbd5e1;border-radius:8px;padding:18px;background:#fff;"></div>
     </div>
-    <div id="rtcBar" class="rtc-bar rtc-st-INIT" onclick="rtcToggle()" title="Tıkla: Yukarı kayan tanı log panelini aç/kapat">
+  </div>
+
+  <!-- ===== PRINT-ONLY SINGLE-PAGE WHITE A4 SHEET ===== -->
+  <div id="printSheet"></div>
+
+  <!-- ===== MINIMAL BOTTOM-LEFT RTC DIAGNOSTIC PILL ===== -->
+  <div class="rtc-hud">
+    <div id="rtcDrawer" class="rtc-drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong>MR4I RTC Tanı Günlüğü</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="dicom-toggle" onclick="checkTunnel()">Ping</button>
+          <button class="dicom-toggle" onclick="rtcClearLogs()">Temizle</button>
+          <button class="dicom-toggle" onclick="rtcToggle()">✕</button>
+        </div>
+      </div>
+      <div id="rtcList"></div>
+    </div>
+    <div id="rtcPill" class="rtc-pill" onclick="rtcToggle()" title="Sistem tanı logları">
       <span class="rtc-dot"></span>
-      <strong id="rtcStateLbl">INIT</strong>
-      <span id="rtcOpLbl" style="color:#cbd5e1;">Başlatılıyor...</span>
-      <span id="rtcRtt" class="rtc-badge">-- ms</span>
-      <span id="rtcCnt" class="rtc-badge">0 log</span>
-      <span id="rtcChev" class="rtc-chev">▲</span>
+      <span id="rtcLabel">MR4I · Hazır</span>
     </div>
   </div>
 
 <script data-cfasync="false">
-const TARGETS = ["ACL","MCL","Medial Meniscus","Lateral Meniscus","Medial OA","Lateral OA","PF OA","Effusion","Synovitis","Baker's","Contusion","Fracture"];
-let tunnelOnline = false;
+// ===== CANONICAL 12 KNEE PATHOLOGIES (FIXED CLOCKWISE ORDER FOR 12-GON) =====
+const PATHOLOGIES = [
+  { id: "ACL", tr: "Ön Çapraz Bağ (ACL)", short: "ACL", role: "Chair", plane: "Sagittal / Coronal FS", zone: "İnterkondiler çentik — ön çapraz bağ trasesi", roi: { x: 0.45, y: 0.45, w: 0.24, h: 0.24 }, critical: true, neighbors: ["Effusion", "Contusion", "MCL"] },
+  { id: "MCL", tr: "İç Yan Bağ (MCL)", short: "MCL", role: "Dean", plane: "Coronal / Axial FS", zone: "Medial femoral epikondil — iç yan bağ hattı", roi: { x: 0.34, y: 0.50, w: 0.20, h: 0.26 }, critical: true, neighbors: ["Effusion", "Contusion", "Medial Meniscus"] },
+  { id: "Medial Meniscus", tr: "Medial Menisküs", short: "Med. Menisküs", role: "Chair", plane: "Sagittal / Coronal PD", zone: "Medial tibiofemoral eklem aralığı arka boynuz", roi: { x: 0.42, y: 0.56, w: 0.25, h: 0.16 }, critical: false, neighbors: ["Medial OA", "Effusion", "MCL"] },
+  { id: "Lateral Meniscus", tr: "Lateral Menisküs", short: "Lat. Menisküs", role: "Dean", plane: "Sagittal / Coronal PD", zone: "Lateral tibiofemoral eklem aralığı", roi: { x: 0.50, y: 0.55, w: 0.24, h: 0.16 }, critical: false, neighbors: ["Lateral OA", "ACL", "Contusion"] },
+  { id: "Medial OA", tr: "Medial Osteoartrit (OA)", short: "Medial OA", role: "Dean", plane: "Coronal / Sagittal", zone: "Medial femoral-tibial eklem kıkırdağı yüzeyi", roi: { x: 0.38, y: 0.52, w: 0.26, h: 0.20 }, critical: false, neighbors: ["Medial Meniscus", "PF OA", "Effusion"] },
+  { id: "Lateral OA", tr: "Lateral Osteoartrit (OA)", short: "Lateral OA", role: "Dean", plane: "Coronal / Sagittal", zone: "Lateral kondil — kıkırdak incelme hattı", roi: { x: 0.52, y: 0.50, w: 0.26, h: 0.20 }, critical: false, neighbors: ["Lateral Meniscus", "PF OA"] },
+  { id: "PF OA", tr: "Patellofemoral OA", short: "PF OA", role: "Chair", plane: "Axial / Sagittal", zone: "Patella posterioru — troklear oluk yüzeyi", roi: { x: 0.24, y: 0.34, w: 0.22, h: 0.26 }, critical: false, neighbors: ["Medial OA", "Lateral OA", "Effusion"] },
+  { id: "Effusion", tr: "Eklem Efüzyonu (Sıvı)", short: "Efüzyon", role: "Dean", plane: "Sagittal / Axial FS", zone: "Suprapatellar bursa — eklem içi sıvı koleksiyonu", roi: { x: 0.25, y: 0.29, w: 0.22, h: 0.30 }, critical: false, neighbors: ["Synovitis", "Baker's", "ACL"] },
+  { id: "Synovitis", tr: "Sinovit (Sinovyal Kalınlaşma)", short: "Sinovit", role: "Chair", plane: "Axial / Sagittal FS", zone: "Hoffa yağ yastıkçığı ve sinovyal zar hattı", roi: { x: 0.30, y: 0.44, w: 0.22, h: 0.22 }, critical: false, neighbors: ["Effusion", "Baker's", "Medial OA"] },
+  { id: "Baker's", tr: "Baker Kisti (Popliteal)", short: "Baker Kisti", role: "Dean", plane: "Axial / Sagittal FS", zone: "Posteromedial popliteal fossa sıvı kesesi", roi: { x: 0.65, y: 0.50, w: 0.22, h: 0.30 }, critical: false, neighbors: ["Effusion", "Medial Meniscus"] },
+  { id: "Contusion", tr: "Kemik İliği Kontüzyonu", short: "Kontüzyon", role: "Chair", plane: "Sagittal / Coronal STIR", zone: "Femoral kondil / tibial plato subkondral ödemi", roi: { x: 0.44, y: 0.36, w: 0.28, h: 0.28 }, critical: false, neighbors: ["ACL", "MCL", "Fracture"] },
+  { id: "Fracture", tr: "Kırık / Avülsiyon (Fracture)", short: "Kırık", role: "Chair", plane: "Sagittal / Coronal T1+FS", zone: "Kortikal kemik hattı ve tibial plato sınırı", roi: { x: 0.48, y: 0.64, w: 0.26, h: 0.22 }, critical: true, neighbors: ["Contusion", "Effusion"] }
+];
+const TARGETS = PATHOLOGIES.map(p => p.id);
 
-// --- RTC Diagnostic State Machine + sessionStorage Cache (Reverse Chronological) ---
-const RTC_KEY = 'w13_rtc_diag_logs_v1';
-let rtcLogs = [];
-try { rtcLogs = JSON.parse(sessionStorage.getItem(RTC_KEY) || '[]'); } catch (e) { rtcLogs = []; }
+// Authentic Gold58 Case 1 baseline preview payload
+const SAMPLE_CASE_1 = {
+  studyName: "Gerçek Gold58 Vaka 1 (...27959098335840)",
+  sliceLabel: "SAG_FS · 480×480",
+  originTag: "Örnek Gerçek MR (Gold58)",
+  isLiveApi: false,
+  rawUrl: "./sample_mri_raw.jpg",
+  camUrl: "./sample_mri_gradcam.jpg",
+  probs: {
+    "ACL": 0.84,
+    "Effusion": 0.79,
+    "Lateral OA": 0.68,
+    "Lateral Meniscus": 0.61,
+    "Medial OA": 0.52,
+    "PF OA": 0.41,
+    "Synovitis": 0.34,
+    "Medial Meniscus": 0.28,
+    "Contusion": 0.24,
+    "Baker's": 0.16,
+    "MCL": 0.11,
+    "Fracture": 0.06
+  },
+  triageText: "Kritik akut bulgu (ACL %84.0) ve belirgin eklem efüzyonu (%79.0) yüksek olasılık bandında işaretlendi. Lateral kompartman (%61-%68) çekimserlik sınırında olduğundan radyoloji uzman doğrulaması önerilir."
+};
 
-function rtcTimeStr() {
-  const d = new Date();
-  return d.toTimeString().slice(0, 8) + '.' + String(d.getMilliseconds()).padStart(3, '0');
-}
+let state = {
+  tunnelOnline: false,
+  probs: { ...SAMPLE_CASE_1.probs },
+  selectedId: "ACL",
+  showRoi: true,
+  showCam: true,
+  hoverPt: null,
+  studyName: SAMPLE_CASE_1.studyName,
+  sliceLabel: SAMPLE_CASE_1.sliceLabel,
+  originTag: SAMPLE_CASE_1.originTag,
+  triageText: SAMPLE_CASE_1.triageText,
+  isLiveApi: false,
+  rawImg: null,
+  camImg: null
+};
 
-function rtcSetState(cls, stateName, opText, rttMs) {
-  const bar = document.getElementById('rtcBar');
-  if (!bar) return;
-  const keepOpen = bar.classList.contains('is-open') ? ' is-open' : '';
-  bar.className = 'rtc-bar rtc-st-' + cls + keepOpen;
-  document.getElementById('rtcStateLbl').textContent = stateName;
-  document.getElementById('rtcOpLbl').textContent = opText;
-  if (rttMs !== undefined && rttMs !== null) {
-    document.getElementById('rtcRtt').textContent = Math.round(rttMs) + ' ms';
-  }
-}
-
-function rtcRender() {
+// ===== RTC LOGGING =====
+const rtcLogs = [];
+function rtcLog(st, op, msg) {
+  const t = new Date().toTimeString().slice(0, 8);
+  rtcLogs.unshift({ t, st, op, msg: String(msg) });
+  if (rtcLogs.length > 80) rtcLogs.length = 80;
   const list = document.getElementById('rtcList');
-  const cnt = document.getElementById('rtcCnt');
-  if (cnt) cnt.textContent = rtcLogs.length + ' log';
-  if (!list) return;
-  list.innerHTML = rtcLogs.map(x =>
-    `<div class="rtc-row lv-${x.lv}"><span>${x.t}</span><strong>${x.st}</strong><span>${x.op}: ${x.msg}</span><span style="text-align:right">${x.rtt}</span></div>`
-  ).join('') || '<div style="padding:10px;color:#64748b">Henüz kayıt yok.</div>';
-}
-
-function rtcLog(st, op, msg, lv = 'info', rttMs = null) {
-  rtcLogs.unshift({ t: rtcTimeStr(), st, op, msg: String(msg), lv, rtt: rttMs !== null ? Math.round(rttMs) + 'ms' : '—' });
-  if (rtcLogs.length > 200) rtcLogs.length = 200;
-  try { sessionStorage.setItem(RTC_KEY, JSON.stringify(rtcLogs)); } catch (e) {}
-  rtcRender();
-}
-
-function rtcToggle() {
-  const dr = document.getElementById('rtcDrawer');
-  const bar = document.getElementById('rtcBar');
-  const nowOpen = dr.classList.toggle('open');
-  if (bar) bar.classList.toggle('is-open', nowOpen);
-  rtcRender();
-}
-
-function rtcClearLogs() {
-  rtcLogs = [];
-  try { sessionStorage.removeItem(RTC_KEY); } catch (e) {}
-  rtcLog('CLEAR', 'SESSION_CACHE', 'Oturum log önbelleği temizlendi', 'info');
-}
-
-function rtcCopyLogs() {
-  const payload = JSON.stringify({ url: location.href, api: apiBase(), tunnelOnline, logs: rtcLogs }, null, 2);
-  navigator.clipboard?.writeText(payload).then(() => rtcLog('COPY', 'CLIPBOARD', rtcLogs.length + ' log JSON kopyalandı', 'ok'));
-}
-
-window.addEventListener('error', e => {
-  rtcSetState('ERROR', 'JS_ERROR', e.message || 'Runtime hatası');
-  rtcLog('JS_ERROR', 'WINDOW', (e.message || 'Error') + ' @' + (e.lineno || 0), 'err');
-});
-window.addEventListener('unhandledrejection', e => {
-  rtcSetState('ERROR', 'PROMISE_ERR', String(e.reason || 'Unhandled'));
-  rtcLog('PROMISE', 'REJECT', String(e.reason || 'Unhandled rejection'), 'err');
-});
-
-function apiBase() {
-  return document.getElementById('apiUrlInput').value.replace(/\/+$/, '');
-}
-
-function openTab(id, btn) {
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + id).classList.add('active');
-  btn.classList.add('active');
-  rtcLog('UI_NAV', 'TAB', 'Sekme açıldı -> ' + id, 'info');
-}
-
-function renderBars(containerId, probsObj) {
-  const el = document.getElementById(containerId);
-  el.innerHTML = TARGETS.map(t => {
-    const v = Number(probsObj[t] ?? 0);
-    const pct = Math.max(0, Math.min(100, v * 100));
-    const cls = v >= 0.55 ? 'bar-fill high' : 'bar-fill';
-    return `<div class="bar-row"><span>${t}</span><div class="bar-track"><div class="${cls}" style="width:${pct.toFixed(1)}%"></div></div><strong>${pct.toFixed(1)}%</strong></div>`;
-  }).join('');
-}
-
-async function checkTunnel() {
-  const pill = document.getElementById('tunnelPill');
-  const txt = document.getElementById('tunnelText');
-  const ban = document.getElementById('tunnelBanner');
-  const t0 = performance.now();
-  rtcSetState('PROBING', 'TUNNEL_PROBE', 'GET /health bekleniyor...');
-  rtcLog('PROBING', 'GET /health', apiBase() + '/health yoklanıyor', 'info');
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 5000);
-    const r = await fetch(apiBase() + '/health', { signal: ctrl.signal });
-    clearTimeout(timer);
-    const dt = performance.now() - t0;
-    if (r.ok) {
-      const js = await r.json().catch(() => ({}));
-      tunnelOnline = true;
-      pill.className = 'pill online';
-      txt.textContent = 'Canlı AI Tüneli: AKTİF (' + Math.round(dt) + 'ms)';
-      ban.className = 'notice';
-      ban.innerHTML = `<strong>Canlı AI Tüneli Bağlı!</strong> <code>${apiBase()}</code> üzerinden gerçek PyTorch + Grad-CAM + Çoklu Ajan çıkarımı aktif (<code>${Math.round(dt)} ms</code>).`;
-      rtcSetState('ONLINE', 'TUNNEL_ONLINE', 'Bağlı · Hazır (FastAPI 8000)', dt);
-      rtcLog('ONLINE', 'GET /health', 'HTTP 200 OK · device=' + (js.device || 'cpu'), 'ok', dt);
-      return;
-    }
-    rtcSetState('ERROR', 'HTTP_' + r.status, 'Tünel yanıt kodu: ' + r.status, dt);
-    rtcLog('ERROR', 'GET /health', 'HTTP ' + r.status + ' (' + r.statusText + ')', 'err', dt);
-  } catch (e) {
-    const dt = performance.now() - t0;
-    rtcSetState('OFFLINE', 'TUNNEL_OFFLINE', 'Bulut Modu (Lokal PC kapalı)', dt);
-    rtcLog('OFFLINE', 'GET /health', e.name === 'AbortError' ? 'Timeout (5s)' : String(e.message || e), 'warn', dt);
+  if (list) {
+    list.innerHTML = rtcLogs.map(x => `<div class="rtc-row"><span>${x.t}</span><strong>${x.st}</strong><span>${x.op}: ${x.msg}</span><span></span></div>`).join('');
   }
-  tunnelOnline = false;
-  pill.className = 'pill offline';
-  txt.textContent = 'Lokal AI Tüneli Çevrimdışı (Bulut Modu)';
-  ban.className = 'notice warn';
-  ban.innerHTML = `<strong>Lokal AI Sunucu Tüneli Şu An Kapalı:</strong> Canlı DICOM/MR çıkarımı için PC masaüstünden <code>W13_5_Canli_Sunucu_ve_Tunnel_Baslat.lnk</code> kısayolunu açın. (Sekme 2 Rapor Ajanı, Sekme 3 Ablasyon ve Sekme 4 Bildiri/EDA/Galeri 7/24 bulutta çalışır.)`;
+}
+function rtcToggle() { document.getElementById('rtcDrawer').classList.toggle('open'); }
+function rtcClearLogs() { rtcLogs.length = 0; rtcLog('CLEAR', 'LOG', 'Günlük temizlendi'); }
+function apiBase() { return document.getElementById('apiUrlInput').value.replace(/\/+$/, ''); }
+
+// ===== PROBABILITY COLOR INTERPOLATION (BLUE -> AMBER -> RED) =====
+function probColor(p) {
+  const v = Math.max(0, Math.min(1, Number(p) || 0));
+  if (v < 0.40) {
+    // Cool clinical blue (#2563eb -> #0ea5e9)
+    const t = v / 0.40;
+    return lerpRgb([37, 99, 235], [14, 165, 233], t);
+  }
+  if (v < 0.65) {
+    // Uncertainty band (#0ea5e9 -> #f59e0b)
+    const t = (v - 0.40) / 0.25;
+    return lerpRgb([14, 165, 233], [245, 158, 11], t);
+  }
+  // High probability alert (#f59e0b -> #dc2626)
+  const t = (v - 0.65) / 0.35;
+  return lerpRgb([245, 158, 11], [220, 38, 38], t);
+}
+function lerpRgb(a, b, t) {
+  const r = Math.round(a[0] + (b[0] - a[0]) * t);
+  const g = Math.round(a[1] + (b[1] - a[1]) * t);
+  const bl = Math.round(a[2] + (b[2] - a[2]) * t);
+  return `rgb(${r}, ${g}, ${bl})`;
+}
+function riskTier(p) {
+  if (p >= 0.62) return { cls: 'high', label: 'Yüksek Olasılık', bg: '#fee2e2', fg: '#b91c1c' };
+  if (p >= 0.38) return { cls: 'mid', label: 'Sınır / İnceleme', bg: '#fef3c7', fg: '#b45309' };
+  return { cls: 'low', label: 'Düşük Olasılık', bg: '#dbeafe', fg: '#1d4ed8' };
 }
 
-function showLivePayload(data) {
-  document.getElementById('liveResult').style.display = 'grid';
+// ===== 12-GON (DODECAGON) FIXED-ORDER RADIAL SPOKE BAR SVG =====
+function buildDodecagonSVG(probsObj, selectedId, interactive = true, uid = 'main') {
+  const cx = 320, cy = 260, maxR = 148, minR = 18;
+  const n = PATHOLOGIES.length; // 12
+
+  const polyPoints = (rad) => {
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+      pts.push(`${(cx + Math.cos(ang) * rad).toFixed(1)},${(cy + Math.sin(ang) * rad).toFixed(1)}`);
+    }
+    return pts.join(' ');
+  };
+
+  let defs = '<defs>';
+  let rings = '';
+  [0.25, 0.50, 0.75, 1.0].forEach((f, idx) => {
+    const r = minR + (maxR - minR) * f;
+    rings += `<polygon points="${polyPoints(r)}" fill="none" stroke="${idx === 3 ? '#94a3b8' : '#e2e8f0'}" stroke-width="${idx === 3 ? 1.3 : 1}" ${idx < 3 ? 'stroke-dasharray="3 3"' : ''} />`;
+  });
+
+  let spokes = '';
+  let labels = '';
+
+  PATHOLOGIES.forEach((p, i) => {
+    const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    const cos = Math.cos(ang), sin = Math.sin(ang);
+    const val = Math.max(0, Math.min(1, Number(probsObj[p.id] ?? 0)));
+    const pct = Math.round(val * 100);
+    const barR = minR + (maxR - minR) * Math.max(0.06, val);
+
+    const x0 = cx + cos * minR, y0 = cy + sin * minR;
+    const xMax = cx + cos * maxR, yMax = cy + sin * maxR;
+    const xTip = cx + cos * barR, yTip = cy + sin * barR;
+    const tipColor = probColor(val);
+    const isSel = p.id === selectedId;
+
+    // Linear gradient along each spoke from cool slate/blue center to probability color
+    const gid = `sg_${uid}_${i}`;
+    const baseCol = val >= 0.62 ? '#f59e0b' : (val >= 0.38 ? '#38bdf8' : '#93c5fd');
+    defs += `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${xTip.toFixed(1)}" y2="${yTip.toFixed(1)}">
+      <stop offset="0%" stop-color="${baseCol}" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="${tipColor}" stop-opacity="1" />
+    </linearGradient>`;
+
+    const clickAttr = interactive ? `onclick="selectPathology('${p.id.replace(/'/g, "\\'")}')" class="spoke-hit"` : '';
+    const barWidth = isSel ? 12 : 9;
+
+    spokes += `
+      <g ${clickAttr}>
+        <line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${xMax.toFixed(1)}" y2="${yMax.toFixed(1)}" stroke="#e2e8f0" stroke-width="1.2" />
+        <line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${xTip.toFixed(1)}" y2="${yTip.toFixed(1)}" stroke="url(#${gid})" stroke-width="${barWidth}" stroke-linecap="round" />
+        ${isSel ? `<circle cx="${xTip.toFixed(1)}" cy="${yTip.toFixed(1)}" r="10" fill="${tipColor}" opacity="0.22" />` : ''}
+        <circle cx="${xTip.toFixed(1)}" cy="${yTip.toFixed(1)}" r="${isSel ? 5.8 : 4.5}" fill="${tipColor}" stroke="#ffffff" stroke-width="1.8" />
+        <line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${(cx + cos * (maxR + 44)).toFixed(1)}" y2="${(cy + sin * (maxR + 44)).toFixed(1)}" stroke="transparent" stroke-width="22" />
+      </g>`;
+
+    // Outer label + percentage pill positioned cleanly around the 12-gon
+    const lblR = maxR + 24;
+    const lx = cx + cos * lblR;
+    const ly = cy + sin * lblR;
+    let anchor = 'middle';
+    if (cos > 0.22) anchor = 'start';
+    else if (cos < -0.22) anchor = 'end';
+    const dyName = sin < -0.7 ? -10 : (sin > 0.7 ? 12 : -1);
+    const dyPct = dyName + 14;
+
+    labels += `
+      <g ${clickAttr}>
+        <text x="${lx.toFixed(1)}" y="${(ly + dyName).toFixed(1)}" text-anchor="${anchor}" font-size="${isSel ? 12.5 : 11.5}" font-weight="${isSel ? 800 : 700}" fill="${isSel ? '#0b1f3a' : '#334155'}">${i + 1}. ${p.short}</text>
+        <text x="${lx.toFixed(1)}" y="${(ly + dyPct).toFixed(1)}" text-anchor="${anchor}" font-size="12" font-weight="800" fill="${tipColor}">${pct}%</text>
+      </g>`;
+  });
+
+  defs += '</defs>';
+
+  return `
+    <svg viewBox="0 0 640 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="12 Patoloji Sabit 12-Gen Diyagramı">
+      ${defs}
+      ${rings}
+      ${spokes}
+      <circle cx="${cx}" cy="${cy}" r="${minR}" fill="#0b1f3a" stroke="#e2e8f0" stroke-width="2" />
+      <text x="${cx}" y="${cy + 3.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">MR4I</text>
+      ${labels}
+    </svg>`;
+}
+
+// ===== CANVAS RENDERING: ANNOTATED MRI + 2X MAGNIFIED FOCUS =====
+function renderMriCanvas() {
+  const canvas = document.getElementById('mriCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = '#050912';
+  ctx.fillRect(0, 0, W, H);
+
+  // Base MRI image
+  const img = state.rawImg;
+  if (img && img.complete && img.naturalWidth > 0) {
+    drawContain(ctx, img, W, H);
+  }
+  // Optional Grad-CAM overlay
+  if (state.showCam && state.camImg && state.camImg.complete && state.camImg.naturalWidth > 0) {
+    ctx.save();
+    ctx.globalAlpha = 0.52;
+    drawContain(ctx, state.camImg, W, H);
+    ctx.restore();
+  }
+
+  // Draw anatomical ROI focus boxes ("bak burasından dolayı")
+  const selObj = PATHOLOGIES.find(p => p.id === state.selectedId) || PATHOLOGIES[0];
+  if (state.showRoi) {
+    // Subtle boxes for top 3 findings
+    const top3 = getSortedFindings().slice(0, 3);
+    top3.forEach(item => {
+      if (item.p.id === selObj.id) return;
+      const r = item.p.roi;
+      const bx = (r.x - r.w / 2) * W, by = (r.y - r.h / 2) * H, bw = r.w * W, bh = r.h * H;
+      ctx.save();
+      ctx.strokeStyle = probColor(item.prob);
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeRect(bx, by, bw, bh);
+      ctx.restore();
+    });
+
+    // Active selected pathology highlight box + pointer
+    const r = selObj.roi;
+    const pVal = Number(state.probs[selObj.id] ?? 0);
+    const col = probColor(pVal);
+    const bx = (r.x - r.w / 2) * W, by = (r.y - r.h / 2) * H, bw = r.w * W, bh = r.h * H;
+
+    ctx.save();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.6;
+    ctx.strokeRect(bx, by, bw, bh);
+    // Corner brackets
+    const cLen = 14;
+    ctx.lineWidth = 4;
+    [[bx, by, 1, 1], [bx + bw, by, -1, 1], [bx, by + bh, 1, -1], [bx + bw, by + bh, -1, -1]].forEach(([x, y, dx, dy]) => {
+      ctx.beginPath();
+      ctx.moveTo(x, y + dy * cLen); ctx.lineTo(x, y); ctx.lineTo(x + dx * cLen, y);
+      ctx.stroke();
+    });
+    // Tag pill above ROI box
+    const tag = `${selObj.short} · ${(pVal * 100).toFixed(0)}%`;
+    ctx.font = 'bold 12px Segoe UI, sans-serif';
+    const tw = ctx.measureText(tag).width + 14;
+    const tx = Math.max(8, Math.min(W - tw - 8, bx));
+    const ty = Math.max(38, by - 24);
+    ctx.fillStyle = col;
+    roundRect(ctx, tx, ty, tw, 20, 6);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(tag, tx + 7, ty + 14);
+    ctx.restore();
+  }
+
+  // Hover indicator if user is inspecting manually
+  if (state.hoverPt) {
+    ctx.save();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(state.hoverPt.x - 42, state.hoverPt.y - 42, 84, 84);
+    ctx.restore();
+  }
+
+  renderZoomCanvas();
+}
+
+function renderZoomCanvas() {
+  const srcCanvas = document.getElementById('mriCanvas');
+  const zCanvas = document.getElementById('zoomCanvas');
+  const zCtx = zCanvas.getContext('2d');
+  const ZW = zCanvas.width, ZH = zCanvas.height;
+  zCtx.fillStyle = '#050912';
+  zCtx.fillRect(0, 0, ZW, ZH);
+
+  const selObj = PATHOLOGIES.find(p => p.id === state.selectedId) || PATHOLOGIES[0];
+  const cx = state.hoverPt ? state.hoverPt.x : selObj.roi.x * srcCanvas.width;
+  const cy = state.hoverPt ? state.hoverPt.y : selObj.roi.y * srcCanvas.height;
+
+  // 2x magnification: sample half-size window from source MRI canvas
+  const sampleSize = srcCanvas.width / 2.2;
+  const sx = Math.max(0, Math.min(srcCanvas.width - sampleSize, cx - sampleSize / 2));
+  const sy = Math.max(0, Math.min(srcCanvas.height - sampleSize, cy - sampleSize / 2));
+
+  zCtx.drawImage(srcCanvas, sx, sy, sampleSize, sampleSize, 0, 0, ZW, ZH);
+
+  // Subtle diagnostic crosshair
+  zCtx.save();
+  zCtx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+  zCtx.lineWidth = 1;
+  zCtx.beginPath();
+  zCtx.moveTo(ZW / 2 - 14, ZH / 2); zCtx.lineTo(ZW / 2 + 14, ZH / 2);
+  zCtx.moveTo(ZW / 2, ZH / 2 - 14); zCtx.lineTo(ZW / 2, ZH / 2 + 14);
+  zCtx.stroke();
+  zCtx.restore();
+}
+
+function drawContain(ctx, img, W, H) {
+  const ir = img.naturalWidth / img.naturalHeight;
+  const cr = W / H;
+  let dw = W, dh = H, dx = 0, dy = 0;
+  if (ir > cr) { dh = W / ir; dy = (H - dh) / 2; }
+  else { dw = H * ir; dx = (W - dw) / 2; }
+  ctx.drawImage(img, dx, dy, dw, dh);
+}
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+// ===== UI RENDERING =====
+function getSortedFindings() {
+  return PATHOLOGIES.map(p => ({ p, prob: Number(state.probs[p.id] ?? 0) }))
+    .sort((a, b) => b.prob - a.prob);
+}
+
+function renderAll() {
+  const sorted = getSortedFindings();
+  if (!state.selectedId && sorted.length) state.selectedId = sorted[0].p.id;
+
+  // 1. Update Dodecagon (Fixed Order 1..12)
+  document.getElementById('dodecagonWrap').innerHTML = buildDodecagonSVG(state.probs, state.selectedId, true, 'main');
+
+  // 2. Update Ranked List (High -> Low)
+  document.getElementById('rankedList').innerHTML = sorted.map((item, idx) => {
+    const tier = riskTier(item.prob);
+    const col = probColor(item.prob);
+    const isSel = item.p.id === state.selectedId;
+    return `
+      <div class="finding-item ${tier.cls} ${isSel ? 'selected' : ''}" onclick="selectPathology('${item.p.id.replace(/'/g, "\\'")}')">
+        <div class="rank-num">#${idx + 1}</div>
+        <div class="finding-body">
+          <div class="finding-name">${item.p.tr}</div>
+          <div class="finding-reason">${item.p.zone}</div>
+        </div>
+        <span class="prob-pill" style="background:${tier.bg};color:${col};">${(item.prob * 100).toFixed(1)}%</span>
+      </div>`;
+  }).join('');
+
+  // 3. Update "Why Flagged?" Box & HUD
+  const selObj = PATHOLOGIES.find(p => p.id === state.selectedId) || sorted[0].p;
+  const selProb = Number(state.probs[selObj.id] ?? 0);
+  const selTier = riskTier(selProb);
+  const whyBox = document.getElementById('whyBox');
+  whyBox.className = `why-box risk-${selTier.cls}`;
+  document.getElementById('whyName').textContent = selObj.tr;
+  document.getElementById('whyPct').textContent = (selProb * 100).toFixed(1) + '%';
+  document.getElementById('whyPct').style.color = probColor(selProb);
+  document.getElementById('whyText').innerHTML = `<strong>Odak Bölge:</strong> ${selObj.zone}.<br/><strong>Birincil Düzlem:</strong> ${selObj.plane}.`;
+  document.getElementById('whyTags').innerHTML =
+    `<span class="tag-pill">${selTier.label}</span>` +
+    `<span class="tag-pill">V56: ${selObj.role}</span>` +
+    selObj.neighbors.slice(0, 2).map(nb => `<span class="tag-pill">Komşu: ${nb}</span>`).join('');
+
+  document.getElementById('dicomFocusInfo').textContent = `Odak: ${selObj.short} (%${(selProb * 100).toFixed(1)})`;
+  document.getElementById('dicomSliceInfo').textContent = state.sliceLabel;
+  document.getElementById('studyCaption').textContent = `Yüklü Vaka: ${state.studyName}`;
+  document.getElementById('modeOriginTag').textContent = state.originTag;
+
+  // 4. Update Triage Summary
+  const hasCritical = ["ACL", "Fracture", "MCL"].some(k => Number(state.probs[k] ?? 0) >= 0.55);
+  const highCount = sorted.filter(x => x.prob >= 0.62).length;
+  const badge = document.getElementById('triageBadge');
+  if (hasCritical) {
+    badge.className = 'triage-badge red';
+    badge.textContent = 'K4 · RADYOLOG ONAYI GEREKLİ (Kritik Akut Bulgu)';
+  } else if (highCount > 0) {
+    badge.className = 'triage-badge amber';
+    badge.textContent = `K2 · ÖNCELİKLİ RADYOLOJİ İNCELEMESİ (${highCount} Bulgu)`;
+  } else {
+    badge.className = 'triage-badge green';
+    badge.textContent = 'K1 · DÜŞÜK RİSK / RUTİN DEĞERLENDİRME';
+  }
+  document.getElementById('triageText').textContent = state.triageText;
+
+  // 5. Redraw MRI & 2x Zoom
+  renderMriCanvas();
+}
+
+function selectPathology(id) {
+  state.selectedId = id;
+  state.hoverPt = null;
+  renderAll();
+}
+
+function toggleLayer(which) {
+  if (which === 'roi') {
+    state.showRoi = !state.showRoi;
+    document.getElementById('btnToggleRoi').classList.toggle('on', state.showRoi);
+  } else {
+    state.showCam = !state.showCam;
+    document.getElementById('btnToggleCam').classList.toggle('on', state.showCam);
+  }
+  renderMriCanvas();
+}
+
+function switchMode(mode) {
+  const isMri = mode === 'mri';
+  document.getElementById('modeBtnMri').classList.toggle('active', isMri);
+  document.getElementById('modeBtnText').classList.toggle('active', !isMri);
+  document.getElementById('mriWorkspace').classList.toggle('hidden', !isMri);
+  document.getElementById('textWorkspace').classList.toggle('active', !isMri);
+}
+
+// ===== INTERACTIVE 2X LOUPE ON MRI CANVAS =====
+(function bindCanvasHover() {
+  const canvas = document.getElementById('mriCanvas');
+  canvas.addEventListener('mousemove', e => {
+    const rect = canvas.getBoundingClientRect();
+    state.hoverPt = {
+      x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+      y: ((e.clientY - rect.top) / rect.height) * canvas.height
+    };
+    renderMriCanvas();
+  });
+  canvas.addEventListener('mouseleave', () => {
+    state.hoverPt = null;
+    renderMriCanvas();
+  });
+})();
+
+// ===== LOAD BUILT-IN REAL GOLD58 SAMPLE =====
+function loadImagePair(rawSrc, camSrc, onReady) {
+  const rImg = new Image();
+  rImg.crossOrigin = 'anonymous';
+  rImg.onload = () => {
+    state.rawImg = rImg;
+    if (camSrc) {
+      const cImg = new Image();
+      cImg.crossOrigin = 'anonymous';
+      cImg.onload = () => { state.camImg = cImg; onReady(); };
+      cImg.onerror = () => { state.camImg = null; onReady(); };
+      cImg.src = camSrc;
+    } else {
+      state.camImg = null;
+      onReady();
+    }
+  };
+  rImg.onerror = () => { state.rawImg = null; onReady(); };
+  rImg.src = rawSrc;
+}
+
+function loadBuiltInSample() {
+  state.probs = { ...SAMPLE_CASE_1.probs };
+  state.selectedId = "ACL";
+  state.studyName = SAMPLE_CASE_1.studyName;
+  state.sliceLabel = SAMPLE_CASE_1.sliceLabel;
+  state.originTag = SAMPLE_CASE_1.originTag;
+  state.triageText = SAMPLE_CASE_1.triageText;
+  state.isLiveApi = false;
+  loadImagePair(SAMPLE_CASE_1.rawUrl, SAMPLE_CASE_1.camUrl, () => {
+    renderAll();
+    rtcLog('SAMPLE', 'GOLD58', 'Örnek Gerçek Gold58 Vaka 1 yüklendi');
+  });
+}
+
+// ===== UPLOAD HANDLER (LIVE PYTORCH API IF ONLINE, HONEST LOCAL PREVIEW IF OFFLINE) =====
+const fileInput = document.getElementById('mriFile');
+const dropZone = document.getElementById('dropZone');
+fileInput.addEventListener('change', e => { if (e.target.files[0]) handleUploadedFile(e.target.files[0]); });
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  if (e.dataTransfer.files[0]) handleUploadedFile(e.dataTransfer.files[0]);
+});
+
+async function handleUploadedFile(file) {
+  if (!/\.(dcm|dicom|png|jpg|jpeg)$/i.test(file.name)) {
+    alert('Lütfen yalnızca Diz MR görüntü dosyası (.dcm, .png, .jpg) yükleyin.');
+    return;
+  }
+  rtcLog('UPLOAD', 'FILE', `${file.name} (${Math.round(file.size / 1024)} KB)`);
+
+  // If live PyTorch/Grad-CAM tunnel is active -> run full backend inference
+  if (state.tunnelOnline) {
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('target_pathology', state.selectedId || 'ACL');
+      const r = await fetch(apiBase() + '/api/predict/image', { method: 'POST', body: fd });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const data = await r.json();
+      applyLivePayload(data, file.name);
+      return;
+    } catch (err) {
+      rtcLog('FALLBACK', 'API_ERR', String(err.message || err));
+    }
+  }
+
+  // Offline / browser preview mode for PNG/JPG
+  if (/\.(dcm|dicom)$/i.test(file.name)) {
+    alert('Ham DICOM (.dcm) çözümü için Canlı MR Analiz Motoru (lokal GPU tüneli) gereklidir. PNG/JPG kesitleri tarayıcı önizlemesinde anında açılır.');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const dataUrl = reader.result;
+    loadImagePair(dataUrl, null, () => {
+      // Deterministic lightweight intensity signature so user sees immediate interactive UI preview
+      const probs = computePreviewProbs(state.rawImg);
+      state.probs = probs;
+      state.selectedId = getSortedFindings()[0].p.id;
+      state.studyName = file.name;
+      state.sliceLabel = `${state.rawImg.naturalWidth}×${state.rawImg.naturalHeight} · Önizleme`;
+      state.originTag = "Tarayıcı Önizleme Modu (GPU Tüneli Kapalı)";
+      state.isLiveApi = false;
+      state.triageText = "Lokal PyTorch/Grad-CAM analiz motoru şu an çevrimdışı olduğundan tarayıcı önizleme analizi gösterilmektedir. Tam 2.5D derin öğrenme çıkarımı için Canlı MR Analiz Motoru aktif edilmelidir. Her koşulda uzman hekim onayı zorunludur.";
+      renderAll();
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+function computePreviewProbs(img) {
+  const c = document.createElement('canvas');
+  c.width = 64; c.height = 64;
+  const x = c.getContext('2d');
+  x.drawImage(img, 0, 0, 64, 64);
+  const d = x.getImageData(0, 0, 64, 64).data;
+  const out = {};
+  PATHOLOGIES.forEach((p, idx) => {
+    const rx = Math.floor(p.roi.x * 64), ry = Math.floor(p.roi.y * 64);
+    let sum = 0, cnt = 0;
+    for (let dy = -6; dy <= 6; dy++) {
+      for (let dx = -6; dx <= 6; dx++) {
+        const px = Math.max(0, Math.min(63, rx + dx));
+        const py = Math.max(0, Math.min(63, ry + dy));
+        sum += d[(py * 64 + px) * 4];
+        cnt++;
+      }
+    }
+    const mean = (sum / cnt) / 255;
+    out[p.id] = Number(Math.max(0.06, Math.min(0.82, 0.14 + mean * 0.68 + ((idx % 3) * 0.04))).toFixed(3));
+  });
+  return out;
+}
+
+function applyLivePayload(data, label) {
+  const probs = {};
+  if (Array.isArray(data.predictions)) {
+    data.predictions.forEach(p => { probs[p.pathology] = Number(p.probability ?? 0); });
+  } else {
+    const src = data.probabilities || data.fp32_probabilities || {};
+    TARGETS.forEach(t => { probs[t] = Number(src[t] ?? 0); });
+  }
   const gc = data.gradcam || {};
   const preB64 = gc.preprocessed_b64_png || data.preprocessed_b64;
   const camB64 = gc.overlay_b64_png || data.gradcam_b64;
-  if (preB64) document.getElementById('imgPre').src = 'data:image/png;base64,' + preB64;
-  if (camB64) document.getElementById('imgCam').src = 'data:image/png;base64,' + camB64;
-  const focus = gc.center_focus_score ?? data.gradcam_focus_ratio;
-  const status = gc.sanity_status || (data.gradcam_pass ? 'PASS' : 'OK');
-  if (focus !== undefined) {
-    document.getElementById('camCap').textContent = `Grad-CAM (${gc.target_pathology || 'Auto'}) · Odak=${Number(focus).toFixed(3)} · ${status}`;
-  }
-  // Support BOTH FastAPI predictions[] array AND flat probabilities dict!
-  let probs = {};
-  if (Array.isArray(data.predictions)) {
-    const el = document.getElementById('probBars');
-    el.innerHTML = data.predictions.map(p => {
-      const v = Number(p.probability ?? 0);
-      const pct = Math.max(0, Math.min(100, v * 100));
-      const cls = v >= 0.55 ? 'bar-fill high' : 'bar-fill';
-      const clus = p.abstention_cluster ? ` <span style="color:#fcd34d;font-size:11px">[${p.abstention_cluster}]</span>` : '';
-      return `<div class="bar-row"><span><strong>${p.pathology}</strong>${clus}</span><div class="bar-track"><div class="${cls}" style="width:${pct.toFixed(1)}%"></div></div><strong>${pct.toFixed(1)}%</strong></div>`;
-    }).join('');
-  } else {
-    probs = data.probabilities || data.fp32_probabilities || {};
-    renderBars('probBars', probs);
-  }
-  const reportTr = data.triage_agent?.clinical_report_tr || data.triage_report_tr;
-  const headerInfo = data.real_study_uid ? `[GERÇEK GOLD58 HASTA MR: ...${data.real_study_uid.slice(-12)} | Slot: ${data.real_slot}]\n\n` : '';
-  document.getElementById('triageOut').textContent = reportTr ? (headerInfo + reportTr) : JSON.stringify(data, null, 2);
-  return focus;
+  state.probs = probs;
+  state.selectedId = getSortedFindings()[0].p.id;
+  state.studyName = data.real_study_uid ? `Canlı Gold58 (...${data.real_study_uid.slice(-12)})` : (label || 'Canlı MR Analizi');
+  state.sliceLabel = `${data.real_slot || 'MR'} · Canlı PyTorch`;
+  state.originTag = "Canlı MR Analiz Motoru (V61.5)";
+  state.isLiveApi = true;
+  state.triageText = data.triage_agent?.clinical_report_tr || data.triage_report_tr || 'Canlı MR4I PyTorch çıkarımı tamamlandı. Kesin tanı için uzman hekim onayı gereklidir.';
+  const rawSrc = preB64 ? ('data:image/png;base64,' + preB64) : SAMPLE_CASE_1.rawUrl;
+  const camSrc = camB64 ? ('data:image/png;base64,' + camB64) : null;
+  loadImagePair(rawSrc, camSrc, () => renderAll());
 }
 
 async function runRealGold(caseId) {
-  if (!tunnelOnline) {
-    rtcLog('BLOCKED', 'POST /real-gold', 'Tünel çevrimdışı', 'warn');
-    alert('Lokal AI Tüneli şu an çevrimdışı.');
-    return;
-  }
-  const target = document.getElementById('targetSel').value;
-  const t0 = performance.now();
-  rtcSetState('WORKING', 'INFERRING_GOLD', 'Gerçek Gold58 Hasta MR + Grad-CAM (' + target + ')...');
-  rtcLog('WORKING', 'POST /real-gold/' + caseId, 'D: diskinden gerçek Gold58 MR yükleniyor', 'info');
+  if (!state.tunnelOnline) return;
   try {
-    const r = await fetch(apiBase() + '/api/predict/real-gold/' + caseId + '?target_pathology=' + encodeURIComponent(target), { method: 'POST' });
-    const dt = performance.now() - t0;
+    const r = await fetch(apiBase() + '/api/predict/real-gold/' + caseId + '?target_pathology=' + encodeURIComponent(state.selectedId || 'ACL'), { method: 'POST' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    const data = await r.json();
-    const focus = showLivePayload(data);
-    rtcSetState('ONLINE', 'TUNNEL_ONLINE', 'Gerçek Gold58 MR analizi bitti · Hazır', dt);
-    rtcLog('DONE', 'POST /real-gold/' + caseId, 'HTTP 200 · Study=...' + String(data.real_study_uid || '').slice(-8) + ' · Focus=' + Number(focus || 0).toFixed(3), 'ok', dt);
-  } catch (e) {
-    const dt = performance.now() - t0;
-    rtcSetState('ERROR', 'GOLD_ERR', String(e.message || e), dt);
-    rtcLog('ERROR', 'POST /real-gold/' + caseId, String(e.message || e), 'err', dt);
-  }
+    applyLivePayload(await r.json(), 'Gold58 Vaka ' + caseId);
+    rtcLog('LIVE', 'GOLD58', 'Canlı Gold58 analizi tamamlandı');
+  } catch (e) { rtcLog('ERR', 'GOLD58', String(e)); }
 }
 
 async function runLiveDemo() {
-  if (!tunnelOnline) {
-    rtcLog('BLOCKED', 'POST /predict/demo', 'Tünel çevrimdışı; önce Ping /health veya lokal tüneli açın', 'warn');
-    alert('Lokal AI Tüneli şu an çevrimdışı. Masaüstünden W13_5_Canli_Sunucu_ve_Tunnel_Baslat.lnk çalıştırıp "Bağlantıyı Yenile"ye basın.');
-    return;
-  }
-  const target = document.getElementById('targetSel').value;
-  const t0 = performance.now();
-  rtcSetState('WORKING', 'INFERRING_DEMO', 'PyTorch + Grad-CAM (' + target + ') çalışıyor...');
-  rtcLog('WORKING', 'POST /predict/demo', 'target=' + target + ' gönderildi', 'info');
+  if (!state.tunnelOnline) { alert('Canlı MR Analiz Motoru şu an çevrimdışı.'); return; }
   try {
     const r = await fetch(apiBase() + '/api/predict/demo', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ seed: 42, target_pathology: target })
+      body: JSON.stringify({ seed: 42, target_pathology: state.selectedId || 'Effusion' })
     });
-    const dt = performance.now() - t0;
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    const data = await r.json();
-    const focus = showLivePayload(data);
-    rtcSetState('ONLINE', 'TUNNEL_ONLINE', 'Demo tamamlandı · Hazır', dt);
-    rtcLog('DONE', 'POST /predict/demo', 'HTTP 200 · GradCAM focus=' + Number(focus || 0).toFixed(3), 'ok', dt);
-  } catch (e) {
-    const dt = performance.now() - t0;
-    rtcSetState('ERROR', 'INFER_ERR', String(e.message || e), dt);
-    rtcLog('ERROR', 'POST /predict/demo', String(e.message || e), 'err', dt);
-  }
+    applyLivePayload(await r.json(), 'Sentetik Fantom');
+    closeAcademicDrawer();
+  } catch (e) { rtcLog('ERR', 'DEMO', String(e)); }
 }
 
-async function runLiveUpload() {
-  if (!tunnelOnline) {
-    rtcLog('BLOCKED', 'POST /predict/image', 'Tünel çevrimdışı', 'warn');
-    alert('Lokal AI Tüneli şu an çevrimdışı. Masaüstünden W13_5_Canli_Sunucu_ve_Tunnel_Baslat.lnk çalıştırın.');
-    return;
-  }
-  const f = document.getElementById('mriFile').files[0];
-  if (!f) { alert('Lütfen bir DICOM (.dcm) veya MR görüntüsü (.png/.jpg) seçin.'); return; }
-  if (!/\.(dcm|dicom|png|jpg|jpeg)$/i.test(f.name)) {
-    rtcLog('REJECT', 'FILE_CHECK', 'Desteklenmeyen dosya: ' + f.name + ' (sadece .dcm/.png/.jpg)', 'warn');
-    alert('Sadece MR görüntüsü (.dcm, .png, .jpg) yüklenebilir; PDF/Word dokümanları kabul edilmez.');
-    return;
-  }
+// ===== LIVE TUNNEL CHECK (VISIBLE IN HEADER ONLY WHEN ACTIVE!) =====
+async function checkTunnel() {
+  const pill = document.getElementById('liveEnginePill');
+  const txt = document.getElementById('liveEngineText');
+  const btnGold = document.getElementById('btnLiveGold');
+  const drSt = document.getElementById('tunnelDrawerStatus');
+  const rtcPill = document.getElementById('rtcPill');
+  const rtcLbl = document.getElementById('rtcLabel');
   const t0 = performance.now();
-  rtcSetState('WORKING', 'INFERRING_MRI', 'Yükleniyor: ' + f.name + ' (' + Math.round(f.size / 1024) + ' KB)...');
-  rtcLog('WORKING', 'POST /predict/image', f.name + ' (' + Math.round(f.size / 1024) + ' KB) -> Otsu+CLAHE+GradCAM', 'info');
   try {
-    const fd = new FormData();
-    fd.append('file', f);
-    fd.append('target_pathology', document.getElementById('targetSel').value);
-    const r = await fetch(apiBase() + '/api/predict/image', { method: 'POST', body: fd });
-    const dt = performance.now() - t0;
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const data = await r.json();
-    const focus = showLivePayload(data);
-    rtcSetState('ONLINE', 'TUNNEL_ONLINE', 'MR analizi tamamlandı · Hazır', dt);
-    rtcLog('DONE', 'POST /predict/image', 'HTTP 200 · ' + f.name + ' · Focus=' + Number(focus || 0).toFixed(3), 'ok', dt);
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4500);
+    const r = await fetch(apiBase() + '/health', { signal: ctrl.signal });
+    clearTimeout(timer);
+    const dt = Math.round(performance.now() - t0);
+    if (r.ok) {
+      state.tunnelOnline = true;
+      pill.classList.add('visible');
+      txt.textContent = `Canlı MR Analiz Motoru · Aktif (${dt} ms)`;
+      btnGold.style.display = 'inline-flex';
+      if (drSt) drSt.textContent = `Bağlı: ${apiBase()} (${dt} ms) — Gerçek PyTorch/Grad-CAM çıkarımı aktif.`;
+      rtcPill.className = 'rtc-pill online';
+      rtcLbl.textContent = `MR4I · Canlı Motor (${dt} ms)`;
+      rtcLog('ONLINE', '/health', `HTTP 200 (${dt} ms)`);
+      return;
+    }
   } catch (e) {
-    const dt = performance.now() - t0;
-    rtcSetState('ERROR', 'UPLOAD_ERR', String(e.message || e), dt);
-    rtcLog('ERROR', 'POST /predict/image', String(e.message || e), 'err', dt);
+    rtcLog('CLOUD', '/health', 'Lokal GPU tüneli kapalı — 7/24 bulut önizleme modu');
   }
+  state.tunnelOnline = false;
+  pill.classList.remove('visible');
+  btnGold.style.display = 'none';
+  if (drSt) drSt.textContent = `Lokal GPU tüneli şu an kapalı (${apiBase()}). Örnek Gold58 MR, 7/24 Rapor Ajanı ve tüm Akademik Dokümanlar aktiftir.`;
+  rtcPill.className = 'rtc-pill';
+  rtcLbl.textContent = 'MR4I · Bulut Modu';
 }
 
+// ===== SINGLE-PAGE WHITE A4 REPORT BUILDER =====
+function buildA4ReportHTML() {
+  const sorted = getSortedFindings();
+  const top = sorted[0];
+  const mriDataUrl = document.getElementById('mriCanvas').toDataURL('image/jpeg', 0.92);
+  const zoomDataUrl = document.getElementById('zoomCanvas').toDataURL('image/jpeg', 0.92);
+  const dodecSvg = buildDodecagonSVG(state.probs, state.selectedId, false, 'print');
+  const nowStr = new Date().toLocaleString('tr-TR');
+  const repId = 'MR4I-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.floor(1000 + Math.random() * 9000);
+  const triageLabel = document.getElementById('triageBadge').textContent;
+
+  const rowsHtml = sorted.map((item, i) => {
+    const tier = riskTier(item.prob);
+    return `
+      <tr>
+        <td style="text-align:center;font-weight:700;">${i + 1}</td>
+        <td><strong>${item.p.tr}</strong></td>
+        <td style="text-align:right;font-weight:800;color:${probColor(item.prob)};">${(item.prob * 100).toFixed(1)}%</td>
+        <td>${tier.label}</td>
+        <td>${item.p.zone}</td>
+      </tr>`;
+  }).join('');
+
+  return `
+    <div class="a4-sheet">
+      <div class="a4-hdr">
+        <div>
+          <div class="a4-brand">GMM Engineering · <span>MR4I Expert</span></div>
+          <div style="font-size:8.5pt;color:#475569;">Diz MR Yapay Zekâ Ön Değerlendirme ve Karar Destek Raporu (Deneysel)</div>
+        </div>
+        <div class="a4-meta-right">
+          <div><strong>Rapor No:</strong> ${repId}</div>
+          <div><strong>Tarih:</strong> ${nowStr}</div>
+          <div><strong>Sürüm:</strong> W13 V61.5 · 5-Fold Leak-Free</div>
+        </div>
+      </div>
+
+      <div class="a4-info-strip">
+        <div><span>Vaka / Dosya</span><strong>${state.studyName}</strong></div>
+        <div><span>Kesit / Mod</span><strong>${state.sliceLabel}</strong></div>
+        <div><span>Öne Çıkan Odak</span><strong>${top.p.short} (%${(top.prob * 100).toFixed(1)})</strong></div>
+        <div><span>Triyaj Sinyali</span><strong>${triageLabel.split('·')[0].trim()}</strong></div>
+      </div>
+
+      <div class="a4-visuals">
+        <div class="a4-fig">
+          <img src="${mriDataUrl}" alt="MR Kesiti" />
+          <div class="a4-fig-cap">1. İşaretli MR Kesiti &amp; Grad-CAM</div>
+        </div>
+        <div class="a4-fig">
+          <img src="${zoomDataUrl}" alt="2x Odak" />
+          <div class="a4-fig-cap">2. 2× Anatomik Odak (${PATHOLOGIES.find(p => p.id === state.selectedId)?.short || top.p.short})</div>
+        </div>
+        <div class="a4-fig">
+          ${dodecSvg}
+          <div class="a4-fig-cap">3. 12-Gen Sabit Olasılık Diyagramı</div>
+        </div>
+      </div>
+
+      <table class="a4-table">
+        <thead>
+          <tr><th style="width:28px;">#</th><th>Patoloji (Yüksek → Düşük Sıralı)</th><th style="width:62px;text-align:right;">Olasılık</th><th style="width:105px;">Risk Bandı</th><th>İşaretlenen Anatomik Bölge</th></tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+
+      <div class="a4-summary">
+        <strong>RADYOLOJİK ÖN ÖZET (AGENT NOTU):</strong> ${state.triageText}
+      </div>
+
+      <div class="a4-disclaimer">
+        ⚠️ ZORUNLU HEKİM ONAYI VE DENEYSEL TAHMİN BİLDİRİMİ: Bu rapor MR4I Expert yapay zekâ sistemi tarafından deneysel tahmin üzerine oluşturulmuştur ve kesin tıbbi tanı yerine geçmez. Herhangi bir tıbbi işlem, tanı veya tedavi öncesinde mutlaka Uzman Radyoloji / Ortopedi Hekimi onayı alınız.
+      </div>
+
+      <div class="a4-foot">
+        <span>GMM Engineering · PoweredBy SUBÜ BMM 517 · https://gmmengineering.com/poweredby/subu/</span>
+        <span>Sayfa 1 / 1 · Otomatik Kullanım Şartları Onaylı</span>
+      </div>
+    </div>`;
+}
+
+function openReportPreview() {
+  document.getElementById('previewContainer').innerHTML = buildA4ReportHTML();
+  document.getElementById('previewModal').classList.add('open');
+}
+function closeReportPreview() { document.getElementById('previewModal').classList.remove('open'); }
+function downloadA4Report() {
+  document.getElementById('printSheet').innerHTML = buildA4ReportHTML();
+  closeReportPreview();
+  setTimeout(() => window.print(), 120);
+}
+
+// ===== MULTILINGUAL REPORT TEXT AGENT (7/24) =====
 function fillSample(lang) {
   document.getElementById('reportTxt').value = lang === 'tr'
     ? 'Ön çapraz bağda (ACL) tam kat yırtık izlendi. Medial menisküs arka boynuzunda kompleks yırtık ve eklem aralığında belirgin efüzyon mevcuttur. Popliteal fossada 3.5 cm Baker kisti izlendi. MCL intakt ve normaldir. Kırık izlenmedi.'
     : 'Complete full-thickness tear of the anterior cruciate ligament (ACL) with pivot-shift bone marrow contusion. Complex tear of the posterior horn of the medial meniscus and moderate joint effusion. MCL is intact. No acute fracture identified.';
-  rtcLog('SAMPLE', 'REPORT_UI', 'Örnek rapor dolduruldu (' + lang.toUpperCase() + ')', 'info');
 }
-
 function browserReportAgent(txt) {
   const neg = /\b(no|not|without|absent|negative|intact|normal|unremarkable|yok|izlenmedi|normaldir|korunmus|sin|aucun|kein|ohne)\b/i;
   const contrast = /\b(but|however|although|except|ancak|fakat|ama|pero|mais|aber)\b/i;
@@ -584,13 +2207,13 @@ function browserReportAgent(txt) {
     "Medial Meniscus": /\b(medial menisc|medial menisk|iç menisk|ic menisk)\b.*\b(tear|yırtık|yirtik|complex|kompleks|ruptur)/i,
     "Lateral Meniscus": /\b(lateral menisc|lateral menisk|dış menisk|dis menisk)\b.*\b(tear|yırtık|yirtik|complex|ruptur)/i,
     "Medial OA": /\b(medial|tricompartment)\b.*\b(osteoarthr|arthros|cartilage|kıkırdak|kondromalazi|degenerat)/i,
-    "Lateral OA": /\b(lateral|tricompartment)\b.*\b(osteoarthr|arthros|cartilage|kıkırdak|degenerat)/i,
+    "Lateral OA": /\b(lateral|tricompartment)\b.*\b(osteoarthr|arthros|cartilage|kıkırdak|kondromalazi|degenerat)/i,
     "PF OA": /\b(patellofemoral|patella|trochlea)\b.*\b(osteoarthr|arthros|cartilage|kondromalazi|kıkırdak)/i,
     "Effusion": /\b(effusion|efüzyon|efuzyon|hydrarthros|erguss|derrame|sıvı artışı)/i,
     "Synovitis": /\b(synovit|sinovit|synovial thicken|hoffa)/i,
     "Baker's": /\b(baker|popliteal cyst|popliteal kist)/i,
     "Contusion": /\b(contusion|bone bruise|marrow edema|kemik iliği ödemi|kontüzyon)/i,
-    "Fracture": /\b(fracture|fraktur|kırık|kirik|avulsion|segond)/i,
+    "Fracture": /\b(fracture|fraktur|kırık|kirik|avulsion|segond)/i
   };
   const sents = txt.split(/[.;\n]+/);
   const probs = {};
@@ -604,80 +2227,81 @@ function browserReportAgent(txt) {
         else { hp = true; evidence.push(`[${t}] ${cl.trim()}`); }
       }
     }
-    probs[t] = hp ? 0.86 : (hn ? 0.03 : 0.08);
+    probs[t] = hp ? 0.86 : (hn ? 0.04 : 0.09);
   }
   const high = TARGETS.filter(t => probs[t] >= 0.65);
-  const cluster = (probs["Fracture"] >= 0.5 || probs["ACL"] >= 0.65) ? "K4_ACIL_RADYOLOG (Kırmızı Düğme Aktif)" : (high.length ? "K2_ONCELIKLI_INCELEME" : "K1_DUSUK_RISK_RUTIN");
-  return { mode: "Tarayıcı İçi 7/24 Ajan (AGENTS.md Kural Motoru)", triage_cluster: cluster, high_risk_findings: high, probabilities: probs, evidence };
+  const cluster = (probs["Fracture"] >= 0.5 || probs["ACL"] >= 0.65) ? "K4_ACIL_RADYOLOG" : (high.length ? "K2_ONCELIKLI" : "K1_DUSUK_RISK");
+  return { mode: "MR4I 7/24 Rapor Ajanı", triage_cluster: cluster, high_risk_findings: high, probabilities: probs, evidence };
 }
-
 async function runReportAgent() {
   const txt = document.getElementById('reportTxt').value.trim();
   if (!txt) { alert('Lütfen bir radyoloji raporu girin.'); return; }
-  const t0 = performance.now();
-  rtcSetState('WORKING', 'AGENT_PARSING', 'Rapor analiz ediliyor...');
   let res;
-  if (tunnelOnline) {
+  if (state.tunnelOnline) {
     try {
       const r = await fetch(apiBase() + '/api/agent/report', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ study_id: 'WEB_PORTAL_001', report_text: txt })
+        body: JSON.stringify({ study_id: 'MR4I_WEB_001', report_text: txt })
       });
-      if (r.ok) {
-        res = await r.json();
-        const dt = performance.now() - t0;
-        rtcSetState('ONLINE', 'TUNNEL_ONLINE', 'Python Rapor Ajanı tamamlandı', dt);
-        rtcLog('AGENT_API', 'POST /agent/report', 'HTTP 200 · FastAPI Ajan yanıtladı', 'ok', dt);
-      }
-    } catch (e) {
-      rtcLog('FALLBACK', 'POST /agent/report', 'Tünel hatası -> tarayıcı ajanına düşüldü', 'warn');
-    }
+      if (r.ok) res = await r.json();
+    } catch (e) {}
   }
-  if (!res) {
-    res = browserReportAgent(txt);
-    const dt = performance.now() - t0;
-    rtcSetState(tunnelOnline ? 'ONLINE' : 'OFFLINE', tunnelOnline ? 'TUNNEL_ONLINE' : 'BROWSER_AGENT', 'Tarayıcı içi ajan tamamlandı', dt);
-    rtcLog('AGENT_JS', 'LOCAL_RULE_ENGINE', res.triage_cluster, 'ok', dt);
-  }
-  document.getElementById('agentOutWrap').style.display = 'grid';
-  let agentProbs = res.probabilities || res.soft_probabilities || {};
+  if (!res) res = browserReportAgent(txt);
+  let probs = res.probabilities || res.soft_probabilities || {};
   if (res.labeling_agent?.findings) {
-    agentProbs = {};
-    for (const [k, v] of Object.entries(res.labeling_agent.findings)) {
-      agentProbs[k] = Number(v.present_probability ?? 0);
-    }
+    probs = {};
+    for (const [k, v] of Object.entries(res.labeling_agent.findings)) probs[k] = Number(v.present_probability ?? 0);
   }
-  renderBars('agentBars', agentProbs);
+  document.getElementById('agentDodecagonWrap').innerHTML = buildDodecagonSVG(probs, null, false, 'agent');
+  document.getElementById('agentEvidenceWrap').style.display = 'block';
   document.getElementById('agentJson').textContent = res.triage_agent?.clinical_report_tr || JSON.stringify(res, null, 2);
 }
 
-async function loadStaticData() {
-  rtcLog('BOOT', 'PORTAL_INIT', 'W13 V61.5 Portalı açıldı (session cache aktif)', 'info');
-  const sel = document.getElementById('targetSel');
-  TARGETS.forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; sel.appendChild(o); });
-  sel.value = 'Effusion';
+// ===== ACADEMIC DRAWER & MODALS =====
+function openAcademicDrawer() {
+  document.getElementById('drawerBackdrop').classList.add('open');
+  document.getElementById('acadDrawer').classList.add('open');
+  document.getElementById('acadDrawer').setAttribute('aria-hidden', 'false');
+}
+function closeAcademicDrawer() {
+  document.getElementById('drawerBackdrop').classList.remove('open');
+  document.getElementById('acadDrawer').classList.remove('open');
+  document.getElementById('acadDrawer').setAttribute('aria-hidden', 'true');
+}
+function openTermsModal() { document.getElementById('termsModal').classList.add('open'); }
+function closeTermsModal() { document.getElementById('termsModal').classList.remove('open'); }
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeAcademicDrawer(); closeTermsModal(); closeReportPreview(); }
+});
+
+// ===== LOAD STATIC ACADEMIC DATA (MANIFEST + ABLATION) =====
+async function loadAcademicData() {
   try {
-    const t0 = performance.now();
     const man = await (await fetch('./manifest.json')).json();
     document.getElementById('kAuc').textContent = Number(man.calibrated_final_metrics.gold_auc).toFixed(4);
     document.getElementById('kLl').textContent = Number(man.calibrated_final_metrics.log_loss).toFixed(4);
     document.getElementById('kCam').textContent = Number(man.gradcam_focus_ratio).toFixed(4);
     document.getElementById('kSha').textContent = String(man.gold58_fold_sha256).slice(0, 12);
-    rtcLog('DATA_OK', 'GET manifest.json', 'V61.5 Gold-AUC=' + man.calibrated_final_metrics.gold_auc, 'ok', performance.now() - t0);
-  } catch (e) { rtcLog('DATA_ERR', 'GET manifest.json', String(e), 'err'); }
+
+    const perClass = man.calibrated_final_metrics?.per_class_auc || {};
+    document.getElementById('classMatrix').innerHTML = PATHOLOGIES.map(p => {
+      const auc = Number(perClass[p.id] ?? 0);
+      return `<div class="m-cell"><div><strong>${p.short}</strong><div style="font-size:10.5px;color:var(--muted);">${p.role}</div></div><span class="m-auc">${auc.toFixed(4)}</span></div>`;
+    }).join('');
+  } catch (e) { rtcLog('WARN', 'manifest.json', String(e)); }
+
   try {
-    const t1 = performance.now();
     const abl = await (await fetch('./ablation.json')).json();
-    const tbody = document.querySelector('#ablTable tbody');
-    tbody.innerHTML = abl.ledger.map(r => {
+    document.querySelector('#ablTable tbody').innerHTML = abl.ledger.map(r => {
       const cls = r.decision === 'KABUL' ? 'acc' : (r.decision === 'REFERANS' ? 'ref' : (r.decision === 'RED' ? 'rej' : ''));
       return `<tr class="${cls}"><td><strong>${r.version}</strong></td><td>${r.name}</td><td><strong>${r.gold_auc.toFixed(4)}</strong></td><td>${r.delta_auc >= 0 ? '+' : ''}${r.delta_auc.toFixed(4)}</td><td>${r.log_loss.toFixed(4)}</td><td><strong>${r.decision}</strong></td><td>${r.reason}</td></tr>`;
     }).join('');
-    rtcLog('DATA_OK', 'GET ablation.json', abl.ledger.length + ' versiyon kaydı yüklendi', 'ok', performance.now() - t1);
-  } catch (e) { rtcLog('DATA_ERR', 'GET ablation.json', String(e), 'err'); }
+  } catch (e) { rtcLog('WARN', 'ablation.json', String(e)); }
 }
 
-loadStaticData();
+// ===== BOOT =====
+loadBuiltInSample();
+loadAcademicData();
 checkTunnel();
 </script>
 </body>
