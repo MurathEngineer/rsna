@@ -923,12 +923,51 @@
       border-bottom: 1px dashed #1e293b;
     }
 
+    /* ===== MOBILE STICKY PDF BAR & COMPACT HEADER ===== */
+    .mobile-pdf-bar { display: none; }
+    @media (max-width: 780px) {
+      .topbar {
+        position: static;
+        padding: 10px 14px;
+        gap: 10px;
+      }
+      .brand-mark { width: 34px; height: 34px; font-size: 13px; border-radius: 9px; }
+      .brand-text h1 { font-size: 16.5px; }
+      .brand-text .sub { display: none; }
+      .badge-exp { font-size: 9.5px; padding: 2px 6px; }
+      .top-actions { width: 100%; justify-content: space-between; }
+      .btn-academic { padding: 7px 12px; font-size: 12.5px; }
+      .live-pill { padding: 5px 10px; font-size: 11.5px; }
+      .shell { padding: 12px 12px 96px; }
+      .card { padding: 14px; }
+      .dropzone { padding: 12px; }
+      .dz-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .dz-actions .btn { width: 100%; padding: 9px 10px; font-size: 12.5px; }
+      .rtc-hud { display: none; }
+      .mobile-pdf-bar {
+        display: flex;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 95;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border-strong);
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+        gap: 8px;
+        box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.12);
+      }
+      .mobile-pdf-bar .btn { flex: 1; padding: 11px 12px; font-size: 13px; }
+      .mobile-pdf-bar .btn-outline { flex: 0 0 auto; }
+    }
+
     /* ===== SINGLE-PAGE WHITE A4 PRINT REPORT ===== */
     #printSheet { display: none; }
     @media print {
       @page { size: A4 portrait; margin: 9mm; }
       body { background: #ffffff !important; color: #0f172a !important; }
-      .topbar, .shell, .site-footer, .rtc-hud, .drawer-backdrop, .acad-drawer, .modal-wrap {
+      .topbar, .shell, .site-footer, .rtc-hud, .mobile-pdf-bar, .drawer-backdrop, .acad-drawer, .modal-wrap {
         display: none !important;
       }
       #printSheet {
@@ -1119,8 +1158,12 @@
             <div class="dz-actions">
               <input type="file" id="mriFile" class="file-input-hidden" accept=".dcm,.dicom,.png,.jpg,.jpeg" />
               <button class="btn btn-primary" onclick="document.getElementById('mriFile').click()">MR Görüntüsü Seç</button>
+              <button class="btn btn-navy" onclick="downloadA4Report()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                A4 PDF İndir
+              </button>
               <button class="btn btn-outline" onclick="loadBuiltInSample()">Örnek MR (Vaka 1)</button>
-              <button id="btnLiveGold" class="btn btn-emerald" style="display:none;" onclick="runRealGold(1)">Canlı Gold58 Analizi</button>
+              <button id="btnLiveGold" class="btn btn-emerald" style="display:none;" onclick="runRealGold(1)">Canlı Gold58</button>
             </div>
           </div>
 
@@ -1436,8 +1479,9 @@
     <div class="modal-box" style="max-width:860px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap;">
         <strong style="color:var(--navy);font-size:15px;">Tek Sayfa A4 Rapor Önizleme</strong>
-        <div style="display:flex;gap:8px;">
-          <button class="btn btn-navy" onclick="downloadA4Report()">PDF Olarak İndir / Yazdır</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-navy" onclick="downloadA4Report()">PDF İndir / Yazdır</button>
+          <button class="btn btn-outline" onclick="downloadHtmlReport()">Dosya İndir (.html)</button>
           <button class="btn btn-outline" onclick="closeReportPreview()">✕ Kapat</button>
         </div>
       </div>
@@ -1447,6 +1491,15 @@
 
   <!-- ===== PRINT-ONLY SINGLE-PAGE WHITE A4 SHEET ===== -->
   <div id="printSheet"></div>
+
+  <!-- ===== MOBILE STICKY BOTTOM REPORT BAR ===== -->
+  <div class="mobile-pdf-bar">
+    <button class="btn btn-outline" onclick="openReportPreview()">A4 Önizle</button>
+    <button class="btn btn-navy" onclick="downloadA4Report()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Agent Raporu İndir (A4 PDF)
+    </button>
+  </div>
 
   <!-- ===== MINIMAL BOTTOM-LEFT RTC DIAGNOSTIC PILL ===== -->
   <div class="rtc-hud">
@@ -2190,6 +2243,17 @@ function downloadA4Report() {
   document.getElementById('printSheet').innerHTML = buildA4ReportHTML();
   closeReportPreview();
   setTimeout(() => window.print(), 120);
+}
+function downloadHtmlReport() {
+  const styles = document.querySelector('style').innerHTML;
+  const body = buildA4ReportHTML();
+  const full = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>MR4I Expert A4 Rapor</title><style>${styles} body{background:#fff;padding:18px;max-width:820px;margin:0 auto;}</style></head><body>${body}</body></html>`;
+  const blob = new Blob([full], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'MR4I_Expert_A4_Rapor.html';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
 
 // ===== MULTILINGUAL REPORT TEXT AGENT (7/24) =====
