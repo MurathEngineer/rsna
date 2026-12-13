@@ -56,16 +56,29 @@ DEAN_TO_CHAIR_GRAPH: Dict[str, List[str]] = {
 PLANES: Tuple[str, str, str] = ("Sagittal", "Coronal", "Axial")
 
 
+def _w14_roots() -> List[Path]:
+    """Aranacak kök dizinler: RSNA_W14_DIR env, C:\\w14 (kısa yol), D:\\w14, W: (subst), ~/w14 (Linux)."""
+    roots: List[Path] = []
+    env_root = os.environ.get("RSNA_W14_DIR")
+    if env_root:
+        roots.append(Path(env_root))
+    roots += [Path(r"C:\w14"), Path(r"D:\w14"), Path(r"W:\\"), Path.home() / "w14"]
+    return roots
+
+
 def resolve_d_path(folder_name: str) -> Path:
-    """D:\\w14\\<folder_name> öncelikli, yoksa eski D:\\<folder_name> yoluna düşer."""
-    w14_path = Path(rf"D:\w14\{folder_name}")
+    """<kök>\\<folder_name> arar (env, C:\\w14, D:\\w14, W:\\, ~/w14); yoksa eski D:\\<folder_name>."""
+    roots = _w14_roots()
+    for root in roots:
+        cand = root / folder_name
+        if cand.exists():
+            return cand
     legacy_path = Path(rf"D:\{folder_name}")
-    if w14_path.exists():
-        return w14_path
     if legacy_path.exists():
         return legacy_path
-    if Path(r"D:\w14").exists():
-        return w14_path
+    for root in roots:
+        if root.exists():
+            return root / folder_name
     return legacy_path
 
 
@@ -101,10 +114,8 @@ def detect_data_dir() -> Path:
     if env_dir and Path(env_dir).exists():
         return Path(env_dir)
 
-    candidates = [
-        Path(r"D:\w14\rsna-knee-abnormality-detection"),
+    candidates = [root / name for name in ("rsna-knee-abnormality-detection", "rsna_raw_dicom") for root in _w14_roots()] + [
         Path(r"D:\rsna-knee-abnormality-detection"),
-        Path(r"D:\w14\rsna_raw_dicom"),
         Path(r"D:\rsna_raw_dicom"),
         Path("/kaggle/input/rsna-knee-abnormality-detection"),
         Path("/kaggle/input/competitions/rsna-knee-abnormality-detection"),
@@ -123,7 +134,7 @@ def detect_output_dir() -> Path:
         out = Path(env_out)
     elif Path("/kaggle/working").exists():
         out = Path("/kaggle/working/w13_outputs")
-    elif Path("D:\\").exists():
+    elif any(r.exists() for r in _w14_roots()) or Path("D:\\").exists():
         out = resolve_d_path("rsna_w13_artifacts")
     else:
         out = Path(__file__).resolve().parents[3] / "artifacts"
