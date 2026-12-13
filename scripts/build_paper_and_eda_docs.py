@@ -23,7 +23,9 @@ import time
 from pathlib import Path
 from typing import Any, Dict
 
-ART_DIR = Path(r"D:\rsna_w13_artifacts")
+_W14_ART = Path(r"D:\w14\rsna_w13_artifacts")
+_LEG_ART = Path(r"D:\rsna_w13_artifacts")
+ART_DIR = _W14_ART if (_W14_ART.exists() or (not _LEG_ART.exists() and Path(r"D:\w14").exists())) else _LEG_ART
 EDA_DIR = ART_DIR / "eda"
 W13_DIR = Path(__file__).resolve().parents[1]
 

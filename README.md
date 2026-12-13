@@ -18,28 +18,30 @@ Bu proje, **SUBÜ BMM 517 (Doç. Dr. Ali Furkan Kamanlı)** biyomedikal yapay ze
 - **Ajan 2 — `ClinicalTriageAgent`:** K1–K4 Çekimserlik kümeleri + Dekan→Bölüm Başkanı anatomik tutarlılık denetimi + **İnsan-Döngüde ("Kırmızı Düğme")** Türkçe klinik triyaj raporu.
 - **Ajan 3 — `RSNAWorkflowAgent`:** Veri denetimi → Ajan etiketleme → 5-Fold CV → Grad-CAM sağlamlık testi → Kaggle `submission.csv` & Deploy Vault paketleme adımlarını otonom yönetir.
 
-## 3. D: Diskine Kaggle Verisi İndirme
+## 3. D:\w14 Diskine Kaggle Verisi İndirme
+> **Disk Yerleşimi (`D:\w14`):** Tüm lokal klasörler (`rsna_w13_venv`, `rsna_w13_artifacts`, `rsna-knee-abnormality-detection`, `rsna_raw_dicom`) öncelikli olarak `D:\w14\` altında aranır; mevcut değilse otomatik olarak eski `D:\` kök dizinine düşer (geriye dönük tam uyumlu).
+>
 > **Kritik Disk Uyarısı:** RSNA Knee ham DICOM veri seti **~570 GB** boyutundadır; `D:` diskinde ~476 GB boş alan olduğu için tam ham indirme diski doldurur. Bu nedenle disk-korumalı indirici (`scripts/download_to_d.py`) hazırlandı:
 
 ```powershell
 # 1) Kaggle hesabına tek komutla OAuth girişi yapın:
-D:\rsna_w13_venv\Scripts\kaggle.exe auth login
+D:\w14\rsna_w13_venv\Scripts\python.exe -m kaggle auth login
 
-# 2) D: diski ve mevcut CSV durumunu kontrol edin:
-D:\rsna_w13_venv\Scripts\python.exe scripts\download_to_d.py --mode status
+# 2) D:\w14 diski ve mevcut CSV durumunu kontrol edin:
+D:\w14\rsna_w13_venv\Scripts\python.exe scripts\download_to_d.py --mode status
 
 # 3A) ÖNERİLEN — Sadece 58 Gold + 3 Test DICOM çalışmasını indir (~10-15 GB, D:'ye rahat sığar):
-D:\rsna_w13_venv\Scripts\python.exe scripts\download_to_d.py --mode selective-dicom --max-studies 61
+D:\w14\rsna_w13_venv\Scripts\python.exe scripts\download_to_d.py --mode selective-dicom --max-studies 61
 
 # 3B) ÖNERİLEN — Kaggle'daki sıkıştırılmış PNG/JPG ön-işlenmiş RSNA diz veri setlerini ara ve indir (~5-40 GB):
-D:\rsna_w13_venv\Scripts\python.exe scripts\download_to_d.py --mode search-preprocessed
-D:\rsna_w13_venv\Scripts\python.exe scripts\download_to_d.py --mode preprocessed --dataset <owner/dataset-slug>
+D:\w14\rsna_w13_venv\Scripts\python.exe scripts\download_to_d.py --mode search-preprocessed
+D:\w14\rsna_w13_venv\Scripts\python.exe scripts\download_to_d.py --mode preprocessed --dataset <owner/dataset-slug>
 ```
 
 ## 4. Çalıştırma & Deploy Komutları
 ```powershell
 # Uçtan uca 5-Fold Sızıntısız CV + Çoklu Ajan + Kaggle submission.csv üretimi:
-D:\rsna_w13_venv\Scripts\python.exe scripts\run_cv_pipeline.py
+D:\w14\rsna_w13_venv\Scripts\python.exe scripts\run_cv_pipeline.py
 
 # FastAPI + İnteraktif Klinik Web Dashboard'u başlatma (http://127.0.0.1:8000):
 .\start_deploy.ps1

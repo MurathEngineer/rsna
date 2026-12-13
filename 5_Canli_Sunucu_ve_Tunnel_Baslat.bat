@@ -2,12 +2,16 @@
 chcp 65001 >nul
 title W13 RSNA - Canli AI Sunucu + Cloudflare Tunnel (subu-api.gmmengineering.com)
 
-if not exist "D:\rsna_w13_artifacts\.tunnel_token" (
-    echo [HATA] D:\rsna_w13_artifacts\.tunnel_token bulunamadi!
+set "TOKEN_FILE=D:\w14\rsna_w13_artifacts\.tunnel_token"
+if not exist "%TOKEN_FILE%" set "TOKEN_FILE=D:\rsna_w13_artifacts\.tunnel_token"
+if not exist "%TOKEN_FILE%" (
+    echo [HATA] .tunnel_token bulunamadi! Kontrol edilen yollar:
+    echo   - D:\w14\rsna_w13_artifacts\.tunnel_token
+    echo   - D:\rsna_w13_artifacts\.tunnel_token
     pause
     exit /b 1
 )
-set /p CF_TUNNEL_TOKEN=<"D:\rsna_w13_artifacts\.tunnel_token"
+set /p CF_TUNNEL_TOKEN=<"%TOKEN_FILE%"
 
 echo ============================================================================
 echo  GMM ENGINEERING / POWEREDBY / SUBU - CANLI AI SUNUCU + CLOUDFLARE TUNNEL

@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
-from ..config import TARGET_COLS
+from ..config import TARGET_COLS, detect_output_dir, remap_moved_d_path
 from .service import RSNADeployService
 
 _fastapi_kwargs = {
@@ -83,7 +83,9 @@ def cv_report():
 @app.get("/api/ablation")
 def ablation_ledger():
     import json
-    p = Path(r"D:\rsna_w13_artifacts\ablation_v61\v61_ablation_ledger.json")
+    p = detect_output_dir() / "ablation_v61" / "v61_ablation_ledger.json"
+    if not p.exists():
+        p = Path(__file__).resolve().parents[3] / "web_portal" / "ablation.json"
     if not p.exists():
         raise HTTPException(status_code=404, detail="V61 ablasyon kaydı bulunamadı.")
     return json.loads(p.read_text(encoding="utf-8"))
@@ -92,7 +94,7 @@ def ablation_ledger():
 @app.get("/gallery", response_class=HTMLResponse)
 def visual_gallery() -> HTMLResponse:
     for cand in [
-        Path(r"D:\rsna_w13_artifacts\CV_Gorsel_Anlatim_Galerisi.html"),
+        detect_output_dir() / "CV_Gorsel_Anlatim_Galerisi.html",
         Path(__file__).resolve().parents[3] / "W13_CV_Gorsel_Galeri_ve_Leaderboard_Raporu.html",
     ]:
         if cand.exists():
@@ -131,9 +133,9 @@ def predict_demo(req: DemoRequest):
 
 @app.post("/api/predict/real-gold/{case_id}")
 def predict_real_gold(case_id: int = 1, target_pathology: Optional[str] = "Effusion"):
-    """Runs live CV + Grad-CAM + Triage on a real Gold58 patient knee MRI slice from D:."""
+    """Runs live CV + Grad-CAM + Triage on a real Gold58 patient knee MRI slice from D:\\w14 (or D:)."""
     import json
-    ser_path = Path(r"D:\rsna_w13_artifacts\ablation_v61\seriated_slots_n258.json")
+    ser_path = detect_output_dir() / "ablation_v61" / "seriated_slots_n258.json"
     if not ser_path.exists():
         raise HTTPException(status_code=404, detail="Gerçek Gold58 MR önbelleği bulunamadı.")
     ser = json.loads(ser_path.read_text(encoding="utf-8"))
@@ -143,7 +145,7 @@ def predict_real_gold(case_id: int = 1, target_pathology: Optional[str] = "Effus
     uid = uids[(max(1, case_id) - 1) % len(uids)]
     slots = ser[uid]["slots"]
     sname = next((s for s in ["SAG_FS", "COR_FS", "SAG_NOFS", "AX_FS"] if s in slots), list(slots.keys())[0])
-    img_path = Path(slots[sname]["triplet"][1])
+    img_path = remap_moved_d_path(slots[sname]["triplet"][1])
     if not img_path.exists():
         raise HTTPException(status_code=404, detail=f"MR kesiti bulunamadı: {img_path}")
     res = get_service().predict_image_bytes(

@@ -29,7 +29,9 @@ from typing import Dict, List, Optional, Tuple
 from kaggle.api.kaggle_api_extended import KaggleApi
 
 COMPETITION = "rsna-knee-abnormality-detection"
-PRIMARY_ROOT = Path(r"D:\rsna_raw_dicom")
+_W14_RAW = Path(r"D:\w14\rsna_raw_dicom")
+_LEG_RAW = Path(r"D:\rsna_raw_dicom")
+PRIMARY_ROOT = _W14_RAW if (_W14_RAW.exists() or (not _LEG_RAW.exists() and Path(r"D:\w14").exists())) else _LEG_RAW
 OVERFLOW_ROOT = Path(r"C:\rsna_raw_dicom_part2")
 STATE_FILE = PRIMARY_ROOT / "_download_state.json"
 

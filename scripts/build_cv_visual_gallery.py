@@ -39,8 +39,13 @@ import torchvision.models as tvm
 
 torch.set_num_threads(2)
 
-DATA_DIR = Path(r"D:\rsna-knee-abnormality-detection")
-ART_DIR = Path(r"D:\rsna_w13_artifacts")
+def _d(folder: str) -> Path:
+    w14 = Path(r"D:\w14") / folder
+    leg = Path("D:\\") / folder
+    return w14 if (w14.exists() or (not leg.exists() and Path(r"D:\w14").exists())) else leg
+
+DATA_DIR = _d("rsna-knee-abnormality-detection")
+ART_DIR = _d("rsna_w13_artifacts")
 ABL_DIR = ART_DIR / "ablation_v61"
 GAL_DIR = ART_DIR / "visual_gallery"
 GAL_DIR.mkdir(parents=True, exist_ok=True)
@@ -327,6 +332,13 @@ def main() -> None:
 
     ser_file = next(ABL_DIR.glob("seriated_slots_n*.json"))
     seriated = json.loads(ser_file.read_text(encoding="utf-8"))
+    for _u, _v in seriated.items():
+        for _sn, _sv in _v.get("slots", {}).items():
+            _sv["triplet"] = [
+                str(Path(p)) if Path(p).exists() else str(DATA_DIR / p.split("rsna-knee-abnormality-detection", 1)[-1].lstrip("\\/"))
+                if "rsna-knee-abnormality-detection" in p.lower() else p
+                for p in _sv.get("triplet", [])
+            ]
     roi_df = pd.read_parquet(DATA_DIR / "agent_labels_1st_place" / "roi_boxes_detector.parquet")
 
     # Pick 4 clinically diverse Gold58 cases (multi-pathology tear, OA/Baker's, contusion/fracture, low-pathology control)

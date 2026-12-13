@@ -22,8 +22,11 @@ import matplotlib.patches as patches
 import numpy as np
 
 W13_DIR = Path(__file__).resolve().parent.parent
-V62_DIR = Path(r"D:\rsna_w13_artifacts\v62_demo")
-EDA_DIR = Path(r"D:\rsna_w13_artifacts\eda")
+_W14_ART = Path(r"D:\w14\rsna_w13_artifacts")
+_LEG_ART = Path(r"D:\rsna_w13_artifacts")
+ART_DIR = _W14_ART if (_W14_ART.exists() or (not _LEG_ART.exists() and Path(r"D:\w14").exists())) else _LEG_ART
+V62_DIR = ART_DIR / "v62_demo"
+EDA_DIR = ART_DIR / "eda"
 V62_JSON = V62_DIR / "v62_closed_loop_results.json"
 
 OUT_HTML = W13_DIR / "W13_V62_Hiyerarsik_Zincir_ve_Proje_Sunumu_9Sayfa.html"

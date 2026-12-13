@@ -36,8 +36,13 @@ import matplotlib.patches as patches
 import numpy as np
 import pandas as pd
 
-DATA_DIR = Path(r"D:\rsna-knee-abnormality-detection")
-ART_DIR = Path(r"D:\rsna_w13_artifacts")
+def _d(folder: str) -> Path:
+    w14 = Path(r"D:\w14") / folder
+    leg = Path("D:\\") / folder
+    return w14 if (w14.exists() or (not leg.exists() and Path(r"D:\w14").exists())) else leg
+
+DATA_DIR = _d("rsna-knee-abnormality-detection")
+ART_DIR = _d("rsna_w13_artifacts")
 EDA_DIR = ART_DIR / "eda"
 EDA_DIR.mkdir(parents=True, exist_ok=True)
 

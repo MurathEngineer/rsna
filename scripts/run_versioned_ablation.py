@@ -66,8 +66,13 @@ CANONICAL_SLOTS = [
     ("AX_FS",    "Axial",    1),
 ]
 
-DATA_DIR = Path(r"D:\rsna-knee-abnormality-detection")
-OUT_DIR = Path(r"D:\rsna_w13_artifacts\ablation_v61")
+def _d(folder: str) -> Path:
+    w14 = Path(r"D:\w14") / folder
+    leg = Path("D:\\") / folder
+    return w14 if (w14.exists() or (not leg.exists() and Path(r"D:\w14").exists())) else leg
+
+DATA_DIR = _d("rsna-knee-abnormality-detection")
+OUT_DIR = _d("rsna_w13_artifacts") / "ablation_v61"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -484,6 +489,13 @@ def precompute_canonical_tensors(
     order_cache = OUT_DIR / f"seriated_slots_n{len(study_uids)}.json"
     if order_cache.exists():
         data = json.loads(order_cache.read_text(encoding="utf-8"))
+        for _u, _v in data.items():
+            for _sn, _sv in _v.get("slots", {}).items():
+                _sv["triplet"] = [
+                    str(Path(p)) if Path(p).exists() else str(DATA_DIR / p.split("rsna-knee-abnormality-detection", 1)[-1].lstrip("\\/"))
+                    if "rsna-knee-abnormality-detection" in p.lower() else p
+                    for p in _sv.get("triplet", [])
+                ]
         return data, 0.0
 
     log(f"Running Anatomical 1D Slice Seriation across {len(study_uids)} studies (5 canonical slots)...")

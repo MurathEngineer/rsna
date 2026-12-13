@@ -56,14 +56,56 @@ DEAN_TO_CHAIR_GRAPH: Dict[str, List[str]] = {
 PLANES: Tuple[str, str, str] = ("Sagittal", "Coronal", "Axial")
 
 
+def resolve_d_path(folder_name: str) -> Path:
+    """D:\\w14\\<folder_name> öncelikli, yoksa eski D:\\<folder_name> yoluna düşer."""
+    w14_path = Path(rf"D:\w14\{folder_name}")
+    legacy_path = Path(rf"D:\{folder_name}")
+    if w14_path.exists():
+        return w14_path
+    if legacy_path.exists():
+        return legacy_path
+    if Path(r"D:\w14").exists():
+        return w14_path
+    return legacy_path
+
+
+def remap_moved_d_path(raw_path: str | Path) -> Path:
+    """Önbellekteki eski D:\\... yollarını taşınmış D:\\w14\\... konumuna otomatik eşler."""
+    p = Path(raw_path)
+    if p.exists():
+        return p
+    s = str(raw_path)
+    low = s.lower()
+    for folder in (
+        "rsna-knee-abnormality-detection",
+        "rsna_w13_artifacts",
+        "rsna_raw_dicom",
+        "rsna_w13_venv",
+    ):
+        legacy_prefix = f"d:\\{folder}"
+        w14_prefix = f"d:\\w14\\{folder}"
+        if low.startswith(legacy_prefix):
+            cand = Path("D:\\w14\\" + s[3:])
+            if cand.exists():
+                return cand
+        elif low.startswith(w14_prefix):
+            cand = Path("D:\\" + s[7:])
+            if cand.exists():
+                return cand
+    return p
+
+
 def detect_data_dir() -> Path:
-    """Öncelik sırası: RSNA_DATA_DIR env -> D: diski -> Kaggle -> W08 data."""
+    """Öncelik sırası: RSNA_DATA_DIR env -> D:\\w14 -> D: -> Kaggle -> W08 data."""
     env_dir = os.environ.get("RSNA_DATA_DIR")
     if env_dir and Path(env_dir).exists():
         return Path(env_dir)
 
     candidates = [
+        Path(r"D:\w14\rsna-knee-abnormality-detection"),
         Path(r"D:\rsna-knee-abnormality-detection"),
+        Path(r"D:\w14\rsna_raw_dicom"),
+        Path(r"D:\rsna_raw_dicom"),
         Path("/kaggle/input/rsna-knee-abnormality-detection"),
         Path("/kaggle/input/competitions/rsna-knee-abnormality-detection"),
         Path(__file__).resolve().parents[3].parent / "W08 data",
@@ -71,18 +113,18 @@ def detect_data_dir() -> Path:
     for cand in candidates:
         if cand.exists() and (cand / "train.csv").exists():
             return cand
-    return candidates[0]
+    return resolve_d_path("rsna-knee-abnormality-detection")
 
 
 def detect_output_dir() -> Path:
-    """Çıktı, model ağırlıkları, CV raporları ve submission klasörü."""
+    """Çıktı, model ağırlıkları, CV raporları ve submission klasörü (D:\\w14 öncelikli)."""
     env_out = os.environ.get("RSNA_OUT_DIR")
     if env_out:
         out = Path(env_out)
     elif Path("/kaggle/working").exists():
         out = Path("/kaggle/working/w13_outputs")
     elif Path("D:\\").exists():
-        out = Path(r"D:\rsna_w13_artifacts")
+        out = resolve_d_path("rsna_w13_artifacts")
     else:
         out = Path(__file__).resolve().parents[3] / "artifacts"
     out.mkdir(parents=True, exist_ok=True)

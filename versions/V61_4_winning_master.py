@@ -122,7 +122,9 @@ def detect_paths() -> Tuple[Path, Path]:
             Path("/kaggle/input/rsna-knee-abnormality-detection"),
             Path("/kaggle/input/competitions/rsna-knee-abnormality-detection"),
             Path("/kaggle/input/rsna-knee-abnormality-detection-jpeg-224x224"),
+            Path(r"D:\w14\rsna-knee-abnormality-detection"),
             Path(r"D:\rsna-knee-abnormality-detection"),
+            Path(r"D:\w14\rsna_raw_dicom"),
             Path(r"D:\rsna_raw_dicom"),
         ]
         data_dir = next((p for p in candidates if p.exists() and (p / "train.csv").exists()), None)
@@ -138,7 +140,9 @@ def detect_paths() -> Tuple[Path, Path]:
     elif IS_KAGGLE:
         out_dir = Path("/kaggle/working")
     elif Path("D:\\").exists():
-        out_dir = Path(r"D:\rsna_w13_artifacts")
+        w14_art = Path(r"D:\w14\rsna_w13_artifacts")
+        legacy_art = Path(r"D:\rsna_w13_artifacts")
+        out_dir = w14_art if (w14_art.exists() or Path(r"D:\w14").exists()) else legacy_art
     else:
         out_dir = Path.cwd() / "w13_outputs"
     out_dir.mkdir(parents=True, exist_ok=True)

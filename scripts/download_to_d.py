@@ -25,9 +25,11 @@ import sys
 from pathlib import Path
 
 COMPETITION = "rsna-knee-abnormality-detection"
-DEFAULT_DEST = Path(r"D:\rsna-knee-abnormality-detection")
+_W14_DATA = Path(r"D:\w14\rsna-knee-abnormality-detection")
+_LEG_DATA = Path(r"D:\rsna-knee-abnormality-detection")
+DEFAULT_DEST = _W14_DATA if (_W14_DATA.exists() or (not _LEG_DATA.exists() and Path(r"D:\w14").exists())) else _LEG_DATA
 W08_FALLBACK = Path(
-    r"g:\My Drive\13 Gmm Engineering\55 academy\2609 SUBU26\26 Donem I"
+    r"G:\My Drive\13 Gmm Engineering\55 academy\26W39 SUBU (Sakarya Uygulamalı Bilimler Üniversitesi)\0926 Season I"
     r"\W2T 10-13 BMM 517 - BİYOMEDİKAL MÜHENDİSLİĞİNDE YAPAY ZEKÂ TEKNİKLERİ\W08 data"
 )
 

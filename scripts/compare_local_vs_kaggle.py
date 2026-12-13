@@ -65,16 +65,26 @@ def render_comparison(loc: Dict[str, Any], kag: Optional[Dict[str, Any]]) -> str
     return "\n".join(lines) + "\n"
 
 
+def _resolve_d(folder: str) -> Path:
+    w14 = Path(r"D:\w14") / folder
+    leg = Path("D:\\") / folder
+    return w14 if (w14.exists() or (not leg.exists() and Path(r"D:\w14").exists())) else leg
+
+
 def main() -> None:
     w13_dir = Path(__file__).resolve().parents[1]
-    loc_p = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(r"D:\rsna_w13_artifacts\w13_run_manifest_local.json")
+    art_dir = _resolve_d("rsna_w13_artifacts")
+    loc_p = Path(sys.argv[1]) if len(sys.argv) > 1 else art_dir / "w13_run_manifest_local.json"
+    if not loc_p.exists() and (Path(r"D:\rsna_w13_artifacts\w13_run_manifest_local.json")).exists():
+        loc_p = Path(r"D:\rsna_w13_artifacts\w13_run_manifest_local.json")
     if len(sys.argv) > 2 and Path(sys.argv[2]).exists():
         kag_p: Optional[Path] = Path(sys.argv[2])
     else:
-        # Auto-discover downloaded Kaggle manifest in Drive W13, Downloads, or D:\artifacts
+        # Auto-discover downloaded Kaggle manifest in Drive W13, Downloads, or D:\w14\rsna_w13_artifacts
         cands = [
             w13_dir / "w13_run_manifest_kaggle.json",
             Path.home() / "Downloads" / "w13_run_manifest_kaggle.json",
+            Path(r"D:\w14\rsna_w13_artifacts\w13_run_manifest_kaggle.json"),
             Path(r"D:\rsna_w13_artifacts\w13_run_manifest_kaggle.json"),
         ]
         kag_p = next((p for p in cands if p.exists()), None)

@@ -33,9 +33,15 @@ SEED = 42
 N_FOLDS = 5
 N_NONGOLD = 200
 
-DATA_DIR = Path(r"D:\rsna-knee-abnormality-detection")
-ABL_DIR = Path(r"D:\rsna_w13_artifacts\ablation_v61")
-OUT_DIR = Path(r"D:\rsna_w13_artifacts\v62_demo")
+def _d(folder: str) -> Path:
+    w14 = Path(r"D:\w14") / folder
+    leg = Path("D:\\") / folder
+    return w14 if (w14.exists() or (not leg.exists() and Path(r"D:\w14").exists())) else leg
+
+DATA_DIR = _d("rsna-knee-abnormality-detection")
+ART_DIR = _d("rsna_w13_artifacts")
+ABL_DIR = ART_DIR / "ablation_v61"
+OUT_DIR = ART_DIR / "v62_demo"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 TARGET_COLS = [
@@ -289,7 +295,7 @@ def main() -> None:
     folds = build_leak_free_folds(sub_df, is_gold, y_gold)
 
     # Exact manifest fold hash check
-    manifest_path = Path(r"D:\rsna_w13_artifacts\w13_run_manifest_local.json")
+    manifest_path = ART_DIR / "w13_run_manifest_local.json"
     manifest_sha = json.loads(manifest_path.read_text(encoding="utf-8")).get("gold58_fold_sha256", "b271fbd766b2")
 
     astra_idx = astra_df.set_index("StudyInstanceUID")

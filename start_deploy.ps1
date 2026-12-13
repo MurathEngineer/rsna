@@ -1,4 +1,4 @@
-﻿# RSNA W13 Tek Tık Klinik Deploy Başlatıcı (Windows PowerShell)
+# RSNA W13 Tek Tık Klinik Deploy Başlatıcı (Windows PowerShell)
 param(
     [int]$Port = 8000,
     [switch]$RunCVFirst
@@ -6,7 +6,10 @@ param(
 
 $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
-$Py = "D:\rsna_w13_venv\Scripts\python.exe"
+$Py = "D:\w14\rsna_w13_venv\Scripts\python.exe"
+if (-not (Test-Path $Py)) {
+    $Py = "D:\rsna_w13_venv\Scripts\python.exe"
+}
 if (-not (Test-Path $Py)) {
     $Py = "python"
 }
