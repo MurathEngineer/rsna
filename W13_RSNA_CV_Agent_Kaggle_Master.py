@@ -116,6 +116,8 @@ BATCH_SIZE = 32 if torch.cuda.is_available() else 8
 
 
 def detect_paths() -> Tuple[Path, Path]:
+    sibling_w14 = Path(__file__).resolve().parent.parent / "W14"
+    w14_roots = [Path(r"C:\w14"), Path(r"D:\w14"), Path("W:\\"), sibling_w14, Path.home() / "w14"]
     if os.environ.get("RSNA_DATA_DIR") and Path(os.environ["RSNA_DATA_DIR"]).exists():
         data_dir = Path(os.environ["RSNA_DATA_DIR"])
     else:
@@ -123,9 +125,12 @@ def detect_paths() -> Tuple[Path, Path]:
             Path("/kaggle/input/rsna-knee-abnormality-detection"),
             Path("/kaggle/input/competitions/rsna-knee-abnormality-detection"),
             Path("/kaggle/input/rsna-knee-abnormality-detection-jpeg-224x224"),
-            Path(r"D:\w14\rsna-knee-abnormality-detection"),
+        ] + [
+            r / name
+            for name in ("rsna-knee-abnormality-detection", "rsna_raw_dicom")
+            for r in w14_roots
+        ] + [
             Path(r"D:\rsna-knee-abnormality-detection"),
-            Path(r"D:\w14\rsna_raw_dicom"),
             Path(r"D:\rsna_raw_dicom"),
         ]
         data_dir = next((p for p in candidates if p.exists() and (p / "train.csv").exists()), None)
@@ -140,12 +145,16 @@ def detect_paths() -> Tuple[Path, Path]:
         out_dir = Path(os.environ["RSNA_OUT_DIR"])
     elif IS_KAGGLE:
         out_dir = Path("/kaggle/working")
-    elif Path("D:\\").exists():
-        w14_art = Path(r"D:\w14\rsna_w13_artifacts")
-        legacy_art = Path(r"D:\rsna_w13_artifacts")
-        out_dir = w14_art if (w14_art.exists() or Path(r"D:\w14").exists()) else legacy_art
     else:
-        out_dir = Path.cwd() / "w13_outputs"
+        existing_art = next((r / "rsna_w13_artifacts" for r in w14_roots if (r / "rsna_w13_artifacts").exists()), None)
+        if existing_art is not None:
+            out_dir = existing_art
+        elif Path(r"D:\rsna_w13_artifacts").exists():
+            out_dir = Path(r"D:\rsna_w13_artifacts")
+        elif Path(r"C:\w14").exists():
+            out_dir = Path(r"C:\w14\rsna_w13_artifacts")
+        else:
+            out_dir = Path.cwd() / "w13_outputs"
     out_dir.mkdir(parents=True, exist_ok=True)
     return data_dir, out_dir
 
