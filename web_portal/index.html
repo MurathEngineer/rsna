@@ -166,6 +166,64 @@
       box-shadow: 0 3px 10px rgba(11, 31, 58, 0.18);
     }
     .btn-navy:hover { background: #163258; text-decoration: none; }
+    .btn-pdf-locked {
+      opacity: 0.52;
+      filter: grayscale(0.35);
+      cursor: not-allowed;
+    }
+    .lang-select {
+      appearance: none;
+      background: #f8fafc;
+      color: var(--navy);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lang-select:focus { outline: none; border-color: var(--primary); }
+    .disclaimer-gate {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+      font-size: 12.2px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.16s ease;
+    }
+    .disclaimer-gate:hover { border-color: #ef4444; background: #fee2e2; }
+    .disclaimer-gate.accepted {
+      border-color: #a7f3d0;
+      background: #ecfdf5;
+      color: #065f46;
+    }
+    .disclaimer-gate input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #059669;
+      pointer-events: none;
+    }
+    .auto-report-pre {
+      margin: 0;
+      white-space: pre-wrap;
+      font-family: 'Consolas', 'Segoe UI', monospace;
+      font-size: 11.6px;
+      line-height: 1.5;
+      color: var(--ink-2);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      max-height: 230px;
+      overflow-y: auto;
+    }
     .btn-emerald {
       background: var(--emerald);
       color: #fff;
@@ -1112,6 +1170,14 @@
         <span class="live-dot"></span>
         <span id="liveEngineText">Canlı MR Analiz Motoru · Aktif</span>
       </span>
+      <select id="reportLangSelect" class="lang-select" title="Rapor dili (varsayılan İngilizce)" onchange="setReportLang(this.value)">
+        <option value="en" selected>EN · English</option>
+        <option value="tr">TR · Türkçe</option>
+        <option value="de">DE · Deutsch</option>
+        <option value="fr">FR · Français</option>
+        <option value="es">ES · Español</option>
+        <option value="ru">RU · Русский</option>
+      </select>
       <button class="btn btn-academic" onclick="openAcademicDrawer()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
         Academic Background
@@ -1121,17 +1187,7 @@
 
   <!-- ===== MAIN IMAGING CENTER WORKSPACE ===== -->
   <main class="shell">
-    <div class="mode-bar">
-      <div class="mode-switch">
-        <button id="modeBtnMri" class="mode-btn active" onclick="switchMode('mri')">MR Görüntüsü Analizi</button>
-        <button id="modeBtnText" class="mode-btn" onclick="switchMode('text')">Çok Dilli Rapor Ajanı (7/24)</button>
-      </div>
-      <div class="center-tagline">
-        <span>Sabit 12-Gen Takip Diyagramı · Yüksekten Düşüğe Sıralı Bulgular · Deneysel Karar Destek</span>
-      </div>
-    </div>
-
-    <!-- ===== MODE 1: CLINICAL MRI IMAGING CENTER ===== -->
+    <!-- ===== SINGLE STREAMLINED CLINICAL MRI WORKSPACE ===== -->
     <div id="mriWorkspace" class="mri-workspace-wrap">
       <div class="workspace">
         <!-- LEFT COLUMN: UPLOADER + DICOM VIEWER + 2X ZOOM + DOWNLOAD + RANKED LIST -->
@@ -1151,19 +1207,22 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               </div>
               <div class="dz-text">
-                <strong>Diz MR Kesitini Yükleyin veya Sürükleyin</strong>
-                <span>Desteklenen: <code>.dcm</code> (DICOM), <code>.png</code>, <code>.jpg</code> — Yükleme ile deneysel kullanım şartları otomatik kabul edilir.</span>
+                <strong>Görüntü veya Belge Yükleyin — Otomatik Analiz &amp; Rapor</strong>
+                <span>Tüm görseller (<code>.dcm</code>, <code>.png</code>, <code>.jpg</code>, <code>.webp</code>, <code>.avif</code>, <code>.bmp</code>, <code>.gif</code>, <code>.svg</code>) + <code>.pdf</code>, <code>.html</code>, <code>.xlsx</code>, <code>.csv</code> desteklenir.</span>
               </div>
             </div>
             <div class="dz-actions">
-              <input type="file" id="mriFile" class="file-input-hidden" accept=".dcm,.dicom,.png,.jpg,.jpeg" />
-              <button class="btn btn-primary" onclick="document.getElementById('mriFile').click()">MR Görüntüsü Seç</button>
-              <button class="btn btn-navy" onclick="downloadA4Report()">
+              <input type="file" id="mriFile" class="file-input-hidden" accept="image/*,.dcm,.dicom,.webp,.avif,.bmp,.gif,.tif,.tiff,.svg,.pdf,.html,.htm,.xlsx,.xls,.csv" />
+              <button class="btn btn-primary" onclick="document.getElementById('mriFile').click()">Görüntü Seç</button>
+              <button class="btn btn-outline" onclick="openReportPreview()">Önizle</button>
+              <label class="disclaimer-gate js-disclaimer-gate" onclick="handleDisclaimerClick(event)" title="PDF indirmek için sorumluluk reddini okuyup onaylayın">
+                <input type="checkbox" class="js-disclaimer-cb" tabindex="-1" />
+                <span class="js-disclaimer-lbl">Sorumluluk Reddi</span>
+              </label>
+              <button class="btn btn-navy btn-pdf-locked js-pdf-btn" onclick="downloadA4Report()">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 A4 PDF İndir
               </button>
-              <button class="btn btn-outline" onclick="loadBuiltInSample()">Örnek MR (Vaka 1)</button>
-              <button id="btnLiveGold" class="btn btn-emerald" style="display:none;" onclick="runRealGold(1)">Canlı Gold58</button>
             </div>
           </div>
 
@@ -1205,27 +1264,24 @@
             </div>
           </div>
 
-          <!-- Download Agent Report CTA + Medical Safety Warning + Terms -->
+          <!-- Download Agent Report CTA + Disclaimer Gate -->
           <div class="report-cta-strip">
             <div class="report-cta-row">
               <div>
                 <strong style="font-size:14.5px;color:var(--navy);display:block;">MR4I Expert · Tek Sayfa A4 Ön Değerlendirme Raporu</strong>
-                <span style="font-size:12.2px;color:var(--muted);">İşaretli MR görüntüsü, 2× odak kesiti, 12-gen diyagramı ve sıralı bulgu tablosunu beyaz A4 PDF olarak alın.</span>
+                <span style="font-size:12px;color:var(--muted);">Dosya Kodu: <code id="pdfFileNamePreview">—</code></span>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <label class="disclaimer-gate js-disclaimer-gate" onclick="handleDisclaimerClick(event)">
+                  <input type="checkbox" class="js-disclaimer-cb" tabindex="-1" />
+                  <span class="js-disclaimer-lbl">Sorumluluk Reddi</span>
+                </label>
                 <button class="btn btn-outline" onclick="openReportPreview()">A4 Önizle</button>
-                <button class="btn btn-navy" onclick="downloadA4Report()">
+                <button class="btn btn-navy btn-pdf-locked js-pdf-btn" onclick="downloadA4Report()">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  Agent Raporu İndir (A4 PDF)
+                  A4 PDF İndir
                 </button>
               </div>
-            </div>
-            <div class="medical-warn">
-              <strong>⚠️ Önemli Klinik Uyarı:</strong> Bu çıktı <strong>deneysel yapay zekâ tahmini</strong> üzerine oluşturulmuştur ve kesin tıbbi tanı yerine geçmez. Herhangi bir tıbbi işlem, tanı veya tedavi öncesinde mutlaka <strong>Uzman Radyoloji / Ortopedi Hekimi</strong> onayı alınız.
-            </div>
-            <div class="consent-note">
-              <span>Bu platforma görüntü yükleyerek ve rapor oluşturarak <strong>Kullanım Şartları &amp; Deneysel Tahmin Beyanı</strong>'nı otomatik olarak kabul etmiş sayılırsınız.</span>
-              <a href="javascript:void(0)" onclick="openTermsModal()">Kullanım Şartlarını Oku →</a>
             </div>
           </div>
 
@@ -1241,7 +1297,7 @@
           </div>
         </div>
 
-        <!-- RIGHT STICKY COLUMN: FIXED-ORDER 12-GON SPOKE CHART + TRIAGE -->
+        <!-- RIGHT STICKY COLUMN: FIXED-ORDER 12-GON SPOKE CHART + TRIAGE + AUTO MULTILINGUAL REPORT -->
         <div class="sticky-col">
           <div class="card">
             <div class="card-hdr" style="margin-bottom:6px;">
@@ -1260,53 +1316,20 @@
 
           <div class="card">
             <div class="card-hdr" style="margin-bottom:8px;">
+              <h3 class="card-title" style="font-size:15px;">Otomatik Radyoloji Raporu (<span id="autoReportLangTag">EN</span>)</h3>
+              <button class="btn btn-outline" style="padding:4px 10px;font-size:11.5px;" onclick="copyReportText()">Kopyala</button>
+            </div>
+            <pre id="autoReportText" class="auto-report-pre"></pre>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr" style="margin-bottom:8px;">
               <h3 class="card-title" style="font-size:15px;">MR4I Klinik Triyaj Özeti</h3>
               <span class="tag-pill">Human-in-the-Loop</span>
             </div>
             <div class="triage-card">
               <div id="triageBadge" class="triage-badge red">K4 · RADYOLOG ONAYI GEREKLİ</div>
               <pre id="triageText" class="triage-text"></pre>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===== MODE 2: MULTILINGUAL RADIOLOGY REPORT AGENT (7/24) ===== -->
-    <div id="textWorkspace" class="text-agent-wrap">
-      <div class="workspace">
-        <div class="card">
-          <div class="card-hdr">
-            <div>
-              <h2 class="card-title">Çok Dilli Radyoloji Rapor Ajanı (TR / EN / DE / FR / ES / RU)</h2>
-              <div class="card-sub">MR Analizi bulgularından otomatik İngilizce (varsayılan) / Türkçe rapor üretir ve olumsuzlama korumalı (Negation Guard) 12 patoloji çıkarımı yapar.</div>
-            </div>
-            <span class="badge-exp">7/24 Tarayıcı &amp; API Motoru</span>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
-            <button id="btnGenEn" class="btn btn-primary" onclick="generateReportFromMri('en', true)">EN · MR Raporu (Varsayılan)</button>
-            <button id="btnGenTr" class="btn btn-outline" onclick="generateReportFromMri('tr', true)">TR · MR Raporu</button>
-            <button class="btn btn-outline" onclick="copyReportText()">Kopyala</button>
-            <button class="btn btn-outline" onclick="fillSample('en')">EN Örnek</button>
-            <button class="btn btn-outline" onclick="fillSample('tr')">TR Örnek</button>
-            <button class="btn btn-primary" onclick="runReportAgent()">Raporu Analiz Et (12 Patoloji)</button>
-          </div>
-          <textarea id="reportTxt" class="report-input" placeholder="Diz MR radyoloji rapor metnini buraya yapıştırın (TR / EN / DE / FR / ES / RU)..."></textarea>
-          <div id="agentEvidenceWrap" style="margin-top:16px;display:none;">
-            <h3 class="card-title" style="font-size:14.5px;margin-bottom:8px;">Kanıt &amp; Triyaj Çıktısı</h3>
-            <pre id="agentJson" class="triage-text" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px;"></pre>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-hdr">
-            <div>
-              <h2 class="card-title">Rapor Çıkarımı — 12-Gen Diyagramı</h2>
-              <div class="card-sub">Metin analizinden üretilen sabit sıralı olasılık dağılımı</div>
-            </div>
-          </div>
-          <div id="agentDodecagonWrap" class="dodecagon-wrap">
-            <div style="padding:40px 16px;text-align:center;color:var(--muted);font-size:13px;">
-              Rapor metni girip <strong>"Raporu Analiz Et"</strong> butonuna bastığınızda 12 patoloji burada 12-gen olarak çizilir.
             </div>
           </div>
         </div>
@@ -1446,33 +1469,46 @@
         </ul>
       </div>
 
+      <!-- Sample & Live Test Cases (moved from main uploader) -->
+      <div class="card" style="box-shadow:none;background:#f8fafc;">
+        <h3 class="card-title" style="font-size:14.5px;margin-bottom:6px;">Örnek &amp; Canlı Test Vakaları (Akademik Demo)</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <button class="btn btn-outline" onclick="loadBuiltInSample(); closeAcademicDrawer();">Örnek MR (Vaka 1 · Gold58)</button>
+          <button id="btnLiveGold" class="btn btn-emerald" style="display:none;" onclick="runRealGold(1); closeAcademicDrawer();">Canlı Gold58 (PyTorch)</button>
+          <button class="btn btn-outline" onclick="runLiveDemo()">Sentetik Fantom Test</button>
+        </div>
+      </div>
+
       <!-- Subtle Tunnel / FDE Settings inside Academic Drawer -->
       <details style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px 14px;">
         <summary style="cursor:pointer;font-weight:700;font-size:12.8px;color:var(--navy);">Geliştirici / Canlı MR Motoru Tünel Ayarı (FDE)</summary>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
           <input type="text" id="apiUrlInput" value="https://subu-api.gmmengineering.com" style="flex:1;min-width:240px;padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;" />
           <button class="btn btn-outline" onclick="checkTunnel()">Bağlantıyı Test Et</button>
-          <button class="btn btn-outline" onclick="runLiveDemo()">Sentetik Fantom Test</button>
         </div>
         <div id="tunnelDrawerStatus" style="margin-top:8px;font-size:12px;color:var(--muted);">Durum kontrol ediliyor...</div>
       </details>
     </div>
   </aside>
 
-  <!-- ===== TERMS MODAL ===== -->
+  <!-- ===== DISCLAIMER / SORUMLULUK REDDI POPUP MODAL ===== -->
   <div id="termsModal" class="modal-wrap" onclick="if(event.target===this) closeTermsModal()">
-    <div class="modal-box">
+    <div class="modal-box" style="border-top:4px solid #dc2626;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h3 style="margin:0;color:var(--navy);">Kullanım Şartları &amp; Deneysel Tahmin Beyanı (MR4I Expert)</h3>
+        <h3 style="margin:0;color:#b91c1c;">⚠️ Sorumluluk Reddi &amp; Klinik Uyarı (MR4I Expert)</h3>
         <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeTermsModal()">✕</button>
       </div>
-      <div style="font-size:13.2px;color:var(--ink-2);line-height:1.6;">
-        <p><strong>1. Deneysel Karar Destek Niteliği:</strong> MR4I Expert, akademik araştırma (SUBÜ BMM 517) ve yapay zekâ karar destek geliştirme amacıyla hazırlanmış deneysel bir sistemdir. Üretilen olasılık yüzdeleri, bölgesel çizimler ve A4 PDF raporları <strong>kesin tıbbi tanı değildir</strong>.</p>
-        <p><strong>2. Zorunlu Uzman Hekim Onayı:</strong> Herhangi bir tıbbi müdahale, ilaç, fizik tedavi veya cerrahi karar öncesinde MR görüntülerinin mutlaka <strong>Uzman Radyoloji / Ortopedi Hekimi</strong> tarafından değerlendirilmesi ve onaylanması zorunludur.</p>
-        <p><strong>3. Otomatik Kabul &amp; Gizlilik:</strong> Platforma MR görüntüsü veya rapor metni yükleyen kullanıcı, bu şartları otomatik olarak kabul etmiş sayılır. Yüklenen görüntüler hasta kimlik bilgisinden (TCKN/Ad-Soyad) arındırılmış olmalıdır; sunucuda kalıcı arşiv tutulmaz.</p>
+      <div class="medical-warn" style="margin-bottom:12px;">
+        <strong>ZORUNLU HEKİM ONAYI:</strong> Bu çıktı <strong>deneysel yapay zekâ tahmini</strong> üzerine oluşturulmuştur ve <strong>kesin tıbbi tanı yerine geçmez</strong>. Herhangi bir tıbbi işlem, tanı veya tedavi öncesinde mutlaka <strong>Uzman Radyoloji / Ortopedi Hekimi</strong> onayı alınız.
       </div>
-      <div style="text-align:right;margin-top:14px;">
-        <button class="btn btn-primary" onclick="closeTermsModal()">Anladım, Kapat</button>
+      <div style="font-size:13.2px;color:var(--ink-2);line-height:1.6;">
+        <p><strong>1. Deneysel Karar Destek Niteliği:</strong> MR4I Expert, akademik araştırma (SUBÜ BMM 517) ve yapay zekâ karar destek geliştirme amacıyla hazırlanmış deneysel bir sistemdir. Üretilen olasılık yüzdeleri, bölgesel çizimler ve A4 PDF raporları tanısal kesinlik taşımaz.</p>
+        <p><strong>2. Sorumluluk Reddi:</strong> Üretilen ön değerlendirme raporunun klinik kararlarda tek başına kullanılmasından doğabilecek sonuçlardan GMM Engineering ve proje ekibi sorumlu tutulamaz.</p>
+        <p><strong>3. Gizlilik:</strong> Yüklenen görüntüler hasta kimlik bilgisinden (TCKN/Ad-Soyad) arındırılmış olmalıdır; sunucuda kalıcı arşiv tutulmaz.</p>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="closeTermsModal()">Vazgeç</button>
+        <button class="btn btn-emerald" onclick="acceptDisclaimer()">✓ Okudum, Sorumluluk Reddini Kabul Ediyorum</button>
       </div>
     </div>
   </div>
@@ -1482,9 +1518,13 @@
     <div class="modal-box" style="max-width:860px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap;">
         <strong style="color:var(--navy);font-size:15px;">Tek Sayfa A4 Rapor Önizleme</strong>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-navy" onclick="downloadA4Report()">PDF İndir / Yazdır</button>
-          <button class="btn btn-outline" onclick="downloadHtmlReport()">Dosya İndir (.html)</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <label class="disclaimer-gate js-disclaimer-gate" onclick="handleDisclaimerClick(event)">
+            <input type="checkbox" class="js-disclaimer-cb" tabindex="-1" />
+            <span class="js-disclaimer-lbl">Sorumluluk Reddi</span>
+          </label>
+          <button class="btn btn-navy btn-pdf-locked js-pdf-btn" onclick="downloadA4Report()">PDF İndir / Yazdır</button>
+          <button class="btn btn-outline btn-pdf-locked js-pdf-btn" onclick="downloadHtmlReport()">Dosya İndir (.html)</button>
           <button class="btn btn-outline" onclick="closeReportPreview()">✕ Kapat</button>
         </div>
       </div>
@@ -1498,9 +1538,9 @@
   <!-- ===== MOBILE STICKY BOTTOM REPORT BAR ===== -->
   <div class="mobile-pdf-bar">
     <button class="btn btn-outline" onclick="openReportPreview()">A4 Önizle</button>
-    <button class="btn btn-navy" onclick="downloadA4Report()">
+    <button class="btn btn-navy btn-pdf-locked js-pdf-btn" onclick="downloadA4Report()">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      Agent Raporu İndir (A4 PDF)
+      A4 PDF İndir
     </button>
   </div>
 
@@ -1912,15 +1952,13 @@ function renderAll() {
   // 5. Redraw MRI & 2x Zoom
   renderMriCanvas();
 
-  // 6. Keep Multilingual Report Agent in sync with latest MRI findings
+  // 6. Auto-generate report in selected language & update unique PDF filename preview
   const sig = `${state.studyName}|${TARGETS.map(t => Number(state.probs[t] ?? 0).toFixed(3)).join(',')}`;
   if (state.lastReportSig !== sig) {
     state.lastReportSig = sig;
-    state.reportDirty = true;
-    if (document.getElementById('textWorkspace').classList.contains('active')) {
-      generateReportFromMri(state.reportLang || 'en', true);
-    }
+    state.reportId = buildUniqueReportId();
   }
+  updateAutoReportPanel();
 }
 
 function selectPathology(id) {
@@ -1940,14 +1978,13 @@ function toggleLayer(which) {
   renderMriCanvas();
 }
 
-function switchMode(mode) {
-  const isMri = mode === 'mri';
-  document.getElementById('modeBtnMri').classList.toggle('active', isMri);
-  document.getElementById('modeBtnText').classList.toggle('active', !isMri);
-  document.getElementById('mriWorkspace').classList.toggle('hidden', !isMri);
-  document.getElementById('textWorkspace').classList.toggle('active', !isMri);
-  if (!isMri && (state.reportDirty || !document.getElementById('reportTxt').value.trim())) {
-    generateReportFromMri(state.reportLang || 'en', true);
+function setReportLang(lang) {
+  state.reportLang = (lang || 'en').toLowerCase();
+  const sel = document.getElementById('reportLangSelect');
+  if (sel && sel.value !== state.reportLang) sel.value = state.reportLang;
+  updateAutoReportPanel();
+  if (document.getElementById('previewModal')?.classList.contains('open')) {
+    document.getElementById('previewContainer').innerHTML = buildA4ReportHTML();
   }
 }
 
@@ -2003,10 +2040,163 @@ function loadBuiltInSample() {
   });
 }
 
-// ===== UPLOAD HANDLER (LIVE PYTORCH API IF ONLINE, HONEST LOCAL PREVIEW IF OFFLINE) =====
+// ===== UNIVERSAL FILE-TO-PIXEL CONVERTER (ALL IMAGES, WEBP/AVIF/SVG, PDF, HTML, EXCEL/CSV) =====
+const _extScripts = {};
+function loadScriptOnce(url) {
+  if (_extScripts[url]) return _extScripts[url];
+  _extScripts[url] = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = url;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('Script load failed: ' + url));
+    document.head.appendChild(s);
+  });
+  return _extScripts[url];
+}
+
+function canvasToPngFile(canvas, origName) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => {
+      if (!blob) return reject(new Error('Canvas encode failed'));
+      const base = origName.replace(/\.[^.]+$/, '') || 'upload';
+      resolve({
+        file: new File([blob], base + '.png', { type: 'image/png' }),
+        dataUrl: canvas.toDataURL('image/png')
+      });
+    }, 'image/png');
+  });
+}
+
+async function renderPdfToCanvas(file) {
+  await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const buf = await file.arrayBuffer();
+  const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+  const page = await pdf.getPage(1);
+  const vp = page.getViewport({ scale: 2.0 });
+  const c = document.createElement('canvas');
+  c.width = Math.min(1200, Math.round(vp.width));
+  c.height = Math.min(1200, Math.round(vp.height));
+  const scale = Math.min(c.width / vp.width, c.height / vp.height);
+  const vp2 = page.getViewport({ scale: 2.0 * scale });
+  c.width = Math.round(vp2.width);
+  c.height = Math.round(vp2.height);
+  await page.render({ canvasContext: c.getContext('2d'), viewport: vp2 }).promise;
+  return c;
+}
+
+async function renderSpreadsheetOrTextToCanvas(file) {
+  let lines = [];
+  if (/\.(xlsx|xls)$/i.test(file.name)) {
+    await loadScriptOnce('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');
+    const wb = window.XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    const first = wb.Sheets[wb.SheetNames[0]];
+    const csv = window.XLSX.utils.sheet_to_csv(first);
+    lines = csv.split(/\r?\n/).slice(0, 40);
+  } else {
+    const txt = await file.text();
+    const cleaned = /\.(html|htm)$/i.test(file.name)
+      ? txt.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+      : txt;
+    lines = cleaned.split(/\r?\n/).slice(0, 40);
+  }
+  const c = document.createElement('canvas');
+  c.width = 768; c.height = 768;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0b1426';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 18px Consolas, monospace';
+  ctx.fillText(file.name.slice(0, 60), 24, 38);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '13px Consolas, monospace';
+  let y = 70;
+  for (const ln of lines) {
+    const wrapped = (ln || '').match(/.{1,82}/g) || [''];
+    for (const seg of wrapped) {
+      if (y > 740) break;
+      ctx.fillText(seg, 24, y);
+      y += 18;
+    }
+    if (y > 740) break;
+  }
+  return c;
+}
+
+async function renderHtmlToCanvas(file) {
+  const htmlText = await file.text();
+  try {
+    await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    const iframe = document.createElement('iframe');
+    iframe.style.cssText = 'position:fixed;left:-9999px;top:0;width:768px;height:768px;border:0;background:#fff;';
+    iframe.sandbox = 'allow-same-origin';
+    document.body.appendChild(iframe);
+    iframe.contentDocument.open();
+    iframe.contentDocument.write(htmlText);
+    iframe.contentDocument.close();
+    await new Promise(r => setTimeout(r, 250));
+    const c = await window.html2canvas(iframe.contentDocument.body, { width: 768, height: 768, backgroundColor: '#ffffff' });
+    document.body.removeChild(iframe);
+    return c;
+  } catch (e) {
+    return renderSpreadsheetOrTextToCanvas(file);
+  }
+}
+
+async function convertAnyFileToPixelPng(file) {
+  const name = file.name || 'upload';
+  if (/\.pdf$/i.test(name)) {
+    rtcLog('CONVERT', 'PDF', 'PDF sayfa 1 piksele dönüştürülüyor...');
+    return canvasToPngFile(await renderPdfToCanvas(file), name);
+  }
+  if (/\.(html|htm)$/i.test(name)) {
+    rtcLog('CONVERT', 'HTML', 'HTML içeriği piksele dönüştürülüyor...');
+    return canvasToPngFile(await renderHtmlToCanvas(file), name);
+  }
+  if (/\.(xlsx|xls|csv|txt)$/i.test(name)) {
+    rtcLog('CONVERT', 'DOC', 'Belge/Excel piksele dönüştürülüyor...');
+    return canvasToPngFile(await renderSpreadsheetOrTextToCanvas(file), name);
+  }
+  // All image formats (png, jpg, jpeg, webp, avif, gif, bmp, svg, ico, tiff...)
+  const url = URL.createObjectURL(file);
+  try {
+    let w, h, srcObj;
+    if (typeof createImageBitmap === 'function' && !/\.svg$/i.test(name)) {
+      try {
+        srcObj = await createImageBitmap(file);
+        w = srcObj.width; h = srcObj.height;
+      } catch (e) { srcObj = null; }
+    }
+    if (!srcObj) {
+      srcObj = await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = () => reject(new Error('Görsel çözümlenemedi'));
+        im.src = url;
+      });
+      w = srcObj.naturalWidth || 512;
+      h = srcObj.naturalHeight || 512;
+    }
+    const maxDim = 1024;
+    const sc = Math.min(1, maxDim / Math.max(w, h, 1));
+    const c = document.createElement('canvas');
+    c.width = Math.max(64, Math.round(w * sc));
+    c.height = Math.max(64, Math.round(h * sc));
+    c.getContext('2d').drawImage(srcObj, 0, 0, c.width, c.height);
+    if (srcObj.close) srcObj.close();
+    return await canvasToPngFile(c, name);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+// ===== UPLOAD HANDLER (AUTOMATIC ANALYSIS ON UPLOAD — LIVE PYTORCH OR BROWSER PREVIEW) =====
 const fileInput = document.getElementById('mriFile');
 const dropZone = document.getElementById('dropZone');
-fileInput.addEventListener('change', e => { if (e.target.files[0]) handleUploadedFile(e.target.files[0]); });
+fileInput.addEventListener('change', e => {
+  if (e.target.files[0]) handleUploadedFile(e.target.files[0]);
+  e.target.value = '';
+});
 dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
 dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
 dropZone.addEventListener('drop', e => {
@@ -2016,17 +2206,30 @@ dropZone.addEventListener('drop', e => {
 });
 
 async function handleUploadedFile(file) {
-  if (!/\.(dcm|dicom|png|jpg|jpeg)$/i.test(file.name)) {
-    alert('Lütfen yalnızca Diz MR görüntü dosyası (.dcm, .png, .jpg) yükleyin.');
-    return;
-  }
   rtcLog('UPLOAD', 'FILE', `${file.name} (${Math.round(file.size / 1024)} KB)`);
+  const isDicom = /\.(dcm|dicom)$/i.test(file.name);
+  let uploadFile = file;
+  let previewDataUrl = null;
 
-  // If live PyTorch/Grad-CAM tunnel is active -> run full backend inference
+  if (!isDicom) {
+    try {
+      const converted = await convertAnyFileToPixelPng(file);
+      uploadFile = converted.file;
+      previewDataUrl = converted.dataUrl;
+    } catch (err) {
+      alert('Dosya piksel olarak işlenemedi: ' + (err.message || err));
+      return;
+    }
+  }
+
+  // If tunnel appeared offline at page load, do one quick live check before falling back
+  if (!state.tunnelOnline) await checkTunnel();
+
+  // If live PyTorch/Grad-CAM tunnel is active -> run full backend inference automatically
   if (state.tunnelOnline) {
     try {
       const fd = new FormData();
-      fd.append('file', file);
+      fd.append('file', uploadFile);
       fd.append('target_pathology', state.selectedId || 'ACL');
       const r = await fetch(apiBase() + '/api/predict/image', { method: 'POST', body: fd });
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -2038,28 +2241,23 @@ async function handleUploadedFile(file) {
     }
   }
 
-  // Offline / browser preview mode for PNG/JPG
-  if (/\.(dcm|dicom)$/i.test(file.name)) {
-    alert('Ham DICOM (.dcm) çözümü için Canlı MR Analiz Motoru (lokal GPU tüneli) gereklidir. PNG/JPG kesitleri tarayıcı önizlemesinde anında açılır.');
+  if (isDicom) {
+    alert('Ham DICOM (.dcm) çözümü için Canlı MR Analiz Motoru (lokal tünel) gereklidir. Diğer tüm görsel/PDF/HTML/Excel dosyaları tarayıcıda da anında işlenir.');
     return;
   }
-  const reader = new FileReader();
-  reader.onload = () => {
-    const dataUrl = reader.result;
-    loadImagePair(dataUrl, null, () => {
-      // Deterministic lightweight intensity signature so user sees immediate interactive UI preview
-      const probs = computePreviewProbs(state.rawImg);
-      state.probs = probs;
-      state.selectedId = getSortedFindings()[0].p.id;
-      state.studyName = file.name;
-      state.sliceLabel = `${state.rawImg.naturalWidth}×${state.rawImg.naturalHeight} · Önizleme`;
-      state.originTag = "Tarayıcı Önizleme Modu (GPU Tüneli Kapalı)";
-      state.isLiveApi = false;
-      state.triageText = "Lokal PyTorch/Grad-CAM analiz motoru şu an çevrimdışı olduğundan tarayıcı önizleme analizi gösterilmektedir. Tam 2.5D derin öğrenme çıkarımı için Canlı MR Analiz Motoru aktif edilmelidir. Her koşulda uzman hekim onayı zorunludur.";
-      renderAll();
-    });
-  };
-  reader.readAsDataURL(file);
+
+  // Offline / browser preview mode using converted pixel PNG
+  loadImagePair(previewDataUrl, null, () => {
+    const probs = computePreviewProbs(state.rawImg);
+    state.probs = probs;
+    state.selectedId = getSortedFindings()[0].p.id;
+    state.studyName = file.name;
+    state.sliceLabel = `${state.rawImg.naturalWidth}×${state.rawImg.naturalHeight} · Önizleme`;
+    state.originTag = "Tarayıcı Önizleme Modu (GPU Tüneli Kapalı)";
+    state.isLiveApi = false;
+    state.triageText = "Lokal PyTorch/Grad-CAM analiz motoru şu an çevrimdışı olduğundan tarayıcı önizleme analizi gösterilmektedir. Tam 2.5D derin öğrenme çıkarımı için Canlı MR Analiz Motoru aktif edilmelidir. Her koşulda uzman hekim onayı zorunludur.";
+    renderAll();
+  });
 }
 
 function computePreviewProbs(img) {
@@ -2169,23 +2367,109 @@ async function checkTunnel() {
   rtcLbl.textContent = 'MR4I · Bulut Modu';
 }
 
+// ===== CLIENT IP, UNIQUE REPORT ID & FILENAME (YYMMDD_IP_RAPORID_FINDINGS) =====
+state.clientIp = 'local';
+state.disclaimerAccepted = false;
+state.reportLang = 'en';
+
+async function fetchClientIp() {
+  try {
+    const r = await fetch('https://api.ipify.org?format=json');
+    if (r.ok) {
+      const j = await r.json();
+      if (j && j.ip) {
+        state.clientIp = String(j.ip).replace(/[^0-9a-zA-Z]+/g, '-');
+        updateAutoReportPanel();
+      }
+    }
+  } catch (e) {}
+}
+
+function buildUniqueReportId() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return 'MR4I-' + code;
+}
+
+function slugPathology(id) {
+  return String(id || '').replace(/[^a-zA-Z0-9]+/g, '');
+}
+
+function buildUniquePdfFilename() {
+  const d = new Date();
+  const yyaagg = String(d.getFullYear()).slice(-2)
+    + String(d.getMonth() + 1).padStart(2, '0')
+    + String(d.getDate()).padStart(2, '0');
+  const ip = state.clientIp || 'local';
+  const repId = state.reportId || (state.reportId = buildUniqueReportId());
+  const sorted = getSortedFindings();
+  const over80 = sorted.filter(x => x.prob >= 0.80);
+  const over70 = sorted.filter(x => x.prob >= 0.70);
+  let findingsPart = '';
+  if (over80.length > 0) {
+    findingsPart = over80.map(x => `${slugPathology(x.p.id)}${Math.round(x.prob * 100)}`).join('_');
+  } else if (over70.length > 0) {
+    findingsPart = `${slugPathology(over70[0].p.id)}${Math.round(over70[0].prob * 100)}`;
+  } else if (sorted.length > 0) {
+    findingsPart = `${slugPathology(sorted[0].p.id)}${Math.round(sorted[0].prob * 100)}`;
+  }
+  const lang = (state.reportLang || 'en').toUpperCase();
+  return `${yyaagg}_${ip}_${repId}_${lang}${findingsPart ? '_' + findingsPart : ''}`;
+}
+
+// ===== DISCLAIMER CHECKBOX GATE + POPUP =====
+function syncDisclaimerUI() {
+  const ok = !!state.disclaimerAccepted;
+  document.querySelectorAll('.js-disclaimer-gate').forEach(el => el.classList.toggle('accepted', ok));
+  document.querySelectorAll('.js-disclaimer-cb').forEach(cb => { cb.checked = ok; });
+  document.querySelectorAll('.js-disclaimer-lbl').forEach(lb => {
+    lb.textContent = ok ? 'Sorumluluk Reddi ✓' : 'Sorumluluk Reddi';
+  });
+  document.querySelectorAll('.js-pdf-btn').forEach(btn => {
+    btn.classList.toggle('btn-pdf-locked', !ok);
+    btn.title = ok ? 'A4 PDF raporunu indir' : 'İndirmek için önce Sorumluluk Reddini onaylayın';
+  });
+}
+
+function handleDisclaimerClick(e) {
+  if (e) e.preventDefault();
+  if (state.disclaimerAccepted) {
+    state.disclaimerAccepted = false;
+    syncDisclaimerUI();
+  } else {
+    openTermsModal();
+  }
+}
+
+function acceptDisclaimer() {
+  state.disclaimerAccepted = true;
+  syncDisclaimerUI();
+  closeTermsModal();
+  rtcLog('CONSENT', 'OK', 'Sorumluluk reddi onaylandı — PDF indir aktif');
+}
+
 // ===== SINGLE-PAGE WHITE A4 REPORT BUILDER =====
 function buildA4ReportHTML() {
   const sorted = getSortedFindings();
   const top = sorted[0];
+  const lang = (state.reportLang || 'en').toLowerCase();
+  const isTr = lang === 'tr';
   const mriDataUrl = document.getElementById('mriCanvas').toDataURL('image/jpeg', 0.92);
   const zoomDataUrl = document.getElementById('zoomCanvas').toDataURL('image/jpeg', 0.92);
   const dodecSvg = buildDodecagonSVG(state.probs, state.selectedId, false, 'print');
-  const nowStr = new Date().toLocaleString('tr-TR');
-  const repId = 'MR4I-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.floor(1000 + Math.random() * 9000);
+  const nowStr = new Date().toLocaleString(isTr ? 'tr-TR' : 'en-GB');
+  const repId = state.reportId || (state.reportId = buildUniqueReportId());
+  const fileCode = buildUniquePdfFilename();
   const triageLabel = document.getElementById('triageBadge').textContent;
+  const autoReport = buildMriRadiologyReport(lang);
 
   const rowsHtml = sorted.map((item, i) => {
     const tier = riskTier(item.prob);
     return `
       <tr>
         <td style="text-align:center;font-weight:700;">${i + 1}</td>
-        <td><strong>${item.p.tr}</strong></td>
+        <td><strong>${isTr ? item.p.tr : item.p.id}</strong></td>
         <td style="text-align:right;font-weight:800;color:${probColor(item.prob)};">${(item.prob * 100).toFixed(1)}%</td>
         <td>${tier.label}</td>
         <td>${item.p.zone}</td>
@@ -2197,55 +2481,57 @@ function buildA4ReportHTML() {
       <div class="a4-hdr">
         <div>
           <div class="a4-brand">GMM Engineering · <span>MR4I Expert</span></div>
-          <div style="font-size:8.5pt;color:#475569;">Diz MR Yapay Zekâ Ön Değerlendirme ve Karar Destek Raporu (Deneysel)</div>
+          <div style="font-size:8.5pt;color:#475569;">${isTr ? 'Diz MR Yapay Zekâ Ön Değerlendirme ve Karar Destek Raporu (Deneysel)' : 'Knee MRI AI Preliminary Assessment & Decision-Support Report (Experimental)'}</div>
         </div>
         <div class="a4-meta-right">
-          <div><strong>Rapor No:</strong> ${repId}</div>
-          <div><strong>Tarih:</strong> ${nowStr}</div>
-          <div><strong>Sürüm:</strong> W13 V61.5 · 5-Fold Leak-Free</div>
+          <div><strong>${isTr ? 'Rapor Kodu' : 'Report ID'}:</strong> ${repId} (${lang.toUpperCase()})</div>
+          <div><strong>${isTr ? 'Tarih' : 'Date'}:</strong> ${nowStr}</div>
+          <div><strong>${isTr ? 'Dosya' : 'File'}:</strong> ${fileCode}</div>
         </div>
       </div>
 
       <div class="a4-info-strip">
-        <div><span>Vaka / Dosya</span><strong>${state.studyName}</strong></div>
-        <div><span>Kesit / Mod</span><strong>${state.sliceLabel}</strong></div>
-        <div><span>Öne Çıkan Odak</span><strong>${top.p.short} (%${(top.prob * 100).toFixed(1)})</strong></div>
-        <div><span>Triyaj Sinyali</span><strong>${triageLabel.split('·')[0].trim()}</strong></div>
+        <div><span>${isTr ? 'Vaka / Dosya' : 'Study / File'}</span><strong>${state.studyName}</strong></div>
+        <div><span>${isTr ? 'Kesit / Mod' : 'Slice / Mode'}</span><strong>${state.sliceLabel}</strong></div>
+        <div><span>${isTr ? 'Öne Çıkan Odak' : 'Primary Focus'}</span><strong>${isTr ? top.p.short : top.p.id} (${(top.prob * 100).toFixed(1)}%)</strong></div>
+        <div><span>${isTr ? 'Triyaj Sinyali' : 'Triage'}</span><strong>${triageLabel.split('·')[0].trim()}</strong></div>
       </div>
 
       <div class="a4-visuals">
         <div class="a4-fig">
           <img src="${mriDataUrl}" alt="MR Kesiti" />
-          <div class="a4-fig-cap">1. İşaretli MR Kesiti &amp; Grad-CAM</div>
+          <div class="a4-fig-cap">1. ${isTr ? 'İşaretli MR Kesiti & Grad-CAM' : 'Annotated MRI & Grad-CAM'}</div>
         </div>
         <div class="a4-fig">
           <img src="${zoomDataUrl}" alt="2x Odak" />
-          <div class="a4-fig-cap">2. 2× Anatomik Odak (${PATHOLOGIES.find(p => p.id === state.selectedId)?.short || top.p.short})</div>
+          <div class="a4-fig-cap">2. 2× ${isTr ? 'Anatomik Odak' : 'Anatomical Focus'} (${PATHOLOGIES.find(p => p.id === state.selectedId)?.short || top.p.short})</div>
         </div>
         <div class="a4-fig">
           ${dodecSvg}
-          <div class="a4-fig-cap">3. 12-Gen Sabit Olasılık Diyagramı</div>
+          <div class="a4-fig-cap">3. ${isTr ? '12-Gen Sabit Olasılık Diyagramı' : '12-Gon Fixed Probability Chart'}</div>
         </div>
       </div>
 
       <table class="a4-table">
         <thead>
-          <tr><th style="width:28px;">#</th><th>Patoloji (Yüksek → Düşük Sıralı)</th><th style="width:62px;text-align:right;">Olasılık</th><th style="width:105px;">Risk Bandı</th><th>İşaretlenen Anatomik Bölge</th></tr>
+          <tr><th style="width:28px;">#</th><th>${isTr ? 'Patoloji (Yüksek → Düşük Sıralı)' : 'Pathology (High → Low)'}</th><th style="width:62px;text-align:right;">${isTr ? 'Olasılık' : 'Prob.'}</th><th style="width:105px;">${isTr ? 'Risk Bandı' : 'Risk Tier'}</th><th>${isTr ? 'İşaretlenen Anatomik Bölge' : 'Anatomical Region'}</th></tr>
         </thead>
         <tbody>${rowsHtml}</tbody>
       </table>
 
-      <div class="a4-summary">
-        <strong>RADYOLOJİK ÖN ÖZET (AGENT NOTU):</strong> ${state.triageText}
+      <div class="a4-summary" style="white-space:pre-wrap;">
+        <strong>${isTr ? 'RADYOLOJİK ÖN RAPOR' : 'PRELIMINARY RADIOLOGY REPORT'} (${lang.toUpperCase()}):</strong>\n${autoReport}
       </div>
 
       <div class="a4-disclaimer">
-        ⚠️ ZORUNLU HEKİM ONAYI VE DENEYSEL TAHMİN BİLDİRİMİ: Bu rapor MR4I Expert yapay zekâ sistemi tarafından deneysel tahmin üzerine oluşturulmuştur ve kesin tıbbi tanı yerine geçmez. Herhangi bir tıbbi işlem, tanı veya tedavi öncesinde mutlaka Uzman Radyoloji / Ortopedi Hekimi onayı alınız.
+        ${isTr
+          ? '⚠️ ZORUNLU HEKİM ONAYI VE SORUMLULUK REDDİ: Bu rapor MR4I Expert yapay zekâ sistemi tarafından deneysel tahmin üzerine oluşturulmuştur ve kesin tıbbi tanı yerine geçmez. Herhangi bir tıbbi işlem, tanı veya tedavi öncesinde mutlaka Uzman Radyoloji / Ortopedi Hekimi onayı alınız.'
+          : '⚠️ MANDATORY PHYSICIAN SIGN-OFF & DISCLAIMER: This report is generated by the experimental MR4I Expert AI decision-support system and is NOT a definitive medical diagnosis. Specialist radiologist / orthopedic physician confirmation is mandatory prior to any clinical action.'}
       </div>
 
       <div class="a4-foot">
         <span>GMM Engineering · PoweredBy SUBÜ BMM 517 · https://gmmengineering.com/poweredby/subu/</span>
-        <span>Sayfa 1 / 1 · Otomatik Kullanım Şartları Onaylı</span>
+        <span>${fileCode}.pdf</span>
       </div>
     </div>`;
 }
@@ -2256,18 +2542,35 @@ function openReportPreview() {
 }
 function closeReportPreview() { document.getElementById('previewModal').classList.remove('open'); }
 function downloadA4Report() {
+  if (!state.disclaimerAccepted) {
+    openTermsModal();
+    return;
+  }
+  const origTitle = document.title;
+  const pdfName = buildUniquePdfFilename();
   document.getElementById('printSheet').innerHTML = buildA4ReportHTML();
   closeReportPreview();
-  setTimeout(() => window.print(), 120);
+  document.title = pdfName;
+  const restore = () => { document.title = origTitle; window.removeEventListener('afterprint', restore); };
+  window.addEventListener('afterprint', restore);
+  setTimeout(() => {
+    window.print();
+    setTimeout(restore, 3000);
+  }, 120);
 }
 function downloadHtmlReport() {
+  if (!state.disclaimerAccepted) {
+    openTermsModal();
+    return;
+  }
   const styles = document.querySelector('style').innerHTML;
   const body = buildA4ReportHTML();
-  const full = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>MR4I Expert A4 Rapor</title><style>${styles} body{background:#fff;padding:18px;max-width:820px;margin:0 auto;}</style></head><body>${body}</body></html>`;
+  const fname = buildUniquePdfFilename();
+  const full = `<!DOCTYPE html><html lang="${state.reportLang || 'en'}"><head><meta charset="UTF-8"><title>${fname}</title><style>${styles} body{background:#fff;padding:18px;max-width:820px;margin:0 auto;}</style></head><body>${body}</body></html>`;
   const blob = new Blob([full], { type: 'text/html;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'MR4I_Expert_A4_Rapor.html';
+  a.download = fname + '.html';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
@@ -2452,91 +2755,24 @@ function buildMriRadiologyReport(lang = 'en') {
   return lines.join('\n');
 }
 
-function generateReportFromMri(lang = 'en', autoAnalyze = true) {
-  state.reportLang = lang === 'tr' ? 'tr' : 'en';
-  state.reportDirty = false;
-  const btnEn = document.getElementById('btnGenEn');
-  const btnTr = document.getElementById('btnGenTr');
-  if (btnEn && btnTr) {
-    btnEn.className = state.reportLang === 'en' ? 'btn btn-primary' : 'btn btn-outline';
-    btnTr.className = state.reportLang === 'tr' ? 'btn btn-primary' : 'btn btn-outline';
-  }
-  document.getElementById('reportTxt').value = buildMriRadiologyReport(state.reportLang);
-  if (autoAnalyze) runReportAgent();
+function updateAutoReportPanel() {
+  const lang = (state.reportLang || 'en').toLowerCase();
+  const text = buildMriRadiologyReport(lang);
+  const el = document.getElementById('autoReportText');
+  if (el) el.textContent = text;
+  const tag = document.getElementById('autoReportLangTag');
+  if (tag) tag.textContent = lang.toUpperCase();
+  const fnEl = document.getElementById('pdfFileNamePreview');
+  if (fnEl) fnEl.textContent = buildUniquePdfFilename() + '.pdf';
 }
 
 function copyReportText() {
-  const txt = document.getElementById('reportTxt').value;
+  const el = document.getElementById('autoReportText');
+  const txt = el ? el.textContent : buildMriRadiologyReport(state.reportLang || 'en');
   if (!txt) return;
   navigator.clipboard?.writeText(txt).then(() => {
     rtcLog('REPORT', 'COPY', `Rapor panoya kopyalandı (${(state.reportLang || 'en').toUpperCase()})`);
   }).catch(() => {});
-}
-
-function fillSample(lang) {
-  state.reportDirty = false;
-  document.getElementById('reportTxt').value = lang === 'tr'
-    ? 'Ön çapraz bağda (ACL) tam kat yırtık izlendi. Medial menisküs arka boynuzunda kompleks yırtık ve eklem aralığında belirgin efüzyon mevcuttur. Popliteal fossada 3.5 cm Baker kisti izlendi. MCL intakt ve normaldir. Kırık izlenmedi.'
-    : 'Complete full-thickness tear of the anterior cruciate ligament (ACL) with pivot-shift bone marrow contusion. Complex tear of the posterior horn of the medial meniscus and moderate joint effusion. MCL is intact. No acute fracture identified.';
-  runReportAgent();
-}
-function browserReportAgent(txt) {
-  const neg = /\b(no|not|without|absent|negative|intact|normal|unremarkable|yok|izlenmedi|normaldir|korunmus|sin|aucun|kein|ohne)\b/i;
-  const contrast = /\b(but|however|although|except|ancak|fakat|ama|pero|mais|aber)\b/i;
-  const kw = {
-    "ACL": /\b(acl|anterior cruciate|ön çapraz|on capraz|lca)\b.*\b(tear|ruptur|yırtık|yirtik|complete|full)/i,
-    "MCL": /\b(mcl|medial collateral|iç yan bağ|ic yan bag)\b.*\b(tear|sprain|yırtık|yirtik|injury)/i,
-    "Medial Meniscus": /\b(medial menisc|medial menisk|iç menisk|ic menisk)\b.*\b(tear|yırtık|yirtik|complex|kompleks|ruptur)/i,
-    "Lateral Meniscus": /\b(lateral menisc|lateral menisk|dış menisk|dis menisk)\b.*\b(tear|yırtık|yirtik|complex|ruptur)/i,
-    "Medial OA": /\b(medial|tricompartment)\b.*\b(osteoarthr|arthros|cartilage|kıkırdak|kondromalazi|degenerat)/i,
-    "Lateral OA": /\b(lateral|tricompartment)\b.*\b(osteoarthr|arthros|cartilage|kıkırdak|kondromalazi|degenerat)/i,
-    "PF OA": /\b(patellofemoral|patella|trochlea)\b.*\b(osteoarthr|arthros|cartilage|kondromalazi|kıkırdak)/i,
-    "Effusion": /\b(effusion|efüzyon|efuzyon|hydrarthros|erguss|derrame|sıvı artışı)/i,
-    "Synovitis": /\b(synovit|sinovit|synovial thicken|hoffa)/i,
-    "Baker's": /\b(baker|popliteal cyst|popliteal kist)/i,
-    "Contusion": /\b(contusion|bone bruise|marrow edema|kemik iliği ödemi|kontüzyon)/i,
-    "Fracture": /\b(fracture|fraktur|kırık|kirik|avulsion|segond)/i
-  };
-  const sents = txt.split(/[.;\n]+/);
-  const probs = {};
-  const evidence = [];
-  for (const t of TARGETS) {
-    let hp = false, hn = false;
-    for (const s of sents) {
-      if (kw[t].test(s)) {
-        const cl = s.split(contrast).find(c => kw[t].test(c)) || s;
-        if (neg.test(cl)) hn = true;
-        else { hp = true; evidence.push(`[${t}] ${cl.trim()}`); }
-      }
-    }
-    probs[t] = hp ? 0.86 : (hn ? 0.04 : 0.09);
-  }
-  const high = TARGETS.filter(t => probs[t] >= 0.65);
-  const cluster = (probs["Fracture"] >= 0.5 || probs["ACL"] >= 0.65) ? "K4_ACIL_RADYOLOG" : (high.length ? "K2_ONCELIKLI" : "K1_DUSUK_RISK");
-  return { mode: "MR4I 7/24 Rapor Ajanı", triage_cluster: cluster, high_risk_findings: high, probabilities: probs, evidence };
-}
-async function runReportAgent() {
-  const txt = document.getElementById('reportTxt').value.trim();
-  if (!txt) { alert('Lütfen bir radyoloji raporu girin.'); return; }
-  let res;
-  if (state.tunnelOnline) {
-    try {
-      const r = await fetch(apiBase() + '/api/agent/report', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ study_id: 'MR4I_WEB_001', report_text: txt })
-      });
-      if (r.ok) res = await r.json();
-    } catch (e) {}
-  }
-  if (!res) res = browserReportAgent(txt);
-  let probs = res.probabilities || res.soft_probabilities || {};
-  if (res.labeling_agent?.findings) {
-    probs = {};
-    for (const [k, v] of Object.entries(res.labeling_agent.findings)) probs[k] = Number(v.present_probability ?? 0);
-  }
-  document.getElementById('agentDodecagonWrap').innerHTML = buildDodecagonSVG(probs, null, false, 'agent');
-  document.getElementById('agentEvidenceWrap').style.display = 'block';
-  document.getElementById('agentJson').textContent = res.triage_agent?.clinical_report_tr || JSON.stringify(res, null, 2);
 }
 
 // ===== ACADEMIC DRAWER & MODALS =====
@@ -2582,8 +2818,10 @@ async function loadAcademicData() {
 }
 
 // ===== BOOT =====
+syncDisclaimerUI();
 loadBuiltInSample();
 loadAcademicData();
+fetchClientIp();
 checkTunnel();
 setInterval(() => { if (!state.tunnelOnline) checkTunnel(); }, 15000);
 </script>
