@@ -1279,13 +1279,16 @@
           <div class="card-hdr">
             <div>
               <h2 class="card-title">Çok Dilli Radyoloji Rapor Ajanı (TR / EN / DE / FR / ES / RU)</h2>
-              <div class="card-sub">Olumsuzlama korumalı (Negation Guard) 12 patoloji metin çıkarımı — 7/24 kesintisiz çalışır.</div>
+              <div class="card-sub">MR Analizi bulgularından otomatik İngilizce (varsayılan) / Türkçe rapor üretir ve olumsuzlama korumalı (Negation Guard) 12 patoloji çıkarımı yapar.</div>
             </div>
             <span class="badge-exp">7/24 Tarayıcı &amp; API Motoru</span>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-            <button class="btn btn-outline" onclick="fillSample('tr')">Türkçe Örnek Rapor</button>
-            <button class="btn btn-outline" onclick="fillSample('en')">English Sample Report</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+            <button id="btnGenEn" class="btn btn-primary" onclick="generateReportFromMri('en', true)">EN · MR Raporu (Varsayılan)</button>
+            <button id="btnGenTr" class="btn btn-outline" onclick="generateReportFromMri('tr', true)">TR · MR Raporu</button>
+            <button class="btn btn-outline" onclick="copyReportText()">Kopyala</button>
+            <button class="btn btn-outline" onclick="fillSample('en')">EN Örnek</button>
+            <button class="btn btn-outline" onclick="fillSample('tr')">TR Örnek</button>
             <button class="btn btn-primary" onclick="runReportAgent()">Raporu Analiz Et (12 Patoloji)</button>
           </div>
           <textarea id="reportTxt" class="report-input" placeholder="Diz MR radyoloji rapor metnini buraya yapıştırın (TR / EN / DE / FR / ES / RU)..."></textarea>
@@ -1908,6 +1911,16 @@ function renderAll() {
 
   // 5. Redraw MRI & 2x Zoom
   renderMriCanvas();
+
+  // 6. Keep Multilingual Report Agent in sync with latest MRI findings
+  const sig = `${state.studyName}|${TARGETS.map(t => Number(state.probs[t] ?? 0).toFixed(3)).join(',')}`;
+  if (state.lastReportSig !== sig) {
+    state.lastReportSig = sig;
+    state.reportDirty = true;
+    if (document.getElementById('textWorkspace').classList.contains('active')) {
+      generateReportFromMri(state.reportLang || 'en', true);
+    }
+  }
 }
 
 function selectPathology(id) {
@@ -1933,6 +1946,9 @@ function switchMode(mode) {
   document.getElementById('modeBtnText').classList.toggle('active', !isMri);
   document.getElementById('mriWorkspace').classList.toggle('hidden', !isMri);
   document.getElementById('textWorkspace').classList.toggle('active', !isMri);
+  if (!isMri && (state.reportDirty || !document.getElementById('reportTxt').value.trim())) {
+    generateReportFromMri(state.reportLang || 'en', true);
+  }
 }
 
 // ===== INTERACTIVE 2X LOUPE ON MRI CANVAS =====
@@ -2257,10 +2273,212 @@ function downloadHtmlReport() {
 }
 
 // ===== MULTILINGUAL REPORT TEXT AGENT (7/24) =====
+const REPORT_PHRASES = {
+  "ACL": {
+    enPos: "Suspected full-thickness/partial tear of the anterior cruciate ligament (ACL)",
+    enMid: "Borderline signal abnormality along the anterior cruciate ligament (ACL) — evaluate for partial tear",
+    enNeg: "Anterior cruciate ligament (ACL) is intact",
+    trPos: "Ön çapraz bağda (ACL) yırtık bulgusu izlendi",
+    trMid: "Ön çapraz bağda (ACL) sınırda sinyal artışı mevcuttur",
+    trNeg: "Ön çapraz bağ (ACL) intakt ve normaldir"
+  },
+  "MCL": {
+    enPos: "Medial collateral ligament (MCL) sprain/tear suspected",
+    enMid: "Borderline edema along the medial collateral ligament (MCL)",
+    enNeg: "Medial collateral ligament (MCL) is intact",
+    trPos: "İç yan bağda (MCL) yırtık / sprain bulgusu izlendi",
+    trMid: "İç yan bağ (MCL) trasesinde sınırda ödem izlendi",
+    trNeg: "İç yan bağ (MCL) intakt ve normaldir"
+  },
+  "Medial Meniscus": {
+    enPos: "Medial meniscus posterior horn tear suspected",
+    enMid: "Borderline intrameniscal signal abnormality in the medial meniscus",
+    enNeg: "Medial meniscus is intact without tear",
+    trPos: "Medial menisküs arka boynuzunda yırtık bulgusu izlendi",
+    trMid: "Medial menisküs bölgesinde sınırda sinyal artışı mevcuttur",
+    trNeg: "Medial menisküs intakt olup yırtık izlenmedi"
+  },
+  "Lateral Meniscus": {
+    enPos: "Lateral meniscus tear suspected",
+    enMid: "Borderline signal alteration in the lateral meniscus",
+    enNeg: "Lateral meniscus is intact without tear",
+    trPos: "Lateral menisküste yırtık bulgusu izlendi",
+    trMid: "Lateral menisküste sınırda sinyal değişikliği mevcuttur",
+    trNeg: "Lateral menisküs intakt olup yırtık izlenmedi"
+  },
+  "Medial OA": {
+    enPos: "Medial compartment osteoarthritis with articular cartilage thinning",
+    enMid: "Mild/borderline medial compartment cartilage degeneration",
+    enNeg: "Medial compartment cartilage is preserved without osteoarthritis",
+    trPos: "Medial kompartmanda osteoartrit ve kıkırdak incelmesi izlendi",
+    trMid: "Medial kompartman kıkırdak yüzeyinde sınırda dejenerasyon mevcuttur",
+    trNeg: "Medial kompartman kıkırdak kalınlığı normaldir"
+  },
+  "Lateral OA": {
+    enPos: "Lateral compartment osteoarthritis with cartilage loss",
+    enMid: "Mild/borderline lateral compartment cartilage degeneration",
+    enNeg: "Lateral compartment cartilage is preserved without osteoarthritis",
+    trPos: "Lateral kompartmanda osteoartrit ve kıkırdak kaybı izlendi",
+    trMid: "Lateral kompartman kıkırdak yüzeyinde sınırda dejenerasyon mevcuttur",
+    trNeg: "Lateral kompartman kıkırdak yüzeyi normaldir"
+  },
+  "PF OA": {
+    enPos: "Patellofemoral osteoarthritis / chondromalacia suspected",
+    enMid: "Borderline patellofemoral cartilage signal abnormality",
+    enNeg: "Patellofemoral cartilage is normal without osteoarthritis",
+    trPos: "Patellofemoral kompartmanda osteoartrit / kondromalazi bulgusu izlendi",
+    trMid: "Patellofemoral kıkırdak yüzeyinde sınırda sinyal değişikliği mevcuttur",
+    trNeg: "Patellofemoral kıkırdak normaldir"
+  },
+  "Effusion": {
+    enPos: "Moderate-to-prominent joint effusion in the suprapatellar bursa",
+    enMid: "Mild/borderline joint effusion",
+    enNeg: "No significant joint effusion",
+    trPos: "Suprapatellar bursada belirgin eklem efüzyonu (sıvı artışı) mevcuttur",
+    trMid: "Eklem aralığında hafif/sınırda efüzyon izlendi",
+    trNeg: "Belirgin eklem efüzyonu izlenmedi"
+  },
+  "Synovitis": {
+    enPos: "Synovitis with Hoffa fat pad / synovial thickening",
+    enMid: "Borderline synovial thickening / mild synovitis",
+    enNeg: "No synovitis identified",
+    trPos: "Hoffa yağ yastıkçığı çevresinde sinovit ve sinovyal kalınlaşma izlendi",
+    trMid: "Sınırda sinovyal kalınlaşma / hafif sinovit şüphesi mevcuttur",
+    trNeg: "Sinovit bulgusu izlenmedi"
+  },
+  "Baker's": {
+    enPos: "Popliteal (Baker's) cyst identified in the posteromedial fossa",
+    enMid: "Small/borderline popliteal Baker's cyst",
+    enNeg: "No Baker's cyst identified",
+    trPos: "Posteromedial popliteal fossada Baker kisti izlendi",
+    trMid: "Popliteal fossada küçük/sınırda Baker kisti izlendi",
+    trNeg: "Baker kisti izlenmedi"
+  },
+  "Contusion": {
+    enPos: "Subchondral bone marrow contusion / edema",
+    enMid: "Borderline subchondral bone marrow edema",
+    enNeg: "No bone marrow contusion",
+    trPos: "Subkondral kemik iliği kontüzyonu / ödemi izlendi",
+    trMid: "Subkondral alanda sınırda kemik iliği ödemi izlendi",
+    trNeg: "Kemik iliği kontüzyonu izlenmedi"
+  },
+  "Fracture": {
+    enPos: "Suspected cortical fracture / avulsion injury — urgent radiologist review required",
+    enMid: "Borderline cortical irregularity — correlate for occult fracture",
+    enNeg: "No acute fracture identified",
+    trPos: "Kortikal kırık / avülsiyon şüphesi — acil radyolog onayı gereklidir",
+    trMid: "Kortikal hatta sınırda düzensizlik — gizli kırık açısından değerlendirme önerilir",
+    trNeg: "Akut kırık izlenmedi"
+  }
+};
+
+function buildMriRadiologyReport(lang = 'en') {
+  const sorted = getSortedFindings();
+  const isEn = lang !== 'tr';
+  const positive = sorted.filter(x => x.prob >= 0.55);
+  const borderline = sorted.filter(x => x.prob >= 0.38 && x.prob < 0.55);
+  const negative = sorted.filter(x => x.prob < 0.38);
+  const top = sorted[0];
+  const hasCritical = ["ACL", "Fracture", "MCL"].some(k => Number(state.probs[k] ?? 0) >= 0.55);
+
+  const lines = [];
+  if (isEn) {
+    lines.push(`KNEE MRI AI PRELIMINARY RADIOLOGY REPORT (ENGLISH)`);
+    lines.push(`Study: ${state.studyName} | Mode: ${state.originTag} (${state.sliceLabel})`);
+    lines.push(``);
+    lines.push(`FINDINGS:`);
+    if (positive.length) {
+      positive.forEach(item => {
+        const ph = REPORT_PHRASES[item.p.id]?.enPos || item.p.id;
+        lines.push(`- ${ph} (AI probability: ${(item.prob * 100).toFixed(1)}%).`);
+      });
+    } else if (top) {
+      const ph = REPORT_PHRASES[top.p.id]?.enMid || top.p.id;
+      lines.push(`- Primary focus: ${ph} (AI probability: ${(top.prob * 100).toFixed(1)}%).`);
+    }
+    if (borderline.length) {
+      borderline.forEach(item => {
+        const ph = REPORT_PHRASES[item.p.id]?.enMid || item.p.id;
+        lines.push(`- ${ph} (${(item.prob * 100).toFixed(1)}%, borderline abstention band — radiologist confirmation advised).`);
+      });
+    }
+    if (negative.length) {
+      const negSummary = negative.slice(0, 6).map(item => REPORT_PHRASES[item.p.id]?.enNeg).filter(Boolean).join('. ');
+      if (negSummary) lines.push(`- ${negSummary}.`);
+    }
+    lines.push(``);
+    lines.push(`IMPRESSION:`);
+    if (positive.length) {
+      lines.push(`1. Primary AI-detected findings: ${positive.map(x => `${x.p.id} (${(x.prob * 100).toFixed(1)}%)`).join(', ')}.`);
+    } else {
+      lines.push(`1. No high-probability (>55%) pathology detected; highest signal at ${top.p.id} (${(top.prob * 100).toFixed(1)}%).`);
+    }
+    lines.push(`2. Triage: ${hasCritical ? 'K4 URGENT RADIOLOGIST REVIEW REQUIRED (acute ligament/fracture signal).' : (positive.length ? 'K2 PRIORITY RADIOLOGY REVIEW.' : 'K1 ROUTINE EVALUATION.')}`);
+    lines.push(`3. Note: Experimental AI decision-support draft — mandatory specialist physician sign-off required.`);
+  } else {
+    lines.push(`DİZ MR YAPAY ZEKÂ ÖN RADYOLOJİ RAPORU (TÜRKÇE)`);
+    lines.push(`Vaka: ${state.studyName} | Mod: ${state.originTag} (${state.sliceLabel})`);
+    lines.push(``);
+    lines.push(`BULGULAR:`);
+    if (positive.length) {
+      positive.forEach(item => {
+        const ph = REPORT_PHRASES[item.p.id]?.trPos || item.p.tr;
+        lines.push(`- ${ph} (YZ olasılığı: %${(item.prob * 100).toFixed(1)}).`);
+      });
+    } else if (top) {
+      const ph = REPORT_PHRASES[top.p.id]?.trMid || top.p.tr;
+      lines.push(`- Öne çıkan odak: ${ph} (YZ olasılığı: %${(top.prob * 100).toFixed(1)}).`);
+    }
+    if (borderline.length) {
+      borderline.forEach(item => {
+        const ph = REPORT_PHRASES[item.p.id]?.trMid || item.p.tr;
+        lines.push(`- ${ph} (%${(item.prob * 100).toFixed(1)}, sınır belirsizlik bandı — radyolog onayı önerilir).`);
+      });
+    }
+    if (negative.length) {
+      const negSummary = negative.slice(0, 6).map(item => REPORT_PHRASES[item.p.id]?.trNeg).filter(Boolean).join('. ');
+      if (negSummary) lines.push(`- ${negSummary}.`);
+    }
+    lines.push(``);
+    lines.push(`SONUÇ VE TRİYAJ:`);
+    if (positive.length) {
+      lines.push(`1. Öncelikli tespit edilen bulgular: ${positive.map(x => `${x.p.tr} (%${(x.prob * 100).toFixed(1)})`).join(', ')}.`);
+    } else {
+      lines.push(`1. Yüksek olasılıklı (>%55) patoloji saptanmadı; en yüksek sinyal: ${top.p.tr} (%${(top.prob * 100).toFixed(1)}).`);
+    }
+    lines.push(`2. Triyaj: ${hasCritical ? 'K4 ACİL RADYOLOG ONAYI GEREKLİ (kritik akut bağ/kırık sinyali).' : (positive.length ? 'K2 ÖNCELİKLİ RADYOLOJİ İNCELEMESİ.' : 'K1 DÜŞÜK RİSK / RUTİN DEĞERLENDİRME.')}`);
+    lines.push(`3. Not: Deneysel yapay zekâ ön değerlendirme taslağıdır; kesin tanı için uzman hekim onayı zorunludur.`);
+  }
+  return lines.join('\n');
+}
+
+function generateReportFromMri(lang = 'en', autoAnalyze = true) {
+  state.reportLang = lang === 'tr' ? 'tr' : 'en';
+  state.reportDirty = false;
+  const btnEn = document.getElementById('btnGenEn');
+  const btnTr = document.getElementById('btnGenTr');
+  if (btnEn && btnTr) {
+    btnEn.className = state.reportLang === 'en' ? 'btn btn-primary' : 'btn btn-outline';
+    btnTr.className = state.reportLang === 'tr' ? 'btn btn-primary' : 'btn btn-outline';
+  }
+  document.getElementById('reportTxt').value = buildMriRadiologyReport(state.reportLang);
+  if (autoAnalyze) runReportAgent();
+}
+
+function copyReportText() {
+  const txt = document.getElementById('reportTxt').value;
+  if (!txt) return;
+  navigator.clipboard?.writeText(txt).then(() => {
+    rtcLog('REPORT', 'COPY', `Rapor panoya kopyalandı (${(state.reportLang || 'en').toUpperCase()})`);
+  }).catch(() => {});
+}
+
 function fillSample(lang) {
+  state.reportDirty = false;
   document.getElementById('reportTxt').value = lang === 'tr'
     ? 'Ön çapraz bağda (ACL) tam kat yırtık izlendi. Medial menisküs arka boynuzunda kompleks yırtık ve eklem aralığında belirgin efüzyon mevcuttur. Popliteal fossada 3.5 cm Baker kisti izlendi. MCL intakt ve normaldir. Kırık izlenmedi.'
     : 'Complete full-thickness tear of the anterior cruciate ligament (ACL) with pivot-shift bone marrow contusion. Complex tear of the posterior horn of the medial meniscus and moderate joint effusion. MCL is intact. No acute fracture identified.';
+  runReportAgent();
 }
 function browserReportAgent(txt) {
   const neg = /\b(no|not|without|absent|negative|intact|normal|unremarkable|yok|izlenmedi|normaldir|korunmus|sin|aucun|kein|ohne)\b/i;
