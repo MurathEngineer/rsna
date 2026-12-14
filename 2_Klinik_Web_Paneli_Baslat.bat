@@ -14,6 +14,11 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
+for /f "tokens=5" %%P in ('netstat -ano ^| findstr ":8000 " ^| findstr "LISTENING" 2^>nul') do (
+    echo [OTOMATIK] Port 8000 mesgul (PID %%P) - eski sunucu kapatiliyor...
+    taskkill /F /PID %%P >nul 2>&1
+    timeout /t 1 /nobreak >nul
+)
 start "" "http://127.0.0.1:8000"
 "%VENV_PY%" -m uvicorn rsna_w13.deploy.app:app --host 127.0.0.1 --port 8000
 pause
