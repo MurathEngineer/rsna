@@ -2585,6 +2585,7 @@ async function loadAcademicData() {
 loadBuiltInSample();
 loadAcademicData();
 checkTunnel();
+setInterval(() => { if (!state.tunnelOnline) checkTunnel(); }, 15000);
 </script>
 </body>
 </html>
