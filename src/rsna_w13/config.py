@@ -62,7 +62,7 @@ def _w14_roots() -> List[Path]:
     env_root = os.environ.get("RSNA_W14_DIR")
     if env_root:
         roots.append(Path(env_root))
-    roots += [Path(r"C:\w14"), Path(r"D:\w14"), Path("W:\\"), Path.home() / "w14"]
+    roots += [Path(r"C:\w14"), Path(r"D:\w14"), Path("W:\\"), Path(__file__).resolve().parents[3].parent / "W14", Path.home() / "w14"]
     return roots
 
 

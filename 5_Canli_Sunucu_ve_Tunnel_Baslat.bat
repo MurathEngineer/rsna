@@ -7,7 +7,7 @@ if /i "%~1"=="startup" set "IS_STARTUP=1"
 
 :WAIT_TOKEN
 set "TOKEN_FILE="
-for %%T in ("C:\w14\rsna_w13_artifacts\.tunnel_token" "D:\w14\rsna_w13_artifacts\.tunnel_token" "D:\rsna_w13_artifacts\.tunnel_token" "W:\rsna_w13_artifacts\.tunnel_token") do (
+for %%T in ("C:\w14\rsna_w13_artifacts\.tunnel_token" "D:\w14\rsna_w13_artifacts\.tunnel_token" "D:\rsna_w13_artifacts\.tunnel_token" "W:\rsna_w13_artifacts\.tunnel_token" "%~dp0..\W14\rsna_w13_artifacts\.tunnel_token") do (
     if not defined TOKEN_FILE if exist "%%~T" set "TOKEN_FILE=%%~T"
 )
 if not defined TOKEN_FILE (
