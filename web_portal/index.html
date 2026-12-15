@@ -2636,31 +2636,45 @@ async function checkTunnel() {
   const drSt = document.getElementById('tunnelDrawerStatus');
   const rtcPill = document.getElementById('rtcPill');
   const rtcLbl = document.getElementById('rtcLabel');
-  const t0 = performance.now();
-  try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 4500);
-    const r = await fetch(apiBase() + '/health', { signal: ctrl.signal });
-    clearTimeout(timer);
-    const dt = Math.round(performance.now() - t0);
-    if (r.ok) {
-      state.tunnelOnline = true;
-      pill.classList.add('visible');
-      txt.textContent = `Canlı MR Analiz Motoru · Aktif (${dt} ms)`;
-      btnGold.style.display = 'inline-flex';
-      if (drSt) drSt.textContent = `Bağlı: ${apiBase()} (${dt} ms) — Gerçek PyTorch/Grad-CAM çıkarımı aktif.`;
-      rtcPill.className = 'rtc-pill online';
-      rtcLbl.textContent = `MR4I · Canlı Motor (${dt} ms)`;
-      rtcLog('ONLINE', '/health', `HTTP 200 (${dt} ms)`);
-      return;
-    }
-  } catch (e) {
-    rtcLog('CLOUD', '/health', 'Lokal GPU tüneli kapalı — 7/24 bulut önizleme modu');
+  const urlInput = document.getElementById('apiUrlInput');
+
+  const primary = apiBase();
+  const candidates = [primary, 'http://127.0.0.1:8000', 'http://localhost:8000']
+    .filter((v, i, a) => v && a.indexOf(v) === i);
+
+  for (const base of candidates) {
+    const t0 = performance.now();
+    try {
+      const ctrl = new AbortController();
+      const timeoutMs = base.startsWith('http://127.0.0.1') || base.startsWith('http://localhost') ? 1600 : 3200;
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      const r = await fetch(base + '/health', { signal: ctrl.signal });
+      clearTimeout(timer);
+      const dt = Math.round(performance.now() - t0);
+      if (r.ok) {
+        const j = await r.json().catch(() => ({}));
+        if (urlInput && base !== primary) urlInput.value = base;
+        const gpuTag = j.remote_gpu_worker && j.remote_gpu_worker.online
+          ? (j.remote_gpu_worker.gpu_name || 'YAZEM RTX GPU')
+          : (j.gpu_name || j.device || 'PyTorch');
+        state.tunnelOnline = true;
+        pill.classList.add('visible');
+        txt.textContent = `Canlı MR Analiz Motoru · ${gpuTag} (${dt} ms)`;
+        btnGold.style.display = 'inline-flex';
+        if (drSt) drSt.textContent = `Bağlı: ${base} (${gpuTag}, ${dt} ms) — Gerçek PyTorch/Grad-CAM çıkarımı aktif.`;
+        rtcPill.className = 'rtc-pill online';
+        rtcLbl.textContent = `MR4I · Canlı Motor (${dt} ms)`;
+        rtcLog('ONLINE', '/health', `${base} -> HTTP 200 (${gpuTag}, ${dt} ms)`);
+        return;
+      }
+    } catch (e) {}
   }
+
+  rtcLog('CLOUD', '/health', 'Lokal GPU tüneli kapalı — 7/24 bulut önizleme modu');
   state.tunnelOnline = false;
   pill.classList.remove('visible');
   btnGold.style.display = 'none';
-  if (drSt) drSt.textContent = `Lokal GPU tüneli şu an kapalı (${apiBase()}). Örnek Gold58 MR, 7/24 Rapor Ajanı ve tüm Akademik Dokümanlar aktiftir.`;
+  if (drSt) drSt.textContent = `Lokal GPU tüneli şu an kapalı (${primary}). Örnek Gold58 MR, 7/24 Rapor Ajanı ve tüm Akademik Dokümanlar aktiftir.`;
   rtcPill.className = 'rtc-pill';
   rtcLbl.textContent = 'MR4I · Bulut Modu';
 }

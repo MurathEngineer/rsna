@@ -43,6 +43,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def _allow_private_network_middleware(request, call_next):
+    response = await call_next(request)
+    response.headers["Access-Control-Allow-Private-Network"] = "true"
+    return response
+
 _service: Optional[RSNADeployService] = None
 _remote_gpu_cache: Dict[str, Any] = {
     "checked_at": 0.0,
