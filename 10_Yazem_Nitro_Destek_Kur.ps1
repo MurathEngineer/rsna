@@ -44,12 +44,15 @@ function Get-TailscaleIp {
     return ""
 }
 
-function Find-RsnaRepoDir {
-    $Candidates = @(
-        (Split-Path -Parent $MyInvocation.MyCommand.Path),
+function Find-RsnaRepoDir([string]$ScriptRootDir) {
+    $Candidates = @()
+    if ($ScriptRootDir) { $Candidates += $ScriptRootDir }
+    $Candidates += @(
         "C:\w14\repos\rsna",
+        "D:\w14\repos\rsna",
         "D:\w14\rsna",
-        "D:\rsna"
+        "D:\rsna",
+        "W:\rsna"
     )
     foreach ($C in $Candidates) {
         if ($C -and (Test-Path (Join-Path $C "src\rsna_w13\deploy\app.py"))) {
@@ -61,7 +64,7 @@ function Find-RsnaRepoDir {
 
 $MyTsIp = Get-TailscaleIp
 $MyHost = $env:COMPUTERNAME
-$RsnaDir = Find-RsnaRepoDir
+$RsnaDir = Find-RsnaRepoDir -ScriptRootDir $PSScriptRoot
 
 if ($Role -eq "Auto") {
     if ($MyTsIp -eq $YazemTailscaleIp -or $MyHost -match "yazem") {
@@ -76,14 +79,31 @@ Write-Host " Bilgisayar   : $MyHost (Kullanici: $env:USERNAME)" -ForegroundColor
 Write-Host " Tailscale IP : $(if ($MyTsIp) { $MyTsIp } else { 'Bulunamadi - Tailscale acik mi?' })" -ForegroundColor Gray
 Write-Host " RSNA Repo    : $RsnaDir" -ForegroundColor Gray
 
-# Repoyu en son surume cek (temizse)
+# Repoyu klonla veya en son surume cek (temizse; git stderr'i hata sayma)
 $GitExe = (Get-Command git -ErrorAction SilentlyContinue).Source
-if ($GitExe -and (Test-Path (Join-Path $RsnaDir ".git"))) {
-    $Dirty = & $GitExe -C $RsnaDir status --porcelain 2>$null
-    if (-not $Dirty) {
-        Write-Host " [SYNC] RSNA deposu guncelleniyor (git pull --ff-only)..." -ForegroundColor Gray
-        & $GitExe -C $RsnaDir pull --ff-only 2>&1 | Out-Null
-    }
+if (-not $GitExe -and (Test-Path "C:\Program Files\Git\cmd\git.exe")) {
+    $GitExe = "C:\Program Files\Git\cmd\git.exe"
+}
+if ($GitExe) {
+    $PrevEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        if (-not (Test-Path (Join-Path $RsnaDir ".git"))) {
+            $ParentDir = Split-Path -Parent $RsnaDir
+            if ($ParentDir -and -not (Test-Path $ParentDir)) {
+                New-Item -ItemType Directory -Path $ParentDir -Force | Out-Null
+            }
+            Write-Host " [CLONE] RSNA deposu indiriliyor -> $RsnaDir ..." -ForegroundColor Cyan
+            & $GitExe clone "https://github.com/MurathEngineer/rsna.git" $RsnaDir 2>&1 | Out-Null
+        } else {
+            $Dirty = & $GitExe -C $RsnaDir status --porcelain 2>$null
+            if (-not $Dirty) {
+                Write-Host " [SYNC] RSNA deposu guncelleniyor (git pull --ff-only)..." -ForegroundColor Gray
+                & $GitExe -C $RsnaDir pull --ff-only 2>&1 | Out-Null
+            }
+        }
+    } catch {}
+    $ErrorActionPreference = $PrevEap
 }
 
 if ($Role -eq "YazemWorker") {

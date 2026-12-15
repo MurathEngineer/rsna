@@ -140,8 +140,8 @@ if (-not $SkipRepoSync) {
 }
 
 $RsnaDir = Join-Path $ReposDir "rsna"
-if (-not (Test-Path $RsnaDir)) {
-    $RsnaDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+if (-not (Test-Path $RsnaDir) -and $PSScriptRoot) {
+    $RsnaDir = $PSScriptRoot
 }
 
 # Multi-root Antigravity Workspace dosyasi (Web Antigravity ile birebir ayni 6 repo)
