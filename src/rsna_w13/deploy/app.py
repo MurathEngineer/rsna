@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 import inspect
+import os
 from pathlib import Path
-from typing import Optional
+from typing import Dict, Optional
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
 from ..config import TARGET_COLS, detect_output_dir, remap_moved_d_path
+from .expert_store import ExpertVerificationStore
 from .service import RSNADeployService
 
 _fastapi_kwargs = {
@@ -179,3 +181,136 @@ async def predict_image(
 @app.post("/api/agent/report")
 def analyze_report(req: ReportRequest):
     return get_service().analyze_report_with_agent(req.report_text, study_id=req.study_id)
+
+
+# ===== UZMAN HEKİM (EXPERT) DOĞRULAMA & FORCED LEARNING UÇ NOKTALARI =====
+_expert_store: Optional[ExpertVerificationStore] = None
+
+
+def get_expert_store() -> ExpertVerificationStore:
+    global _expert_store
+    if _expert_store is None:
+        _expert_store = ExpertVerificationStore()
+    return _expert_store
+
+
+class ExpertRegisterRequest(BaseModel):
+    sicil_no: str = Field(..., min_length=4, max_length=24, description="Doktor Sicil / Diploma Tescil No")
+    email: str = Field(..., min_length=5, max_length=160, description="Geri bildirim ve e-Devlet doğrulama e-posta adresi")
+    full_name: str = Field(default="", max_length=120)
+    specialty: str = Field(default="Radyoloji", max_length=80)
+    institution: str = Field(default="", max_length=120)
+    edevlet_barcode: str = Field(default="", max_length=64, description="Opsiyonel e-Devlet barkod numarası")
+
+
+class ExpertFeedbackRequest(BaseModel):
+    sicil_no: str = Field(..., min_length=4, max_length=24)
+    study_id: str = Field(..., min_length=1, max_length=200)
+    slice_label: str = Field(default="", max_length=120)
+    report_approved: bool = Field(default=True, description="Rapor doğru olarak onaylandı mı?")
+    model_probs: Dict[str, float] = Field(default_factory=dict)
+    expert_labels: Dict[str, Optional[int]] = Field(default_factory=dict)
+    clinical_note: str = Field(default="", max_length=1000)
+
+
+class ExpertAdminVerifyRequest(BaseModel):
+    sicil_no: str = Field(..., min_length=4, max_length=24)
+    approve: bool = Field(default=True)
+    verified_by: str = Field(default="e-Devlet Barkod Doğrulama")
+    promote_quarantined: bool = Field(default=True)
+
+
+@app.post("/api/expert/register")
+def expert_register(req: ExpertRegisterRequest):
+    try:
+        return get_expert_store().register_or_login(
+            sicil_no=req.sicil_no,
+            email=req.email,
+            full_name=req.full_name,
+            specialty=req.specialty,
+            institution=req.institution,
+            edevlet_barcode=req.edevlet_barcode,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/expert/status/{sicil_no}")
+def expert_status(sicil_no: str):
+    st = get_expert_store().get_status(sicil_no)
+    if st is None:
+        raise HTTPException(status_code=404, detail="Bu sicil numarasıyla kayıt bulunamadı.")
+    return st
+
+
+@app.post("/api/expert/edevlet-doc")
+async def expert_upload_edevlet(
+    sicil_no: str = Form(...),
+    barcode: str = Form(default=""),
+    file: Optional[UploadFile] = File(default=None),
+):
+    data = await file.read() if file is not None else None
+    try:
+        return get_expert_store().attach_edevlet_document(
+            sicil_no=sicil_no,
+            barcode=barcode,
+            filename=file.filename if file is not None else None,
+            file_bytes=data,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/expert/feedback")
+def expert_submit_feedback(req: ExpertFeedbackRequest):
+    try:
+        return get_expert_store().submit_feedback(
+            sicil_no=req.sicil_no,
+            study_id=req.study_id,
+            report_approved=req.report_approved,
+            model_probs=req.model_probs,
+            expert_labels=req.expert_labels,
+            slice_label=req.slice_label,
+            clinical_note=req.clinical_note,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/expert/queue")
+def expert_queue_summary():
+    return get_expert_store().get_queue_summary()
+
+
+@app.get("/api/expert/queue/export")
+def expert_queue_export():
+    store = get_expert_store()
+    if not store.queue_jsonl_path.exists():
+        store._rebuild_training_jsonl()
+    return FileResponse(
+        str(store.queue_jsonl_path),
+        media_type="application/x-ndjson",
+        filename="expert_forced_learning_queue.jsonl",
+    )
+
+
+@app.post("/api/expert/admin/verify")
+def expert_admin_verify(
+    req: ExpertAdminVerifyRequest,
+    x_admin_key: Optional[str] = Header(default=None),
+):
+    expected = os.environ.get("RSNA_ADMIN_KEY", "").strip()
+    if expected and x_admin_key != expected:
+        raise HTTPException(status_code=403, detail="Geçersiz yönetici doğrulama anahtarı.")
+    try:
+        return get_expert_store().verify_expert(
+            sicil_no=req.sicil_no,
+            approve=req.approve,
+            verified_by=req.verified_by,
+            promote_quarantined=req.promote_quarantined,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+

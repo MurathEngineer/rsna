@@ -245,6 +245,164 @@
     }
     .btn-academic:hover { filter: brightness(1.12); transform: translateY(-1px); }
 
+    /* ===== TOP-LEFT EXPERT LOGIN & FORCED LEARNING ===== */
+    .expert-entry-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1.5px solid #0284c7;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      color: #0369a1;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .expert-entry-btn:hover { background: #bae6fd; transform: translateY(-1px); }
+    .expert-entry-btn.pending {
+      border-color: #f59e0b;
+      background: #fffbeb;
+      color: #b45309;
+    }
+    .expert-entry-btn.verified {
+      border-color: #10b981;
+      background: #ecfdf5;
+      color: #065f46;
+    }
+    .expert-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #0284c7;
+      flex-shrink: 0;
+    }
+    .expert-entry-btn.pending .expert-dot { background: #f59e0b; animation: pulseLive 1.8s infinite; }
+    .expert-entry-btn.verified .expert-dot { background: #10b981; }
+
+    .expert-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .expert-field { display: flex; flex-direction: column; gap: 4px; }
+    .expert-field.full { grid-column: 1 / -1; }
+    .expert-field label { font-size: 11.8px; font-weight: 700; color: var(--navy); }
+    .expert-field input, .expert-field select, .expert-field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--ink);
+      background: #fff;
+    }
+    .expert-field input:focus, .expert-field select:focus, .expert-field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+    }
+    .expert-status-box {
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      color: #0c4a6e;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .expert-status-box.pending {
+      border-color: #fde68a;
+      background: #fffbeb;
+      color: #92400e;
+    }
+    .expert-status-box.verified {
+      border-color: #a7f3d0;
+      background: #ecfdf5;
+      color: #065f46;
+    }
+    .edevlet-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.5px dashed #dc2626;
+      background: #fef2f2;
+    }
+    .edevlet-box h4 {
+      margin: 0 0 6px 0;
+      font-size: 13px;
+      color: #991b1b;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fl-approve-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--navy);
+      transition: all 0.15s ease;
+    }
+    .fl-approve-row.checked {
+      border-color: #10b981;
+      background: #ecfdf5;
+      color: #065f46;
+    }
+    .fl-approve-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #059669;
+    }
+    .fl-path-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .fl-path-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .fl-path-chip.pos { border-color: #fca5a5; background: #fef2f2; color: #991b1b; font-weight: 700; }
+    .fl-path-chip.neg { border-color: #cbd5e1; background: #f8fafc; color: var(--muted); }
+    .fl-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 640px) {
+      .expert-form-grid { grid-template-columns: 1fr; }
+    }
+
     /* ===== MAIN SHELL ===== */
     .shell {
       max-width: 1420px;
@@ -1168,6 +1326,11 @@
   <!-- ===== TOP HEADER ===== -->
   <header class="topbar">
     <div class="brand-group">
+      <button id="expertTopBtn" class="expert-entry-btn" onclick="openExpertModal()" title="Uzman Hekim (Doktor Sicil No) Girişi · e-Devlet Doğrulama &amp; Forced Learning">
+        <span class="expert-dot"></span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span id="expertTopLabel">Expert Girişi</span>
+      </button>
       <div class="brand-mark">MR4I</div>
       <div class="brand-text">
         <div class="crumb"><a href="https://gmmengineering.com">GMM Engineering</a> · PoweredBy SUBÜ</div>
@@ -1331,6 +1494,53 @@
               <button class="btn btn-outline" style="padding:4px 10px;font-size:11.5px;" onclick="copyReportText()">Kopyala</button>
             </div>
             <pre id="autoReportText" class="auto-report-pre"></pre>
+          </div>
+
+          <!-- EXPERT REPORT APPROVAL & FORCED LEARNING CARD -->
+          <div class="card" id="expertForcedLearningCard">
+            <div class="card-hdr" style="margin-bottom:8px;">
+              <div>
+                <h3 class="card-title" style="font-size:15px;">Uzman Hekim Onayı &amp; Forced Learning</h3>
+                <div class="card-sub">Doğrulanan raporlar V56 korumalı eğitim havuzuna eklenir</div>
+              </div>
+              <span id="flStatusPill" class="tag-pill">Giriş Gerekli</span>
+            </div>
+
+            <div id="flLoggedOutBox" style="font-size:12.5px;color:var(--ink-2);line-height:1.5;">
+              <p style="margin:0 0 10px 0;">
+                Doktor Sicil No ile giriş yaptığınızda çıkan raporu tek tıkla <strong>Doğru ✓</strong> olarak onaylayabilir veya patoloji bazlı düzelterek <strong>Forced Learning</strong> model eğitimine katkı sağlayabilirsiniz.
+              </p>
+              <button class="btn btn-primary" style="width:100%;" onclick="openExpertModal()">Sol Üst · Expert Girişi Yap</button>
+            </div>
+
+            <div id="flLoggedInBox" style="display:none;">
+              <div id="flExpertBanner" class="expert-status-box pending" style="margin-bottom:10px;"></div>
+
+              <label id="flApproveLabel" class="fl-approve-row checked" onclick="toggleFlApproveAll()">
+                <input type="checkbox" id="flApproveCheck" checked onclick="event.stopPropagation(); syncFlApproveUI();" />
+                <span>✓ Çıkan Rapor Doğru — Onayla ve Eğitime Gönder</span>
+              </label>
+
+              <details style="margin-top:8px;">
+                <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--primary);">12 Patoloji Etiketini Tek Tek İncele / Düzelt (Opsiyonel)</summary>
+                <div id="flPathologyGrid" class="fl-path-grid"></div>
+              </details>
+
+              <div class="expert-field" style="margin-top:8px;">
+                <label for="flClinicalNote">Kısa Klinik Not (Opsiyonel)</label>
+                <input type="text" id="flClinicalNote" placeholder="Örn: ACL tam kat yırtık doğrulandı, menisküs intakt..." maxlength="300" />
+              </div>
+
+              <button id="flSubmitBtn" class="btn btn-emerald" style="width:100%;margin-top:10px;" onclick="submitExpertForcedLearning()">
+                ✓ Raporu Onayla ve Forced Learning Havuzuna Ekle
+              </button>
+              <div id="flSubmitFeedback" style="margin-top:8px;font-size:12px;font-weight:600;display:none;"></div>
+
+              <div class="fl-meta-bar">
+                <span id="flQueueStats">Eğitim Havuzu: 0 · Karantina: 0</span>
+                <a href="javascript:void(0)" onclick="openExpertModal()">Sicil / e-Devlet Durumu ↗</a>
+              </div>
+            </div>
           </div>
 
           <div class="card">
@@ -1540,6 +1750,81 @@
         </div>
       </div>
       <div id="previewContainer" style="border:1px solid #cbd5e1;border-radius:8px;padding:18px;background:#fff;"></div>
+    </div>
+  </div>
+
+  <!-- ===== EXPERT (UZMAN HEKİM) GİRİŞİ & e-DEVLET BARKODLU DOĞRULAMA MODALI ===== -->
+  <div id="expertModal" class="modal-wrap" onclick="if(event.target===this) closeExpertModal()">
+    <div class="modal-box" style="max-width:620px;border-top:4px solid #0284c7;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;">
+        <div>
+          <h3 style="margin:0;color:var(--navy);font-size:17px;">🩺 Uzman Hekim (Expert) Girişi &amp; Yetkinlik Doğrulama</h3>
+          <div style="font-size:12px;color:var(--muted);">Doktor Sicil No · 24 Saat İçinde Doğrulama · e-Devlet Barkodlu Belge · Forced Learning</div>
+        </div>
+        <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeExpertModal()">✕</button>
+      </div>
+
+      <div id="expertModalStatusBox" class="expert-status-box">
+        <strong>Doğrulama Süreci (En Geç 24 Saat):</strong> Doktor Sicil / Diploma Tescil Numaranız ve geri bildirim e-posta adresiniz ile giriş yaptığınızda doğrulama süreci başlatılır. Sistem, yetkinlik doğrulaması için e-posta adresinize bildirim gönderir ve <strong>e-Devlet (turkiye.gov.tr) üzerinden barkodlu diploma/uzmanlık belgenizi</strong> iletmenizi ister. Gelen belge e-Devlet barkod doğrulama sistemiyle kontrol edilerek hesabınız onaylanır.
+      </div>
+
+      <form id="expertRegisterForm" onsubmit="submitExpertRegister(event)">
+        <div class="expert-form-grid">
+          <div class="expert-field">
+            <label for="expSicilInput">Doktor Sicil / Diploma Tescil No *</label>
+            <input type="text" id="expSicilInput" required minlength="4" maxlength="24" placeholder="Örn: 145823 veya TR-DR-145823" />
+          </div>
+          <div class="expert-field">
+            <label for="expEmailInput">Geri Bildirim E-posta Adresi *</label>
+            <input type="email" id="expEmailInput" required placeholder="dr.adsoyad@hastane.gov.tr" />
+          </div>
+          <div class="expert-field">
+            <label for="expNameInput">Ad Soyad (Opsiyonel)</label>
+            <input type="text" id="expNameInput" placeholder="Uzm. Dr. ..." maxlength="120" />
+          </div>
+          <div class="expert-field">
+            <label for="expSpecInput">Uzmanlık Dalı</label>
+            <select id="expSpecInput">
+              <option value="Radyoloji">Radyoloji</option>
+              <option value="Ortopedi ve Travmatoloji">Ortopedi ve Travmatoloji</option>
+              <option value="Spor Hekimliği">Spor Hekimliği</option>
+              <option value="Fiziksel Tıp ve Rehabilitasyon">Fiziksel Tıp ve Rehabilitasyon</option>
+              <option value="Diğer Uzman Hekim">Diğer Uzman Hekim</option>
+            </select>
+          </div>
+          <div class="expert-field full">
+            <label for="expInstInput">Kurum / Hastane (Opsiyonel)</label>
+            <input type="text" id="expInstInput" placeholder="Örn: Sakarya Eğitim ve Araştırma Hastanesi" maxlength="120" />
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <button type="button" id="expLogoutBtn" class="btn btn-outline" style="display:none;color:#b91c1c;border-color:#fca5a5;" onclick="logoutExpert()">Çıkış Yap</button>
+          <button type="button" id="expRefreshBtn" class="btn btn-outline" style="display:none;" onclick="refreshExpertStatus(true)">Durumu Kontrol Et</button>
+          <button type="submit" id="expSubmitBtn" class="btn btn-primary">Sicil ile Giriş Yap / Doğrulama Başlat</button>
+        </div>
+      </form>
+
+      <!-- e-Devlet Barkodlu Belge Yükleme Bölümü -->
+      <div id="edevletSection" class="edevlet-box">
+        <h4>🏛️ e-Devlet Barkodlu Yetkinlik Belgesi Gönder (Doğrulamayı Hızlandır)</h4>
+        <p style="margin:0 0 8px 0;font-size:12px;color:#7f1d1d;line-height:1.45;">
+          e-Devlet kapısından aldığınız <strong>barkodlu Diploma / Uzmanlık Tescil Belgesi (PDF)</strong> dosyasını ve barkod numarasını hemen buradan yükleyebilir veya e-postanıza gelen bildirim üzerinden iletebilirsiniz.
+        </p>
+        <div class="expert-form-grid" style="margin-top:6px;">
+          <div class="expert-field">
+            <label for="edevletBarcodeInput">e-Devlet Barkod Kodu</label>
+            <input type="text" id="edevletBarcodeInput" placeholder="Örn: EDV-8A4F-92C1-..." maxlength="64" />
+          </div>
+          <div class="expert-field">
+            <label for="edevletFileInput">Barkodlu Belge (PDF / JPG / PNG)</label>
+            <input type="file" id="edevletFileInput" accept=".pdf,image/png,image/jpeg,image/webp" />
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <span id="edevletUploadMsg" style="font-size:11.8px;color:#7f1d1d;font-weight:600;"></span>
+          <button type="button" class="btn btn-navy" style="padding:7px 13px;font-size:12.5px;" onclick="uploadEdevletDoc()">e-Devlet Belgesini Gönder</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2778,6 +3063,10 @@ function updateAutoReportPanel() {
   if (tag) tag.textContent = lang.toUpperCase();
   const fnEl = document.getElementById('pdfFileNamePreview');
   if (fnEl) fnEl.textContent = buildUniquePdfFilename() + '.pdf';
+  if (typeof renderFlPathologyGrid === 'function' && typeof expertState !== 'undefined' && expertState.profile) {
+    expertState.customLabels = buildDefaultExpertLabelsFromProbs();
+    renderFlPathologyGrid();
+  }
 }
 
 function copyReportText() {
@@ -2803,8 +3092,387 @@ function closeAcademicDrawer() {
 function openTermsModal() { document.getElementById('termsModal').classList.add('open'); }
 function closeTermsModal() { document.getElementById('termsModal').classList.remove('open'); }
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeAcademicDrawer(); closeTermsModal(); closeReportPreview(); }
+  if (e.key === 'Escape') { closeAcademicDrawer(); closeTermsModal(); closeReportPreview(); closeExpertModal(); }
 });
+
+// ===== EXPERT (UZMAN HEKİM) GİRİŞİ, e-DEVLET DOĞRULAMA & FORCED LEARNING =====
+const EXPERT_STORAGE_KEY = 'mr4i_expert_profile_v1';
+const EXPERT_LOCAL_FB_KEY = 'mr4i_expert_local_fb_v1';
+let expertState = {
+  profile: null,
+  customLabels: {},
+  queueStats: { eligible: 0, quarantined: 0 }
+};
+
+function openExpertModal() {
+  renderExpertModalState();
+  document.getElementById('expertModal').classList.add('open');
+}
+function closeExpertModal() {
+  document.getElementById('expertModal').classList.remove('open');
+}
+
+function loadExpertFromStorage() {
+  try {
+    const raw = localStorage.getItem(EXPERT_STORAGE_KEY);
+    if (raw) expertState.profile = JSON.parse(raw);
+  } catch (_) {}
+}
+function saveExpertToStorage(prof) {
+  expertState.profile = prof;
+  try {
+    if (prof) localStorage.setItem(EXPERT_STORAGE_KEY, JSON.stringify(prof));
+    else localStorage.removeItem(EXPERT_STORAGE_KEY);
+  } catch (_) {}
+}
+
+function buildDefaultExpertLabelsFromProbs() {
+  const out = {};
+  TARGETS.forEach(k => {
+    out[k] = Number(state.probs[k] ?? 0) >= 0.50 ? 1 : 0;
+  });
+  return out;
+}
+
+function renderFlPathologyGrid() {
+  const grid = document.getElementById('flPathologyGrid');
+  if (!grid) return;
+  if (!Object.keys(expertState.customLabels).length) {
+    expertState.customLabels = buildDefaultExpertLabelsFromProbs();
+  }
+  grid.innerHTML = PATHOLOGIES.map(p => {
+    const val = Number(expertState.customLabels[p.id] ?? (Number(state.probs[p.id] ?? 0) >= 0.50 ? 1 : 0));
+    const pct = (Number(state.probs[p.id] ?? 0) * 100).toFixed(0);
+    return `<button type="button" class="fl-path-chip ${val ? 'pos' : 'neg'}" onclick="toggleFlPathology('${p.id.replace(/'/g, "\\'")}')">
+      <span>${p.short} <small>(%${pct})</small></span>
+      <span>${val ? '✓ Pozitif' : '— Negatif'}</span>
+    </button>`;
+  }).join('');
+}
+
+function toggleFlPathology(pathId) {
+  if (!Object.keys(expertState.customLabels).length) {
+    expertState.customLabels = buildDefaultExpertLabelsFromProbs();
+  }
+  expertState.customLabels[pathId] = expertState.customLabels[pathId] ? 0 : 1;
+  renderFlPathologyGrid();
+}
+
+function toggleFlApproveAll() {
+  const cb = document.getElementById('flApproveCheck');
+  if (!cb) return;
+  cb.checked = !cb.checked;
+  syncFlApproveUI();
+}
+
+function syncFlApproveUI() {
+  const cb = document.getElementById('flApproveCheck');
+  const lbl = document.getElementById('flApproveLabel');
+  if (!cb || !lbl) return;
+  lbl.classList.toggle('checked', cb.checked);
+  if (cb.checked) {
+    expertState.customLabels = buildDefaultExpertLabelsFromProbs();
+    renderFlPathologyGrid();
+  }
+}
+
+function renderExpertModalState() {
+  const p = expertState.profile;
+  const box = document.getElementById('expertModalStatusBox');
+  const logoutBtn = document.getElementById('expLogoutBtn');
+  const refreshBtn = document.getElementById('expRefreshBtn');
+  const submitBtn = document.getElementById('expSubmitBtn');
+
+  if (!p) {
+    box.className = 'expert-status-box';
+    box.innerHTML = `<strong>Doğrulama Süreci (En Geç 24 Saat):</strong> Doktor Sicil / Diploma Tescil Numaranız ve geri bildirim e-posta adresiniz ile giriş yaptığınızda doğrulama süreci başlatılır. Sistem, yetkinlik doğrulaması için e-posta adresinize bildirim gönderir ve <strong>e-Devlet (turkiye.gov.tr) üzerinden barkodlu diploma/uzmanlık belgenizi</strong> iletmenizi ister. Gelen belge e-Devlet barkod doğrulama sistemiyle kontrol edilerek hesabınız onaylanır.`;
+    logoutBtn.style.display = 'none';
+    refreshBtn.style.display = 'none';
+    submitBtn.textContent = 'Sicil ile Giriş Yap / Doğrulama Başlat';
+    return;
+  }
+
+  document.getElementById('expSicilInput').value = p.sicil_no || '';
+  document.getElementById('expEmailInput').value = p.email || '';
+  document.getElementById('expNameInput').value = p.full_name || '';
+  document.getElementById('expSpecInput').value = p.specialty || 'Radyoloji';
+  document.getElementById('expInstInput').value = p.institution || '';
+  if (p.edevlet_barcode) document.getElementById('edevletBarcodeInput').value = p.edevlet_barcode;
+
+  logoutBtn.style.display = 'inline-flex';
+  refreshBtn.style.display = 'inline-flex';
+  submitBtn.textContent = 'Bilgileri Güncelle';
+
+  if (p.status === 'VERIFIED') {
+    box.className = 'expert-status-box verified';
+    box.innerHTML = `<strong>✓ Yetkinlik Doğrulandı (${p.sicil_no}):</strong> Sayın <strong>${p.full_name || p.sicil_no}</strong> (${p.specialty || 'Uzman'}), e-Devlet barkodlu yetkinlik doğrulamanız tamamlandı. Rapor onaylarınız doğrudan <strong>Forced Learning (Gold-Tier)</strong> eğitim havuzuna eklenir.`;
+  } else {
+    box.className = 'expert-status-box pending';
+    const docTag = p.edevlet_doc_uploaded || p.edevlet_barcode
+      ? 'e-Devlet barkod/belge alındı — barkod doğrulama kuyruğunda.'
+      : 'E-posta adresinize e-Devlet barkodlu belge talebi oluşturuldu; aşağıdan hemen yükleyebilirsiniz.';
+    box.innerHTML = `<strong>⏳ Sicil Doğrulama Bekleniyor (En Geç 24 Saat):</strong> Başvuru No: <code>${p.expert_id || 'LOKAL'}</code> · Sicil: <code>${p.sicil_no}</code> · E-posta: <code>${p.email}</code>.<br/>${docTag}<br/><small>Doğrulama tamamlanana kadar yapacağınız rapor onayları karantinada tutulur, onay sonrası otomatik olarak Forced Learning havuzuna aktarılır.</small>`;
+  }
+}
+
+function renderExpertUI() {
+  const p = expertState.profile;
+  const topBtn = document.getElementById('expertTopBtn');
+  const topLbl = document.getElementById('expertTopLabel');
+  const pill = document.getElementById('flStatusPill');
+  const outBox = document.getElementById('flLoggedOutBox');
+  const inBox = document.getElementById('flLoggedInBox');
+  const banner = document.getElementById('flExpertBanner');
+
+  if (!p) {
+    topBtn.className = 'expert-entry-btn';
+    topLbl.textContent = 'Expert Girişi';
+    pill.textContent = 'Giriş Gerekli';
+    outBox.style.display = 'block';
+    inBox.style.display = 'none';
+    return;
+  }
+
+  outBox.style.display = 'none';
+  inBox.style.display = 'block';
+  if (p.status === 'VERIFIED') {
+    topBtn.className = 'expert-entry-btn verified';
+    topLbl.textContent = `Uzman ✓ · ${p.sicil_no}`;
+    pill.textContent = 'e-Devlet Doğrulandı ✓';
+    banner.className = 'expert-status-box verified';
+    banner.innerHTML = `<strong>${p.full_name || p.sicil_no}</strong> (${p.specialty || 'Uzman'}) · Doğrulanmış Uzman. Tik ile onayladığınız raporlar doğrudan <strong>Forced Learning</strong> havuzuna eklenir.`;
+  } else {
+    topBtn.className = 'expert-entry-btn pending';
+    topLbl.textContent = `Doğrulama ≤24s · ${p.sicil_no}`;
+    pill.textContent = p.status === 'E_DEVLET_SUBMITTED' ? 'e-Devlet İnceleniyor' : 'Doğrulama ≤24s';
+    banner.className = 'expert-status-box pending';
+    banner.innerHTML = `<strong>${p.full_name || p.sicil_no}</strong> · Sicil doğrulaması bekleniyor (≤24 saat). Onaylarınız karantinada saklanır, e-Devlet barkod doğrulaması bitince eğitime dahil edilir.`;
+  }
+
+  expertState.customLabels = buildDefaultExpertLabelsFromProbs();
+  renderFlPathologyGrid();
+  updateFlQueueStatsUI();
+}
+
+function updateFlQueueStatsUI() {
+  const el = document.getElementById('flQueueStats');
+  if (!el) return;
+  let localCount = 0;
+  try { localCount = JSON.parse(localStorage.getItem(EXPERT_LOCAL_FB_KEY) || '[]').length; } catch (_) {}
+  const elig = expertState.queueStats.eligible || 0;
+  const quar = (expertState.queueStats.quarantined || 0) + (state.tunnelOnline ? 0 : localCount);
+  el.textContent = `Eğitim Havuzu: ${elig} · Karantina: ${quar}`;
+}
+
+async function submitExpertRegister(ev) {
+  ev.preventDefault();
+  const sicil_no = document.getElementById('expSicilInput').value.trim().toUpperCase();
+  const email = document.getElementById('expEmailInput').value.trim();
+  const full_name = document.getElementById('expNameInput').value.trim();
+  const specialty = document.getElementById('expSpecInput').value;
+  const institution = document.getElementById('expInstInput').value.trim();
+  const edevlet_barcode = document.getElementById('edevletBarcodeInput').value.trim().toUpperCase();
+
+  if (sicil_no.length < 4 || !email.includes('@')) {
+    alert('Lütfen geçerli bir Doktor Sicil No ve e-posta adresi giriniz.');
+    return;
+  }
+
+  let profile = null;
+  if (state.tunnelOnline && apiBase()) {
+    try {
+      const resp = await fetch(`${apiBase()}/api/expert/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sicil_no, email, full_name, specialty, institution, edevlet_barcode })
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.detail || 'Kayıt başarısız');
+      profile = data;
+      rtcLog('EXPERT', 'REGISTER', `${profile.sicil_no} → ${profile.status} (${profile.email_notification_status})`);
+    } catch (err) {
+      rtcLog('WARN', 'EXPERT', `Sunucu kaydı hatası, lokal önbelleğe alındı: ${err.message}`);
+    }
+  }
+
+  if (!profile) {
+    const now = new Date();
+    const deadline = new Date(now.getTime() + 24 * 3600 * 1000);
+    profile = {
+      expert_id: `EXP-LOCAL-${now.toISOString().slice(0, 10).replace(/-/g, '')}`,
+      sicil_no,
+      email,
+      full_name: full_name || `Dr. ${sicil_no}`,
+      specialty,
+      institution,
+      status: edevlet_barcode ? 'E_DEVLET_SUBMITTED' : 'PENDING_VERIFICATION',
+      is_verified: false,
+      edevlet_barcode,
+      edevlet_doc_uploaded: false,
+      created_at_utc: now.toISOString(),
+      sla_deadline_utc: deadline.toISOString(),
+      email_notification_status: 'LOCAL_OFFLINE_QUEUED'
+    };
+    rtcLog('EXPERT', 'LOCAL', `${sicil_no} doğrulama talebi kaydedildi (≤24s SLA)`);
+  }
+
+  saveExpertToStorage(profile);
+  renderExpertModalState();
+  renderExpertUI();
+  fetchExpertQueueSummary();
+}
+
+async function uploadEdevletDoc() {
+  const p = expertState.profile;
+  const msgEl = document.getElementById('edevletUploadMsg');
+  if (!p) {
+    msgEl.textContent = 'Önce yukarıdan Doktor Sicil No ve e-posta ile giriş yapınız.';
+    return;
+  }
+  const barcode = document.getElementById('edevletBarcodeInput').value.trim().toUpperCase();
+  const fileInput = document.getElementById('edevletFileInput');
+  const file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+  if (!barcode && !file) {
+    msgEl.textContent = 'Lütfen e-Devlet barkod kodunu girin veya barkodlu PDF/görsel belgeyi seçin.';
+    return;
+  }
+
+  if (state.tunnelOnline && apiBase()) {
+    try {
+      const fd = new FormData();
+      fd.append('sicil_no', p.sicil_no);
+      fd.append('barcode', barcode);
+      if (file) fd.append('file', file);
+      const resp = await fetch(`${apiBase()}/api/expert/edevlet-doc`, { method: 'POST', body: fd });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.detail || 'Belge yüklenemedi');
+      saveExpertToStorage(data);
+      msgEl.style.color = '#065f46';
+      msgEl.textContent = '✓ e-Devlet barkodlu belgeniz sunucuya iletildi (≤24s içinde barkod kontrolü yapılacaktır).';
+      rtcLog('EXPERT', 'EDEVLET', `${p.sicil_no} e-Devlet belgesi yüklendi`);
+      renderExpertModalState();
+      renderExpertUI();
+      return;
+    } catch (err) {
+      rtcLog('WARN', 'EDEVLET', String(err));
+    }
+  }
+
+  p.edevlet_barcode = barcode || p.edevlet_barcode;
+  p.edevlet_doc_uploaded = Boolean(file) || p.edevlet_doc_uploaded;
+  if (p.status !== 'VERIFIED') p.status = 'E_DEVLET_SUBMITTED';
+  saveExpertToStorage(p);
+  msgEl.style.color = '#065f46';
+  msgEl.textContent = '✓ e-Devlet barkod bilgisi kaydedildi (Canlı sunucu aktif olduğunda doğrulamaya iletilir).';
+  renderExpertModalState();
+  renderExpertUI();
+}
+
+async function refreshExpertStatus(showAlert = false) {
+  const p = expertState.profile;
+  if (!p || !state.tunnelOnline || !apiBase()) {
+    if (showAlert) alert('Canlı sunucu bağlantısı aktif olmadığından durum yerel önbellekten gösteriliyor.');
+    return;
+  }
+  try {
+    const resp = await fetch(`${apiBase()}/api/expert/status/${encodeURIComponent(p.sicil_no)}`);
+    if (resp.ok) {
+      const data = await resp.json();
+      saveExpertToStorage(data);
+      renderExpertModalState();
+      renderExpertUI();
+      if (showAlert) rtcLog('EXPERT', 'STATUS', `${data.sicil_no} → ${data.status}`);
+    }
+  } catch (_) {}
+}
+
+function logoutExpert() {
+  saveExpertToStorage(null);
+  renderExpertModalState();
+  renderExpertUI();
+  rtcLog('EXPERT', 'LOGOUT', 'Uzman oturumu kapatıldı');
+}
+
+async function fetchExpertQueueSummary() {
+  if (!state.tunnelOnline || !apiBase()) {
+    updateFlQueueStatsUI();
+    return;
+  }
+  try {
+    const resp = await fetch(`${apiBase()}/api/expert/queue`);
+    if (resp.ok) {
+      const q = await resp.json();
+      expertState.queueStats = {
+        eligible: Number(q.eligible_for_forced_learning || 0),
+        quarantined: Number(q.quarantined_pending_verification || 0)
+      };
+      updateFlQueueStatsUI();
+    }
+  } catch (_) {}
+}
+
+async function submitExpertForcedLearning() {
+  const p = expertState.profile;
+  const fbBox = document.getElementById('flSubmitFeedback');
+  if (!p) { openExpertModal(); return; }
+
+  const report_approved = Boolean(document.getElementById('flApproveCheck')?.checked);
+  const clinical_note = (document.getElementById('flClinicalNote')?.value || '').trim();
+  const payload = {
+    sicil_no: p.sicil_no,
+    study_id: state.studyName || 'CURRENT_MRI_STUDY',
+    slice_label: state.sliceLabel || '',
+    report_approved,
+    model_probs: { ...state.probs },
+    expert_labels: Object.keys(expertState.customLabels).length ? { ...expertState.customLabels } : buildDefaultExpertLabelsFromProbs(),
+    clinical_note
+  };
+
+  let res = null;
+  if (state.tunnelOnline && apiBase()) {
+    try {
+      const resp = await fetch(`${apiBase()}/api/expert/feedback`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.detail || 'Gönderilemedi');
+      res = data;
+      rtcLog('FORCED_LEARN', res.queue_state, `${payload.study_id} (${res.feedback_id})`);
+    } catch (err) {
+      rtcLog('WARN', 'FORCED_LEARN', `Sunucu hatası, yerel kuyruğa kaydedildi: ${err.message}`);
+    }
+  }
+
+  if (!res) {
+    try {
+      const arr = JSON.parse(localStorage.getItem(EXPERT_LOCAL_FB_KEY) || '[]');
+      arr.push({ ...payload, saved_at_utc: new Date().toISOString() });
+      localStorage.setItem(EXPERT_LOCAL_FB_KEY, JSON.stringify(arr));
+    } catch (_) {}
+    res = {
+      eligible_for_training: false,
+      message: 'Rapor onayınız yerel karantina kuyruğuna kaydedildi. Sicil + e-Devlet doğrulamanız ve canlı sunucu bağlantısı tamamlandığında Forced Learning havuzuna aktarılacaktır.'
+    };
+    rtcLog('FORCED_LEARN', 'LOCAL_QUEUE', `${payload.study_id} yerel kuyruğa eklendi`);
+  }
+
+  fbBox.style.display = 'block';
+  fbBox.style.color = res.eligible_for_training ? '#065f46' : '#b45309';
+  fbBox.textContent = (res.eligible_for_training ? '✓ ' : '⏳ ') + res.message;
+  document.getElementById('flClinicalNote').value = '';
+  fetchExpertQueueSummary();
+}
+
+function initExpertSession() {
+  loadExpertFromStorage();
+  renderExpertUI();
+  setTimeout(() => {
+    refreshExpertStatus(false);
+    fetchExpertQueueSummary();
+  }, 1800);
+}
 
 // ===== LOAD STATIC ACADEMIC DATA (MANIFEST + ABLATION) =====
 async function loadAcademicData() {
@@ -2835,6 +3503,7 @@ async function loadAcademicData() {
 syncDisclaimerUI();
 loadBuiltInSample();
 loadAcademicData();
+initExpertSession();
 fetchClientIp();
 checkTunnel();
 setInterval(() => { if (!state.tunnelOnline) checkTunnel(); }, 15000);
