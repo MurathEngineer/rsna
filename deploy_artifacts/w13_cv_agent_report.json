@@ -1,0 +1,753 @@
+{
+  "version": "W13 Antigravity Deployable CV + Multi-Agent",
+  "hardware": {
+    "os": "Windows",
+    "cpu_cores": 8,
+    "ram_total_gb": 7.85,
+    "ram_avail_gb": 2.23,
+    "ram_used_pct": 71.0,
+    "disk_path": "D:\\",
+    "disk_free_gb": 462.65,
+    "disk_total_gb": 476.92,
+    "disk_used_pct": 3.0
+  },
+  "data_dir": "D:\\rsna-knee-abnormality-detection",
+  "output_dir": "D:\\rsna_w13_artifacts",
+  "modality_mode": "MULTIMODAL_REAL_MRI+GEOMETRY (350 train / 3 test MRI studies)",
+  "image_availability": {
+    "train_studies_checked": 100,
+    "train_studies_with_images": 100,
+    "test_studies_with_images": 3
+  },
+  "leakage_audit": {
+    "leakage_free": true,
+    "overlapping_studies": 0,
+    "n_folds": 5,
+    "fold_sizes": [
+      72,
+      69,
+      70,
+      70,
+      69
+    ]
+  },
+  "labeling_agent_summary": {
+    "total_reports_processed": 4407,
+    "gold_studies": 58,
+    "weak_studies_labeled": 4349,
+    "rule_only_gold_auc": 0.7023,
+    "trained_guide_oof_gold_auc": 0.7071,
+    "trained_guide_oof_log_loss": 0.5445,
+    "trained_guide_confident_errors": 117,
+    "per_class_gold_auc": {
+      "ACL": 0.8064,
+      "MCL": 0.8254,
+      "Medial Meniscus": 0.8053,
+      "Lateral Meniscus": 0.7752,
+      "Medial OA": 0.7318,
+      "Lateral OA": 0.6248,
+      "PF OA": 0.5959,
+      "Effusion": 0.6062,
+      "Synovitis": 0.6105,
+      "Baker's": 0.7283,
+      "Contusion": 0.6316,
+      "Fracture": 0.7444
+    },
+    "external_1st_place_agent_labels_used": true,
+    "external_agent_blended_weak_studies": 4349,
+    "external_1st_place_agent_gold_auc": 0.943
+  },
+  "cv_gold_metrics_base": {
+    "macro_roc_auc": 0.6379,
+    "macro_f1": 0.3147,
+    "macro_recall": 0.2446,
+    "macro_precision": 0.4913,
+    "mean_log_loss": 0.5942,
+    "confident_errors": 96,
+    "per_class": {
+      "ACL": {
+        "roc_auc": 0.5797,
+        "f1": 0.3333,
+        "recall": 0.25,
+        "precision": 0.5,
+        "log_loss": 0.6979,
+        "positives": 24,
+        "confident_errors": 9
+      },
+      "MCL": {
+        "roc_auc": 0.5782,
+        "f1": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "log_loss": 0.4417,
+        "positives": 9,
+        "confident_errors": 6
+      },
+      "Medial Meniscus": {
+        "roc_auc": 0.6094,
+        "f1": 0.4444,
+        "recall": 0.3846,
+        "precision": 0.5263,
+        "log_loss": 0.6802,
+        "positives": 26,
+        "confident_errors": 6
+      },
+      "Lateral Meniscus": {
+        "roc_auc": 0.5354,
+        "f1": 0.5128,
+        "recall": 0.4348,
+        "precision": 0.625,
+        "log_loss": 0.699,
+        "positives": 23,
+        "confident_errors": 11
+      },
+      "Medial OA": {
+        "roc_auc": 0.7194,
+        "f1": 0.2857,
+        "recall": 0.2,
+        "precision": 0.5,
+        "log_loss": 0.4998,
+        "positives": 15,
+        "confident_errors": 7
+      },
+      "Lateral OA": {
+        "roc_auc": 0.8046,
+        "f1": 0.1333,
+        "recall": 0.0909,
+        "precision": 0.25,
+        "log_loss": 0.4072,
+        "positives": 11,
+        "confident_errors": 4
+      },
+      "PF OA": {
+        "roc_auc": 0.6023,
+        "f1": 0.3636,
+        "recall": 0.2857,
+        "precision": 0.5,
+        "log_loss": 0.6518,
+        "positives": 21,
+        "confident_errors": 9
+      },
+      "Effusion": {
+        "roc_auc": 0.6969,
+        "f1": 0.5862,
+        "recall": 0.4857,
+        "precision": 0.7391,
+        "log_loss": 0.6443,
+        "positives": 35,
+        "confident_errors": 3
+      },
+      "Synovitis": {
+        "roc_auc": 0.601,
+        "f1": 0.4545,
+        "recall": 0.3704,
+        "precision": 0.5882,
+        "log_loss": 0.6888,
+        "positives": 27,
+        "confident_errors": 8
+      },
+      "Baker's": {
+        "roc_auc": 0.6178,
+        "f1": 0.2667,
+        "recall": 0.1667,
+        "precision": 0.6667,
+        "log_loss": 0.4962,
+        "positives": 12,
+        "confident_errors": 9
+      },
+      "Contusion": {
+        "roc_auc": 0.7503,
+        "f1": 0.2963,
+        "recall": 0.2105,
+        "precision": 0.5,
+        "log_loss": 0.5821,
+        "positives": 19,
+        "confident_errors": 11
+      },
+      "Fracture": {
+        "roc_auc": 0.5597,
+        "f1": 0.1,
+        "recall": 0.0556,
+        "precision": 0.5,
+        "log_loss": 0.6413,
+        "positives": 18,
+        "confident_errors": 13
+      }
+    }
+  },
+  "cv_gold_metrics_advisor": {
+    "macro_roc_auc": 0.6379,
+    "macro_f1": 0.3147,
+    "macro_recall": 0.2446,
+    "macro_precision": 0.4913,
+    "mean_log_loss": 0.5942,
+    "confident_errors": 96,
+    "per_class": {
+      "ACL": {
+        "roc_auc": 0.5797,
+        "f1": 0.3333,
+        "recall": 0.25,
+        "precision": 0.5,
+        "log_loss": 0.6979,
+        "positives": 24,
+        "confident_errors": 9
+      },
+      "MCL": {
+        "roc_auc": 0.5782,
+        "f1": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "log_loss": 0.4417,
+        "positives": 9,
+        "confident_errors": 6
+      },
+      "Medial Meniscus": {
+        "roc_auc": 0.6094,
+        "f1": 0.4444,
+        "recall": 0.3846,
+        "precision": 0.5263,
+        "log_loss": 0.6802,
+        "positives": 26,
+        "confident_errors": 6
+      },
+      "Lateral Meniscus": {
+        "roc_auc": 0.5354,
+        "f1": 0.5128,
+        "recall": 0.4348,
+        "precision": 0.625,
+        "log_loss": 0.699,
+        "positives": 23,
+        "confident_errors": 11
+      },
+      "Medial OA": {
+        "roc_auc": 0.7194,
+        "f1": 0.2857,
+        "recall": 0.2,
+        "precision": 0.5,
+        "log_loss": 0.4998,
+        "positives": 15,
+        "confident_errors": 7
+      },
+      "Lateral OA": {
+        "roc_auc": 0.8046,
+        "f1": 0.1333,
+        "recall": 0.0909,
+        "precision": 0.25,
+        "log_loss": 0.4072,
+        "positives": 11,
+        "confident_errors": 4
+      },
+      "PF OA": {
+        "roc_auc": 0.6023,
+        "f1": 0.3636,
+        "recall": 0.2857,
+        "precision": 0.5,
+        "log_loss": 0.6518,
+        "positives": 21,
+        "confident_errors": 9
+      },
+      "Effusion": {
+        "roc_auc": 0.6969,
+        "f1": 0.5862,
+        "recall": 0.4857,
+        "precision": 0.7391,
+        "log_loss": 0.6443,
+        "positives": 35,
+        "confident_errors": 3
+      },
+      "Synovitis": {
+        "roc_auc": 0.601,
+        "f1": 0.4545,
+        "recall": 0.3704,
+        "precision": 0.5882,
+        "log_loss": 0.6888,
+        "positives": 27,
+        "confident_errors": 8
+      },
+      "Baker's": {
+        "roc_auc": 0.6178,
+        "f1": 0.2667,
+        "recall": 0.1667,
+        "precision": 0.6667,
+        "log_loss": 0.4962,
+        "positives": 12,
+        "confident_errors": 9
+      },
+      "Contusion": {
+        "roc_auc": 0.7503,
+        "f1": 0.2963,
+        "recall": 0.2105,
+        "precision": 0.5,
+        "log_loss": 0.5821,
+        "positives": 19,
+        "confident_errors": 11
+      },
+      "Fracture": {
+        "roc_auc": 0.5597,
+        "f1": 0.1,
+        "recall": 0.0556,
+        "precision": 0.5,
+        "log_loss": 0.6413,
+        "positives": 18,
+        "confident_errors": 13
+      }
+    }
+  },
+  "cv_weak_metrics_advisor": {
+    "macro_roc_auc": 0.6061,
+    "macro_f1": 0.2152,
+    "macro_recall": 0.2487,
+    "macro_precision": 0.1951,
+    "mean_log_loss": 0.4768,
+    "confident_errors": 157,
+    "per_class": {
+      "ACL": {
+        "roc_auc": 0.6008,
+        "f1": 0.1538,
+        "recall": 0.1923,
+        "precision": 0.1282,
+        "log_loss": 0.4915,
+        "positives": 26,
+        "confident_errors": 9
+      },
+      "MCL": {
+        "roc_auc": 0.6166,
+        "f1": 0.0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "log_loss": 0.2723,
+        "positives": 8,
+        "confident_errors": 6
+      },
+      "Medial Meniscus": {
+        "roc_auc": 0.5545,
+        "f1": 0.36,
+        "recall": 0.3495,
+        "precision": 0.3711,
+        "log_loss": 0.6754,
+        "positives": 103,
+        "confident_errors": 23
+      },
+      "Lateral Meniscus": {
+        "roc_auc": 0.5908,
+        "f1": 0.2319,
+        "recall": 0.2857,
+        "precision": 0.1951,
+        "log_loss": 0.4836,
+        "positives": 28,
+        "confident_errors": 11
+      },
+      "Medial OA": {
+        "roc_auc": 0.6562,
+        "f1": 0.2034,
+        "recall": 0.2222,
+        "precision": 0.1875,
+        "log_loss": 0.4118,
+        "positives": 27,
+        "confident_errors": 12
+      },
+      "Lateral OA": {
+        "roc_auc": 0.5363,
+        "f1": 0.1333,
+        "recall": 0.1429,
+        "precision": 0.125,
+        "log_loss": 0.2866,
+        "positives": 7,
+        "confident_errors": 6
+      },
+      "PF OA": {
+        "roc_auc": 0.6465,
+        "f1": 0.3361,
+        "recall": 0.3846,
+        "precision": 0.2985,
+        "log_loss": 0.5485,
+        "positives": 52,
+        "confident_errors": 18
+      },
+      "Effusion": {
+        "roc_auc": 0.6027,
+        "f1": 0.4564,
+        "recall": 0.55,
+        "precision": 0.3901,
+        "log_loss": 0.6869,
+        "positives": 100,
+        "confident_errors": 22
+      },
+      "Synovitis": {
+        "roc_auc": 0.5857,
+        "f1": 0.336,
+        "recall": 0.3889,
+        "precision": 0.2958,
+        "log_loss": 0.5837,
+        "positives": 54,
+        "confident_errors": 19
+      },
+      "Baker's": {
+        "roc_auc": 0.5985,
+        "f1": 0.1304,
+        "recall": 0.1071,
+        "precision": 0.1667,
+        "log_loss": 0.4244,
+        "positives": 28,
+        "confident_errors": 14
+      },
+      "Contusion": {
+        "roc_auc": 0.6657,
+        "f1": 0.1818,
+        "recall": 0.25,
+        "precision": 0.1429,
+        "log_loss": 0.4676,
+        "positives": 28,
+        "confident_errors": 14
+      },
+      "Fracture": {
+        "roc_auc": 0.6192,
+        "f1": 0.0588,
+        "recall": 0.1111,
+        "precision": 0.04,
+        "log_loss": 0.3889,
+        "positives": 9,
+        "confident_errors": 3
+      }
+    }
+  },
+  "temperature_calibration": {
+    "k": 0.8806,
+    "b": 0.0438
+  },
+  "gradcam_sanity": {
+    "target": "Effusion",
+    "center_focus_score": 0.287,
+    "peak_xy_norm": [
+      0.714,
+      0.915
+    ],
+    "status": "WARNING_EDGE_FOCUS",
+    "artifact_path": "D:\\rsna_w13_artifacts\\gradcam_sanity_check.png"
+  },
+  "submission": {
+    "path": "D:\\rsna_w13_artifacts\\submission.csv",
+    "rows": 3,
+    "schema_valid": true
+  },
+  "vault_path": "D:\\rsna_w13_artifacts\\w13_deploy_vault.pt",
+  "sample_triage_reports": [
+    {
+      "agent": "ClinicalTriageAgent (V56 MATOZ + Human-in-the-Loop)",
+      "study_uid": "1.2.826.0.1.3680043.8.498.10047035057544427318018579121635276191",
+      "urgency_level": "ACIL_RADYOLOG_INCELEMESI",
+      "human_in_the_loop_required": true,
+      "hitl_reasons": [
+        "Akut kritik patoloji riski: ACL",
+        "K3 Umut-Korku ajan çatışması: Medial Meniscus, Lateral Meniscus, Effusion, Contusion",
+        "Grad-CAM odak noktası MR kenar bölgesinde (kısayol öğrenme/artefakt kontrolü gerekli)",
+        "4 patoloji çekimserlik bandında (0.38-0.62)"
+      ],
+      "high_risk_pathologies": [],
+      "acute_critical_alerts": [
+        "ACL"
+      ],
+      "borderline_abstentions": [
+        {
+          "pathology": "Medial Meniscus",
+          "probability": 0.4312,
+          "cluster": "K3 - Umut–Korku Ajan Çatışması (yüksek karar entropisi)"
+        },
+        {
+          "pathology": "Lateral Meniscus",
+          "probability": 0.4449,
+          "cluster": "K3 - Umut–Korku Ajan Çatışması (yüksek karar entropisi)"
+        },
+        {
+          "pathology": "Effusion",
+          "probability": 0.6176,
+          "cluster": "K3 - Umut–Korku Ajan Çatışması (yüksek karar entropisi)"
+        },
+        {
+          "pathology": "Contusion",
+          "probability": 0.433,
+          "cluster": "K3 - Umut–Korku Ajan Çatışması (yüksek karar entropisi)"
+        }
+      ],
+      "dean_chair_advisories": [
+        "Anatomik Danışman Uyarısı: Dekan patolojiler (Effusion) yüksek sinyal verirken 'Medial Meniscus' sınır bandında (p=0.43) — hedef kesitler yakından incelenmelidir.",
+        "Anatomik Danışman Uyarısı: Dekan patolojiler (Effusion) yüksek sinyal verirken 'Contusion' sınır bandında (p=0.43) — hedef kesitler yakından incelenmelidir."
+      ],
+      "top3_findings": [
+        {
+          "pathology": "ACL",
+          "probability": 0.6372
+        },
+        {
+          "pathology": "Effusion",
+          "probability": 0.6176
+        },
+        {
+          "pathology": "Lateral Meniscus",
+          "probability": 0.4449
+        }
+      ],
+      "clinical_report_tr": "Çalışma ID: 1.2.826.0.1.3680043.8.498.10047035057544427318018579121635276191\nTriyaj Düzeyi: ACIL_RADYOLOG_INCELEMESI | Radyolog Onayı: EVET (Zorunlu)\nÖne Çıkan İlk 3 Bulgu: ACL (%63.7), Effusion (%61.8), Lateral Meniscus (%44.5)\nÇekimserlik / Sınır Bandı Bulguları: Medial Meniscus (0.43), Lateral Meniscus (0.44), Effusion (0.62), Contusion (0.43)\nAnatomik Danışman Uyarısı: Dekan patolojiler (Effusion) yüksek sinyal verirken 'Medial Meniscus' sınır bandında (p=0.43) — hedef kesitler yakından incelenmelidir.\nAnatomik Danışman Uyarısı: Dekan patolojiler (Effusion) yüksek sinyal verirken 'Contusion' sınır bandında (p=0.43) — hedef kesitler yakından incelenmelidir.\nGrad-CAM XAI Denetimi (Effusion): WARNING_EDGE_FOCUS\nNot: Bu çıktı klinik karar destek amaçlıdır; kesin tanı uzman radyolog onayına tabidir."
+    },
+    {
+      "agent": "ClinicalTriageAgent (V56 MATOZ + Human-in-the-Loop)",
+      "study_uid": "1.2.826.0.1.3680043.8.498.10062861783145312629332250977456991776",
+      "urgency_level": "ACIL_RADYOLOG_INCELEMESI",
+      "human_in_the_loop_required": true,
+      "hitl_reasons": [
+        "K3 Umut-Korku ajan çatışması: Medial Meniscus, Effusion, Baker's",
+        "Grad-CAM odak noktası MR kenar bölgesinde (kısayol öğrenme/artefakt kontrolü gerekli)",
+        "5 patoloji çekimserlik bandında (0.38-0.62)"
+      ],
+      "high_risk_pathologies": [],
+      "acute_critical_alerts": [],
+      "borderline_abstentions": [
+        {
+          "pathology": "Medial Meniscus",
+          "probability": 0.6172,
+          "cluster": "K3 - Umut–Korku Ajan Çatışması (yüksek karar entropisi)"
+        },
+        {
+          "pathology": "PF OA",
+          "probability": 0.383,
+          "cluster": "K1 - Saf Sınır Belirsizliği (erken evre / küçük lezyon şüphesi)"
+        },
+        {
+          "pathology": "Effusion",
+          "probability": 0.4028,
+          "cluster": "K3 - Umut–Korku Ajan Çatışması (yüksek karar entropisi)"
+        },
+        {
+          "pathology": "Synovitis",
+          "probability": 0.384,
+          "cluster": "K1 - Saf Sınır Belirsizliği (erken evre / küçük lezyon şüphesi)"
+        },
+        {
+          "pathology": "Baker's",
+          "probability": 0.4081,
+          "cluster": "K3 - Umut–Korku Ajan Çatışması (yüksek karar entropisi)"
+        }
+      ],
+      "dean_chair_advisories": [],
+      "top3_findings": [
+        {
+          "pathology": "Medial Meniscus",
+          "probability": 0.6172
+        },
+        {
+          "pathology": "Baker's",
+          "probability": 0.4081
+        },
+        {
+          "pathology": "Effusion",
+          "probability": 0.4028
+        }
+      ],
+      "clinical_report_tr": "Çalışma ID: 1.2.826.0.1.3680043.8.498.10062861783145312629332250977456991776\nTriyaj Düzeyi: ACIL_RADYOLOG_INCELEMESI | Radyolog Onayı: EVET (Zorunlu)\nÖne Çıkan İlk 3 Bulgu: Medial Meniscus (%61.7), Baker's (%40.8), Effusion (%40.3)\nÇekimserlik / Sınır Bandı Bulguları: Medial Meniscus (0.62), PF OA (0.38), Effusion (0.40), Synovitis (0.38), Baker's (0.41)\nGrad-CAM XAI Denetimi (Effusion): WARNING_EDGE_FOCUS\nNot: Bu çıktı klinik karar destek amaçlıdır; kesin tanı uzman radyolog onayına tabidir."
+    },
+    {
+      "agent": "ClinicalTriageAgent (V56 MATOZ + Human-in-the-Loop)",
+      "study_uid": "1.2.826.0.1.3680043.8.498.10067514707072572280263481548497591402",
+      "urgency_level": "ACIL_RADYOLOG_INCELEMESI",
+      "human_in_the_loop_required": true,
+      "hitl_reasons": [
+        "K3 Umut-Korku ajan çatışması: ACL, Medial Meniscus, Lateral Meniscus, Medial OA, Lateral OA, PF OA, Effusion, Baker's",
+        "Grad-CAM odak noktası MR kenar bölgesinde (kısayol öğrenme/artefakt kontrolü gerekli)",
+        "8 patoloji çekimserlik bandında (0.38-0.62)"
+      ],
+      "high_risk_pathologies": [],
+      "acute_critical_alerts": [],
+      "borderline_abstentions": [
+        {
+          "pathology": "ACL",
+          "probability": 0.5259,
+          "cluster": "K3 - Umut–Korku Ajan Çatışması (yüksek karar entropisi)"
+        },
+        {
+          "pathology": "Medial Meniscus",
+          "probability": 0.565,
+          "cluster": "K3 - Umut–Korku Ajan Çatışması (yüksek karar entropisi)"
+        },
+        {
+          "pathology": "Lateral Meniscus",
+          "probability": 0.5216,
+          "cluster": "K3 - Umut–Korku Ajan Çatışması (yüksek karar entropisi)"
+        },
+        {
+          "pathology": "Medial OA",
+          "probability": 0.4077,
+          "cluster": "K3 - Umut–Korku Ajan Çatışması (yüksek karar entropisi)"
+        },
+        {
+          "pathology": "Lateral OA",
+          "probability": 0.5904,
+          "cluster": "K3 - Umut–Korku Ajan Çatışması (yüksek karar entropisi)"
+        },
+        {
+          "pathology": "PF OA",
+          "probability": 0.4308,
+          "cluster": "K3 - Umut–Korku Ajan Çatışması (yüksek karar entropisi)"
+        },
+        {
+          "pathology": "Effusion",
+          "probability": 0.4755,
+          "cluster": "K3 - Umut–Korku Ajan Çatışması (yüksek karar entropisi)"
+        },
+        {
+          "pathology": "Baker's",
+          "probability": 0.4953,
+          "cluster": "K3 - Umut–Korku Ajan Çatışması (yüksek karar entropisi)"
+        }
+      ],
+      "dean_chair_advisories": [],
+      "top3_findings": [
+        {
+          "pathology": "Synovitis",
+          "probability": 0.6327
+        },
+        {
+          "pathology": "Lateral OA",
+          "probability": 0.5904
+        },
+        {
+          "pathology": "Medial Meniscus",
+          "probability": 0.565
+        }
+      ],
+      "clinical_report_tr": "Çalışma ID: 1.2.826.0.1.3680043.8.498.10067514707072572280263481548497591402\nTriyaj Düzeyi: ACIL_RADYOLOG_INCELEMESI | Radyolog Onayı: EVET (Zorunlu)\nÖne Çıkan İlk 3 Bulgu: Synovitis (%63.3), Lateral OA (%59.0), Medial Meniscus (%56.5)\nÇekimserlik / Sınır Bandı Bulguları: ACL (0.53), Medial Meniscus (0.56), Lateral Meniscus (0.52), Medial OA (0.41), Lateral OA (0.59)\nGrad-CAM XAI Denetimi (Effusion): WARNING_EDGE_FOCUS\nNot: Bu çıktı klinik karar destek amaçlıdır; kesin tanı uzman radyolog onayına tabidir."
+    }
+  ],
+  "operational_tree_events": [
+    {
+      "timestamp": "2026-12-05T01:27:47",
+      "world": "W1_ORCHESTRATOR",
+      "country": "BOOT",
+      "capital": "DATA=rsna-knee-abnormality-detection",
+      "gold_auc": null,
+      "weak_auc": null,
+      "cost_s": 0.01,
+      "status": "RAM=71.0% | D_Free=462.65GB"
+    },
+    {
+      "timestamp": "2026-12-05T01:27:48",
+      "world": "W1_ORCHESTRATOR",
+      "country": "DATA_AUDIT",
+      "capital": "N_TR=4407_GOLD=58",
+      "gold_auc": null,
+      "weak_auc": null,
+      "cost_s": 0.836,
+      "status": "DICOM_READY=100/100"
+    },
+    {
+      "timestamp": "2026-12-05T01:27:58",
+      "world": "W3_MULTI_AGENT",
+      "country": "LABELING_AGENT",
+      "capital": "TRAINED_GUIDE_OOF",
+      "gold_auc": 0.7071,
+      "weak_auc": null,
+      "cost_s": 9.198,
+      "status": "ConfErr=117 | 1stPlaceAgentAUC=0.943"
+    },
+    {
+      "timestamp": "2026-12-05T01:28:02",
+      "world": "W2_CV_ENGINE",
+      "country": "FEATURE_LAYER",
+      "capital": "DIM=146",
+      "gold_auc": null,
+      "weak_auc": null,
+      "cost_s": 4.968,
+      "status": "MULTIMODAL_REAL_MRI+GEOMETRY (350 train / 3 test MRI studies)"
+    },
+    {
+      "timestamp": "2026-12-05T01:28:03",
+      "world": "W2_CV_ENGINE",
+      "country": "LEAKAGE_GUARD",
+      "capital": "MULTILABEL_STRATIFIED_5FOLD",
+      "gold_auc": null,
+      "weak_auc": null,
+      "cost_s": 0.021,
+      "status": "LEAK_FREE=TRUE | folds=[72, 69, 70, 70, 69]"
+    },
+    {
+      "timestamp": "2026-12-05T01:28:05",
+      "world": "W2_CV_ENGINE",
+      "country": "FOLD_1_OF_5",
+      "capital": "DUALCORE_GBDT_ADVISOR",
+      "gold_auc": 0.5859,
+      "weak_auc": 0.6455,
+      "cost_s": 2.109,
+      "status": "OOF_LOCKED"
+    },
+    {
+      "timestamp": "2026-12-05T01:28:07",
+      "world": "W2_CV_ENGINE",
+      "country": "FOLD_2_OF_5",
+      "capital": "DUALCORE_GBDT_ADVISOR",
+      "gold_auc": 0.6866,
+      "weak_auc": 0.5937,
+      "cost_s": 2.01,
+      "status": "OOF_LOCKED"
+    },
+    {
+      "timestamp": "2026-12-05T01:28:08",
+      "world": "W2_CV_ENGINE",
+      "country": "FOLD_3_OF_5",
+      "capital": "DUALCORE_GBDT_ADVISOR",
+      "gold_auc": 0.6872,
+      "weak_auc": 0.6156,
+      "cost_s": 1.86,
+      "status": "OOF_LOCKED"
+    },
+    {
+      "timestamp": "2026-12-05T01:28:10",
+      "world": "W2_CV_ENGINE",
+      "country": "FOLD_4_OF_5",
+      "capital": "DUALCORE_GBDT_ADVISOR",
+      "gold_auc": 0.6549,
+      "weak_auc": 0.6139,
+      "cost_s": 1.939,
+      "status": "OOF_LOCKED"
+    },
+    {
+      "timestamp": "2026-12-05T01:28:13",
+      "world": "W2_CV_ENGINE",
+      "country": "FOLD_5_OF_5",
+      "capital": "DUALCORE_GBDT_ADVISOR",
+      "gold_auc": 0.5734,
+      "weak_auc": 0.5135,
+      "cost_s": 2.126,
+      "status": "OOF_LOCKED"
+    },
+    {
+      "timestamp": "2026-12-05T01:28:13",
+      "world": "W2_CV_ENGINE",
+      "country": "FINAL_OOF_VERDICT",
+      "capital": "ROLLBACK_TO_BASE",
+      "gold_auc": 0.6379,
+      "weak_auc": 0.6061,
+      "cost_s": 10.465,
+      "status": "Temp(k=0.88,b=0.04) | MacroF1=0.3147"
+    },
+    {
+      "timestamp": "2026-12-05T01:28:13",
+      "world": "W2_CV_ENGINE",
+      "country": "XAI_GRADCAM",
+      "capital": "TARGET=Effusion",
+      "gold_auc": null,
+      "weak_auc": null,
+      "cost_s": 0.427,
+      "status": "Sanity=WARNING_EDGE_FOCUS | Focus=0.29 | Peak=(0.714, 0.915)"
+    },
+    {
+      "timestamp": "2026-12-05T01:28:13",
+      "world": "W3_MULTI_AGENT",
+      "country": "CLINICAL_TRIAGE",
+      "capital": "TEST_N=3",
+      "gold_auc": null,
+      "weak_auc": null,
+      "cost_s": 0.0,
+      "status": "HITL_FLAGGED=3/3"
+    }
+  ],
+  "total_elapsed_s": 25.95
+}

@@ -20,6 +20,7 @@ venv/
 *.pth
 *.onnx
 *.npz
+!deploy_artifacts/v61_5_live_weights.npz
 *.pkl
 *.parquet
 *.dcm
