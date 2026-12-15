@@ -16,7 +16,13 @@ from PIL import Image
 
 from ..agents.labeling_agent import RadiologyLabelingAgent
 from ..agents.triage_agent import ClinicalTriageAgent
-from ..config import DEAN_PATHOLOGIES, TARGET_COLS, W13Config, get_system_resources
+from ..config import (
+    DEAN_PATHOLOGIES,
+    TARGET_COLS,
+    W13Config,
+    detect_compute_device,
+    get_system_resources,
+)
 from ..cv.backbones import KneeCVHybridNet
 from ..cv.gradcam import GradCAMExplainer, GradCAMResult
 from ..data.preprocessing import (
@@ -50,7 +56,12 @@ class RSNADeployService:
 
     def __init__(self, cfg: Optional[W13Config] = None) -> None:
         self.cfg = cfg or W13Config()
-        torch.set_num_threads(2)
+        dev_str, gpu_name, gpu_vram = detect_compute_device()
+        self.device = torch.device(dev_str)
+        self.gpu_name = gpu_name
+        self.gpu_vram_gb = gpu_vram
+        if self.device.type == "cpu":
+            torch.set_num_threads(2)
         self.vault_loaded = False
         self.temperature = (1.0, 0.0)
         self.model_version = "W13_HYBRID_FALLBACK"
@@ -65,7 +76,7 @@ class RSNADeployService:
                 backbone_name=self.cfg.backbone_name,
                 num_classes=len(TARGET_COLS),
                 pretrained=False,
-            ).eval()
+            ).to(self.device).eval()
             self._load_vault_if_exists()
             self.explainer = GradCAMExplainer(self.model, self.model.get_gradcam_target_layer())
 
@@ -92,7 +103,7 @@ class RSNADeployService:
                 "temperature_k": float(data["temperature_k"]),
                 "n_views": int(data["n_views"]),
             }
-            self.convnext = tvm.convnext_tiny(weights=tvm.ConvNeXt_Tiny_Weights.DEFAULT).eval()
+            self.convnext = tvm.convnext_tiny(weights=tvm.ConvNeXt_Tiny_Weights.DEFAULT).to(self.device).eval()
             for p in self.convnext.parameters():
                 p.requires_grad_(False)
             self.temperature = (self.live_v615["temperature_k"], 0.0)
@@ -107,7 +118,7 @@ class RSNADeployService:
         if not vault_path.exists() or self.model is None:
             return
         try:
-            ckpt = torch.load(vault_path, map_location="cpu", weights_only=False)
+            ckpt = torch.load(vault_path, map_location=self.device, weights_only=False)
             if "cv_backbone_state" in ckpt:
                 self.model.load_state_dict(ckpt["cv_backbone_state"], strict=False)
                 self.vault_loaded = True
@@ -123,7 +134,9 @@ class RSNADeployService:
             "version": "13.5.0",
             "model_version": self.model_version,
             "backbone": "convnext_tiny_catavgmax" if self.live_v615 is not None else self.cfg.backbone_name,
-            "device": "cpu",
+            "device": str(self.device),
+            "gpu_name": self.gpu_name,
+            "gpu_vram_gb": self.gpu_vram_gb,
             "vault_loaded": self.vault_loaded,
             "trained_views": self.live_v615["n_views"] if self.live_v615 is not None else 0,
             "cv_report_available": report_exists,
@@ -153,7 +166,7 @@ class RSNADeployService:
         img_f = clahe_gray.astype(np.float32) / 255.0
         chw = np.stack([img_f, img_f, img_f], axis=0)
         chw = (chw - IMAGENET_MEAN) / IMAGENET_STD
-        inp = torch.from_numpy(chw).unsqueeze(0)
+        inp = torch.from_numpy(chw).unsqueeze(0).to(self.device)
 
         with torch.no_grad():
             fmap_raw = self.convnext.features(inp)  # (1, 768, 7, 7)
@@ -184,7 +197,8 @@ class RSNADeployService:
         # Sınıf-özgü gerçek Grad-CAM: lineer V61.5 ağırlığını 1536-d CatAvgMax uzayına geri yansıt
         w_pca = 0.65 * w["ridge_coef"][cam_idx] + 0.35 * w["clf_coef"][cam_idx]
         w_feat = (w_pca @ w["pca_components"]) / (w["scaler_scale"] + 1e-8)
-        score = (feat_norm[0] * torch.from_numpy(w_feat.astype(np.float32))).sum()
+        w_feat_t = torch.from_numpy(w_feat.astype(np.float32)).to(self.device)
+        score = (feat_norm[0] * w_feat_t).sum()
         grad = torch.autograd.grad(score, fmap, retain_graph=False)[0][0]  # (768, 7, 7)
         acts = fmap.detach()[0]
 
@@ -257,7 +271,7 @@ class RSNADeployService:
             )
         else:
             assert self.model is not None and self.explainer is not None
-            inp = torch.from_numpy(chw).unsqueeze(0)
+            inp = torch.from_numpy(chw).unsqueeze(0).to(self.device)
             with torch.no_grad():
                 det = self.model.forward_detailed(inp)
                 k_temp, b_temp = self.temperature

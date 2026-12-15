@@ -9,7 +9,7 @@ if not defined VENV_PY (
     echo [HATA] rsna_w13_venv bulunamadi. Once 0_Kurulum_Yerel_Venv.bat dosyasini calistirin.
     exit /b 1
 )
-"%VENV_PY%" -c "import fastapi, uvicorn, opentelemetry.environment_variables" >nul 2>&1
+"%VENV_PY%" -c "from fastapi import FastAPI; import uvicorn, torch" >nul 2>&1
 if errorlevel 1 (
     echo [HATA] Bulunan venv bozuk/eksik: %VENV_PY%
     echo        Google Drive uzun yol sorunu dosyalari eksik birakmis olabilir.

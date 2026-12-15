@@ -7,7 +7,7 @@ import platform
 import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 
 TARGET_COLS: List[str] = [
     "ACL",
@@ -83,7 +83,7 @@ def resolve_d_path(folder_name: str) -> Path:
 
 
 def remap_moved_d_path(raw_path: str | Path) -> Path:
-    """Önbellekteki eski D:\\... yollarını taşınmış D:\\w14\\... konumuna otomatik eşler."""
+    """Önbellekteki eski D:\\... yollarını taşınmış C:\\w14\\... veya D:\\w14\\... konumuna otomatik eşler."""
     p = Path(raw_path)
     if p.exists():
         return p
@@ -98,18 +98,42 @@ def remap_moved_d_path(raw_path: str | Path) -> Path:
         legacy_prefix = f"d:\\{folder}"
         w14_prefix = f"d:\\w14\\{folder}"
         if low.startswith(legacy_prefix):
-            cand = Path("D:\\w14\\" + s[3:])
-            if cand.exists():
-                return cand
+            rel = s[3:]
+            for cand in (Path("C:\\w14\\" + rel), Path("D:\\w14\\" + rel)):
+                if cand.exists():
+                    return cand
         elif low.startswith(w14_prefix):
-            cand = Path("D:\\" + s[7:])
-            if cand.exists():
-                return cand
+            rel = s[7:]
+            for cand in (Path("C:\\w14\\" + rel), Path("D:\\" + rel)):
+                if cand.exists():
+                    return cand
     return p
 
 
+def detect_compute_device() -> Tuple[str, Optional[str], float]:
+    """Güvenli CUDA GPU algılama (SUBÜ YAZEM RTX GPU -> cuda; eski sürücü/CPU PC -> cpu).
+
+    RSNA_FORCE_CPU=1 ortam değişkeni ile her zaman CPU'ya zorlanabilir.
+    """
+    if os.environ.get("RSNA_FORCE_CPU", "").strip().lower() in ("1", "true", "yes"):
+        return ("cpu", None, 0.0)
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            # Eski sürücü veya uyumsuz CUDA derlemesinde güvenli fallback için küçük duman testi
+            _probe = torch.zeros(1, device="cuda")
+            _ = float(_probe.item())
+            props = torch.cuda.get_device_properties(0)
+            vram_gb = round(props.total_memory / (1024**3), 2)
+            return ("cuda", str(props.name), vram_gb)
+    except Exception:
+        pass
+    return ("cpu", None, 0.0)
+
+
 def detect_data_dir() -> Path:
-    """Öncelik sırası: RSNA_DATA_DIR env -> D:\\w14 -> D: -> Kaggle -> W08 data."""
+    """Öncelik sırası: RSNA_DATA_DIR env -> C:\\w14 -> D:\\w14 -> D: -> Kaggle -> W08 data."""
     env_dir = os.environ.get("RSNA_DATA_DIR")
     if env_dir and Path(env_dir).exists():
         return Path(env_dir)
@@ -128,7 +152,7 @@ def detect_data_dir() -> Path:
 
 
 def detect_output_dir() -> Path:
-    """Çıktı, model ağırlıkları, CV raporları ve submission klasörü (D:\\w14 öncelikli)."""
+    """Çıktı, model ağırlıkları, CV raporları ve submission klasörü (C:\\w14 / D:\\w14 öncelikli)."""
     env_out = os.environ.get("RSNA_OUT_DIR")
     if env_out:
         out = Path(env_out)
@@ -142,9 +166,9 @@ def detect_output_dir() -> Path:
     return out
 
 
-def get_system_resources() -> Dict[str, float | str | int]:
-    """Windows ve Linux uyumlu güvenli RAM / Disk / CPU ölçümü (psutil gerekmez)."""
-    info: Dict[str, float | str | int] = {
+def get_system_resources() -> Dict[str, float | str | int | bool]:
+    """Windows ve Linux uyumlu güvenli RAM / Disk / CPU / NVIDIA GPU ölçümü (psutil gerekmez)."""
+    info: Dict[str, float | str | int | bool] = {
         "os": platform.system(),
         "cpu_cores": os.cpu_count() or 4,
         "ram_total_gb": 0.0,
@@ -189,7 +213,12 @@ def get_system_resources() -> Dict[str, float | str | int]:
         pass
 
     try:
-        disk_path = Path("D:\\") if Path("D:\\").exists() else Path.cwd()
+        if Path(r"C:\w14").exists():
+            disk_path = Path("C:\\")
+        elif Path("D:\\").exists():
+            disk_path = Path("D:\\")
+        else:
+            disk_path = Path.cwd()
         usage = shutil.disk_usage(disk_path)
         info["disk_path"] = str(disk_path)
         info["disk_free_gb"] = round(usage.free / (1024**3), 2)
@@ -197,6 +226,11 @@ def get_system_resources() -> Dict[str, float | str | int]:
         info["disk_used_pct"] = round(100.0 * usage.used / max(usage.total, 1), 1)
     except Exception:
         pass
+
+    dev, gpu_name, vram_gb = detect_compute_device()
+    info["gpu_available"] = dev == "cuda"
+    info["gpu_name"] = gpu_name or "CPU"
+    info["gpu_vram_gb"] = vram_gb
     return info
 
 

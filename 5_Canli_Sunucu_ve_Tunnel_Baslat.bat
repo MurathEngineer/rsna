@@ -43,6 +43,21 @@ if "%IS_STARTUP%"=="1" (
 timeout /t 5 /nobreak >nul
 if "%IS_STARTUP%"=="0" start "" "https://gmmengineering.com/poweredby/subu/"
 
+set "CLOUDFLARED_EXE="
+for %%C in ("C:\Program Files (x86)\cloudflared\cloudflared.exe" "C:\Program Files\cloudflared\cloudflared.exe" "%LOCALAPPDATA%\Microsoft\WinGet\Links\cloudflared.exe") do (
+    if not defined CLOUDFLARED_EXE if exist "%%~C" set "CLOUDFLARED_EXE=%%~C"
+)
+if not defined CLOUDFLARED_EXE (
+    for /f "delims=" %%C in ('where cloudflared 2^>nul') do (
+        if not defined CLOUDFLARED_EXE set "CLOUDFLARED_EXE=%%C"
+    )
+)
+if not defined CLOUDFLARED_EXE (
+    echo [UYARI] cloudflared.exe bulunamadi! Kurmak icin: winget install Cloudflare.cloudflared
+    if "%IS_STARTUP%"=="0" pause
+    exit /b 1
+)
+
 :TUNNEL_LOOP
 echo [2/2] Internet baglantisi kontrol ediliyor...
 ping -n 1 -w 2000 1.1.1.1 >nul 2>&1
@@ -52,8 +67,8 @@ if errorlevel 1 (
     goto TUNNEL_LOOP
 )
 
-echo [ONLINE] Internet hazir. Cloudflare Tunnel (subu-api.gmmengineering.com) baglaniyor...
-"C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel run --token "%CF_TUNNEL_TOKEN%"
+echo [ONLINE] Internet hazir. Cloudflare Tunnel baglaniyor...
+"%CLOUDFLARED_EXE%" tunnel run --token "%CF_TUNNEL_TOKEN%"
 echo [UYARI] Cloudflare Tunnel durdu veya internet koptu. 10 saniye sonra yeniden baglanilacak...
 timeout /t 10 /nobreak >nul
 goto TUNNEL_LOOP
