@@ -489,7 +489,11 @@ def run_gradcam_sanity_check(slot_table: Dict[str, Any], study_uids: List[str], 
     arr = load_25d_triplet_tensor(meta["slots"][sname], meta["side"])
     ten = torch.from_numpy(arr).unsqueeze(0).to(DEVICE).requires_grad_(True)
 
-    net = tvm.convnext_tiny(weights=tvm.ConvNeXt_Tiny_Weights.DEFAULT).to(DEVICE).eval()
+    offline_w = CatAvgMaxEncoder._find_offline_weight("convnext_tiny")
+    net = tvm.convnext_tiny(weights=None if offline_w else tvm.ConvNeXt_Tiny_Weights.DEFAULT)
+    if offline_w:
+        net.load_state_dict(torch.load(offline_w, map_location="cpu"), strict=False)
+    net = net.to(DEVICE).eval()
     acts, grads = [], []
     h1 = net.features[-1].register_forward_hook(lambda m, i, o: acts.append(o))
     h2 = net.features[-1].register_full_backward_hook(lambda m, gi, go: grads.append(go[0]))
@@ -745,14 +749,24 @@ def main() -> None:
     tree.emit("CV_SPLIT", "LEAK_FREE_5FOLD", f"Gold={int(is_gold.sum())}_NG={int((~is_gold).sum())}", status="LEAK_FREE=TRUE (overlaps=0)")
 
     # Load knee laterality + 1st-place non-Gold soft labels if present (else local agent fallback)
+    def _find_aux_csv(filename: str) -> Optional[Path]:
+        direct = data_dir / "agent_labels_1st_place" / filename
+        if direct.exists():
+            return direct
+        if Path("/kaggle/input").exists():
+            hits = list(Path("/kaggle/input").rglob(filename))
+            if hits:
+                return hits[0]
+        return None
+
     side_map: Dict[str, str] = {}
-    side_csv = data_dir / "agent_labels_1st_place" / "knee_side.csv"
-    if side_csv.exists():
+    side_csv = _find_aux_csv("knee_side.csv")
+    if side_csv and side_csv.exists():
         sdf = pd.read_csv(side_csv)
         side_map = dict(zip(sdf["StudyInstanceUID"].astype(str), sdf["knee_side"].astype(str)))
 
-    astra_csv = data_dir / "agent_labels_1st_place" / "labels_astra_trained_guide.csv"
-    if astra_csv.exists():
+    astra_csv = _find_aux_csv("labels_astra_trained_guide.csv")
+    if astra_csv and astra_csv.exists():
         adf = pd.read_csv(astra_csv).set_index("StudyInstanceUID")
         y_soft = adf.reindex(train_uids)[TARGET_COLS].fillna(0.1).values.astype(np.float32)
         lbl_src = "1stPlace_Agentic_SoftLabels"
