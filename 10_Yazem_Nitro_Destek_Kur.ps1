@@ -146,56 +146,48 @@ if ($Role -eq "YazemWorker") {
     $env:RSNA_GPU_WORKER_URL = ""
     Write-Host " [OK] RSNA_BIND_HOST=0.0.0.0 | RSNA_GPU_WORKER_URL temizlendi (saf GPU iscisi)." -ForegroundColor Green
 
-    Write-Section "3/4 - Windows Startup (Arka Plan Otomatik GPU Destek Servisi)"
-    $StartupDir = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\Startup"
-    # Nitro 5 ile Cloudflare Tunnel cakismamasi icin eski tunnel startup kisayolu varsa kaldir
-    $OldTunnelLnk = Join-Path $StartupDir "MR4I_Canli_Sunucu_Startup.lnk"
-    if (Test-Path $OldTunnelLnk) {
-        Remove-Item $OldTunnelLnk -Force -ErrorAction SilentlyContinue
-        Write-Host " [BILGI] Cloudflare Tunnel cakismasini onlemek icin eski Tunnel Startup kisayolu kaldirildi." -ForegroundColor Gray
-    }
-    $WorkerBat = Join-Path $RsnaDir "scripts\start_yazem_gpu_worker.bat"
-    if (-not (Test-Path $WorkerBat)) {
-        Write-Host " [HATA] $WorkerBat bulunamadi! Once 8_Yeni_PC_Tam_Kurulum_ve_Otomasyon.ps1 calistirin." -ForegroundColor Red
-        exit 1
-    }
-    $WorkerLnk = Join-Path $StartupDir "MR4I_Yazem_GPU_Destek_Startup.lnk"
-    $Wsh = New-Object -ComObject WScript.Shell
-    $Sc = $Wsh.CreateShortcut($WorkerLnk)
-    $Sc.TargetPath = "cmd.exe"
-    $Sc.Arguments = "/c `"`"$WorkerBat`" startup`""
-    $Sc.WorkingDirectory = $RsnaDir
-    $Sc.WindowStyle = 7
-    $Sc.Description = "SUBU YAZEM Arka Plan RTX GPU Destek Motoru (Tailscale -> Nitro 5)"
-    $Sc.Save()
-    Write-Host " [OK] Startup aktif: $WorkerLnk" -ForegroundColor Green
-
-    Write-Section "4/4 - Arka Plan RTX GPU Motorunu Simdi Baslat & Dogrula"
-    Start-Process -FilePath "cmd.exe" -ArgumentList "/c `"`"$WorkerBat`" startup`"" -WorkingDirectory $RsnaDir -WindowStyle Minimized
-    Write-Host " [BEKLENIYOR] FastAPI + PyTorch CUDA yukleniyor (6 sn)..." -ForegroundColor Gray
-    Start-Sleep -Seconds 6
-
-    $CheckUrl = "http://127.0.0.1:$WorkerPort/health"
-    try {
-        $Health = Invoke-RestMethod -Uri $CheckUrl -TimeoutSec 5
-        Write-Host " [CANLI] Durum: $($Health.status) | Cihaz: $($Health.device) | GPU: $($Health.gpu_name) ($($Health.gpu_vram_gb) GB VRAM)" -ForegroundColor Green
-    } catch {
-        Write-Host " [NOT] Sunucu henuz basliyor olabilir; birkac saniye sonra tarayicidan $CheckUrl kontrol edin." -ForegroundColor Yellow
+    Write-Section "3/4 - Sistem Tepsisi (Tray) + Gorev Yoneticisi Otomatik Baslangic"
+    $TrayInstaller = Join-Path $RsnaDir "scripts\install_tray_app.ps1"
+    if (Test-Path $TrayInstaller) {
+        & $TrayInstaller -Role "YazemWorker" -YazemTailscaleIp $YazemTailscaleIp -Port $WorkerPort
+    } else {
+        $StartupDir = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\Startup"
+        $OldTunnelLnk = Join-Path $StartupDir "MR4I_Canli_Sunucu_Startup.lnk"
+        if (Test-Path $OldTunnelLnk) {
+            Remove-Item $OldTunnelLnk -Force -ErrorAction SilentlyContinue
+        }
+        $WorkerBat = Join-Path $RsnaDir "scripts\start_yazem_gpu_worker.bat"
+        if (-not (Test-Path $WorkerBat)) {
+            Write-Host " [HATA] $WorkerBat bulunamadi! Once 8_Yeni_PC_Tam_Kurulum_ve_Otomasyon.ps1 calistirin." -ForegroundColor Red
+            exit 1
+        }
+        $WorkerLnk = Join-Path $StartupDir "MR4I_Yazem_GPU_Destek_Startup.lnk"
+        $Wsh = New-Object -ComObject WScript.Shell
+        $Sc = $Wsh.CreateShortcut($WorkerLnk)
+        $Sc.TargetPath = "cmd.exe"
+        $Sc.Arguments = "/c `"`"$WorkerBat`" startup`""
+        $Sc.WorkingDirectory = $RsnaDir
+        $Sc.WindowStyle = 7
+        $Sc.Description = "SUBU YAZEM Arka Plan RTX GPU Destek Motoru (Tailscale -> Nitro 5)"
+        $Sc.Save()
+        Start-Process -FilePath "cmd.exe" -ArgumentList "/c `"`"$WorkerBat`" startup`"" -WorkingDirectory $RsnaDir -WindowStyle Minimized
     }
 
-    Write-Host ""
+    Write-Section "4/4 - SUBU YAZEM RTX GPU Destek Ozeti"
     Write-Host "========================================================================" -ForegroundColor Green
     Write-Host " SUBU YAZEM ARKA PLAN GPU DESTEK SUNUCUSU HAZIR!" -ForegroundColor Green
     Write-Host " - Tailscale Adresi : http://$YazemTailscaleIp`:$WorkerPort" -ForegroundColor White
+    Write-Host " - Sistem Tepsisi   : Sag alt saat yaninda MR4I simgesi (cift tik = canli log)" -ForegroundColor White
+    Write-Host " - Gorev Yoneticisi : MR4I AI & RTX GPU Motoru (Islemler + Baslangic)" -ForegroundColor White
     Write-Host " - SSH Kullanici    : $env:USERNAME" -ForegroundColor White
     Write-Host " - Simdi Nitro 5 ('g') uzerinde ayni komutu calistirarak baglayin." -ForegroundColor White
     Write-Host "========================================================================" -ForegroundColor Green
 }
 else {
     # ==========================================================================
-    # ROL B: ACER NITRO 5 'g' (ANA ISTEMCI - OTOMATIK RTX GPU OFFLOAD)
+    # ROL B: ACER NITRO 5 'g' (ANA ISTEMCI - OTOMATIK RTX GPU OFFLOAD + TRAY)
     # ==========================================================================
-    Write-Section "1/4 - Nitro 5 Otomatik Arka Plan GPU Offload Ayari"
+    Write-Section "1/5 - Nitro 5 Otomatik Arka Plan GPU Offload Ayari"
     $WorkerUrl = "http://${YazemTailscaleIp}:${WorkerPort}"
     [Environment]::SetEnvironmentVariable("RSNA_GPU_WORKER_URL", $WorkerUrl, "User")
     $env:RSNA_GPU_WORKER_URL = $WorkerUrl
@@ -203,7 +195,7 @@ else {
     Write-Host "      Internet + Tailscale acikken MR analiz & Grad-CAM otomatik YAZEM RTX GPU'da calisir," -ForegroundColor Gray
     Write-Host "      internet kesilince sifir hata ile Nitro 5 yereline duser." -ForegroundColor Gray
 
-    Write-Section "2/4 - SSH Config (Host yazem -> $YazemTailscaleIp)"
+    Write-Section "2/5 - SSH Config (Host yazem -> $YazemTailscaleIp)"
     $SshDir = Join-Path $env:USERPROFILE ".ssh"
     if (-not (Test-Path $SshDir)) { New-Item -ItemType Directory -Path $SshDir -Force | Out-Null }
     $IdPath = Join-Path $SshDir "id_ed25519"
@@ -223,12 +215,20 @@ else {
         Write-Host " [OK] 'Host yazem' zaten $CfgPath icinde mevcut." -ForegroundColor Green
     }
 
-    Write-Section "3/4 - Masaustu Hizli Erisim Kisayolu"
+    Write-Section "3/5 - Masaustu Hizli Erisim Kisayolu"
     $DeskUrl = Join-Path ([Environment]::GetFolderPath("Desktop")) "YAZEM RTX GPU Paneli.url"
     Set-Content -Path $DeskUrl -Value "[InternetShortcut]`r`nURL=$WorkerUrl`r`n" -Encoding ascii
     Write-Host " [OK] Masaustu kisayolu eklendi: $DeskUrl" -ForegroundColor Green
 
-    Write-Section "4/4 - Canli Tailscale Baglanti & RTX GPU Testi"
+    Write-Section "4/5 - Nitro 5 Sistem Tepsisi (Tray) + Gorev Yoneticisi Otomatik Baslangic"
+    $TrayInstaller = Join-Path $RsnaDir "scripts\install_tray_app.ps1"
+    if (Test-Path $TrayInstaller) {
+        & $TrayInstaller -Role "NitroClient" -YazemTailscaleIp $YazemTailscaleIp -Port $WorkerPort
+    } else {
+        Write-Host " [UYARI] $TrayInstaller bulunamadi; sistem tepsisi kurulumu atlandi." -ForegroundColor Yellow
+    }
+
+    Write-Section "5/5 - Canli Tailscale Baglanti & RTX GPU Testi"
     try {
         $Health = Invoke-RestMethod -Uri "$WorkerUrl/health" -TimeoutSec 4
         Write-Host " [BASARILI] YAZEM RTX GPU DESTEGI CANLI!" -ForegroundColor Green
@@ -247,9 +247,10 @@ else {
 
     Write-Host ""
     Write-Host "========================================================================" -ForegroundColor Green
-    Write-Host " NITRO 5 ('g') -> SUBU YAZEM RTX GPU DESTEGI HAZIR!" -ForegroundColor Green
-    Write-Host " - Acik FastAPI penceriniz varsa kapatip yeniden acin ki yeni GPU ayari devreye girsin." -ForegroundColor White
-    Write-Host " - Agir egitim/CV icin: .\scripts\run_on_yazem.ps1 -Script 'scripts\run_cv_pipeline.py' -SyncArtifacts" -ForegroundColor White
-    Write-Host " - Uzaktan Antigravity: Remote-SSH -> 'yazem'" -ForegroundColor White
+    Write-Host " NITRO 5 ('g') -> SUBU YAZEM RTX GPU DESTEGI + SISTEM TEPSISI HAZIR!" -ForegroundColor Green
+    Write-Host " - Sistem Tepsisi   : Sag alt saat yaninda MR4I simgesi (cift tik = canli log)" -ForegroundColor White
+    Write-Host " - Gorev Yoneticisi : MR4I AI & RTX GPU Motoru (Islemler + Baslangic)" -ForegroundColor White
+    Write-Host " - Agir egitim/CV   : .\scripts\run_on_yazem.ps1 -Script 'scripts\run_cv_pipeline.py' -SyncArtifacts" -ForegroundColor White
+    Write-Host " - Uzaktan Antigrav : Remote-SSH -> 'yazem'" -ForegroundColor White
     Write-Host "========================================================================" -ForegroundColor Green
 }

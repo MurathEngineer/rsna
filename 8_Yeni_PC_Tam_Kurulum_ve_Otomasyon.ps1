@@ -226,11 +226,19 @@ if (-not (Test-Path $TokenDst)) {
     Write-Host "       .tunnel_token dosyasini $TokenDst adresine kopyalamaniz yeterlidir." -ForegroundColor Yellow
 }
 
-# OTOMASYON 1: Windows Baslangic (MR4I Canli AI Sunucu + Cloudflare Tunnel Startup Kisayolu)
-$StartupDir = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\Startup"
-$StartupLnk = Join-Path $StartupDir "MR4I_Canli_Sunucu_Startup.lnk"
+# OTOMASYON 1: Windows Baslangic (MR4I Sistem Tepsisi + Gorev Yoneticisi Otomatik Baslangic)
+$TrayInstaller = Join-Path $RsnaDir "scripts\install_tray_app.ps1"
 $TunnelBat = Join-Path $RsnaDir "5_Canli_Sunucu_ve_Tunnel_Baslat.bat"
-if (Test-Path $TunnelBat) {
+if (Test-Path $TrayInstaller) {
+    try {
+        & $TrayInstaller -Role "Auto" -NoLaunch:(-not $StartLiveNow.IsPresent)
+        Write-Host " [OTOMASYON 1 OK] MR4I Sistem Tepsisi (Tray) + Task Manager Baslangic kuruldu." -ForegroundColor Green
+    } catch {
+        Write-Host " [UYARI] Sistem tepsisi kurulumu hata verdi: $($_.Exception.Message)" -ForegroundColor Yellow
+    }
+} elseif (Test-Path $TunnelBat) {
+    $StartupDir = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\Startup"
+    $StartupLnk = Join-Path $StartupDir "MR4I_Canli_Sunucu_Startup.lnk"
     $Wsh = New-Object -ComObject WScript.Shell
     $Sc = $Wsh.CreateShortcut($StartupLnk)
     $Sc.TargetPath = "cmd.exe"
