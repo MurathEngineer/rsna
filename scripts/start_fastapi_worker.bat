@@ -19,6 +19,9 @@ for /f "tokens=5" %%P in ('netstat -ano ^| findstr ":8000 " ^| findstr "LISTENIN
     taskkill /F /PID %%P >nul 2>&1
     timeout /t 1 /nobreak >nul
 )
+set "BIND_HOST=%RSNA_BIND_HOST%"
+if not defined BIND_HOST set "BIND_HOST=127.0.0.1"
 echo  Python: %VENV_PY%
-"%VENV_PY%" -m uvicorn rsna_w13.deploy.app:app --host 127.0.0.1 --port 8000
+echo  Bind  : http://%BIND_HOST%:8000
+"%VENV_PY%" -m uvicorn rsna_w13.deploy.app:app --host %BIND_HOST% --port 8000
 pause

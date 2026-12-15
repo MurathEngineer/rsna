@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import inspect
 import os
+import time
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Any, Dict, Optional
 
+import httpx
 from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
@@ -42,6 +44,12 @@ app.add_middleware(
 )
 
 _service: Optional[RSNADeployService] = None
+_remote_gpu_cache: Dict[str, Any] = {
+    "checked_at": 0.0,
+    "online": False,
+    "health": None,
+}
+_REMOTE_PROBE_TTL_SEC = 20.0
 
 
 def get_service() -> RSNADeployService:
@@ -49,6 +57,109 @@ def get_service() -> RSNADeployService:
     if _service is None:
         _service = RSNADeployService()
     return _service
+
+
+def _get_remote_gpu_url() -> str:
+    return os.environ.get("RSNA_GPU_WORKER_URL", "").strip().rstrip("/")
+
+
+def _probe_remote_gpu_worker(force: bool = False) -> Dict[str, Any]:
+    """Nitro 5 -> SUBÜ YAZEM RTX GPU arka plan destek sunucusunu hızlı yoklar (devre kesicili)."""
+    url = _get_remote_gpu_url()
+    if not url:
+        return {"configured": False, "online": False, "url": None}
+    now = time.monotonic()
+    if not force and (now - float(_remote_gpu_cache["checked_at"])) < _REMOTE_PROBE_TTL_SEC:
+        h = _remote_gpu_cache["health"] or {}
+        return {
+            "configured": True,
+            "url": url,
+            "online": bool(_remote_gpu_cache["online"]),
+            "device": h.get("device"),
+            "gpu_name": h.get("gpu_name"),
+            "gpu_vram_gb": h.get("gpu_vram_gb"),
+            "model_version": h.get("model_version"),
+        }
+    try:
+        with httpx.Client(timeout=1.5) as client:
+            resp = client.get(f"{url}/health", headers={"X-RSNA-Offload-Hop": "1"})
+        if resp.status_code == 200:
+            data = resp.json()
+            _remote_gpu_cache.update({"checked_at": now, "online": True, "health": data})
+            return {
+                "configured": True,
+                "url": url,
+                "online": True,
+                "device": data.get("device"),
+                "gpu_name": data.get("gpu_name"),
+                "gpu_vram_gb": data.get("gpu_vram_gb"),
+                "model_version": data.get("model_version"),
+            }
+    except Exception:
+        pass
+    _remote_gpu_cache.update({"checked_at": now, "online": False, "health": None})
+    return {"configured": True, "url": url, "online": False}
+
+
+def _try_offload_image(
+    file_bytes: bytes,
+    filename: str,
+    target_pathology: Optional[str],
+    offload_hop: Optional[str],
+) -> Optional[Dict[str, Any]]:
+    """İnternet/Tailscale açıksa çıkarım + Grad-CAM işini SUBÜ YAZEM RTX GPU'ya aktarır; yoksa None döner."""
+    if offload_hop == "1":
+        return None
+    status = _probe_remote_gpu_worker()
+    if not status.get("online") or not status.get("url"):
+        return None
+    url = str(status["url"])
+    try:
+        form_data = {"target_pathology": target_pathology} if target_pathology else {}
+        with httpx.Client(timeout=25.0) as client:
+            resp = client.post(
+                f"{url}/api/predict/image",
+                files={"file": (filename, file_bytes, "application/octet-stream")},
+                data=form_data,
+                headers={"X-RSNA-Offload-Hop": "1"},
+            )
+        if resp.status_code == 200:
+            out = resp.json()
+            out["executed_on"] = f"remote_gpu_worker ({status.get('gpu_name') or status.get('device') or 'yazem'})"
+            out["remote_worker_url"] = url
+            return out
+    except Exception:
+        _remote_gpu_cache["checked_at"] = time.monotonic()
+        _remote_gpu_cache["online"] = False
+    return None
+
+
+def _try_offload_demo(
+    req: "DemoRequest",
+    offload_hop: Optional[str],
+) -> Optional[Dict[str, Any]]:
+    if offload_hop == "1":
+        return None
+    status = _probe_remote_gpu_worker()
+    if not status.get("online") or not status.get("url"):
+        return None
+    url = str(status["url"])
+    try:
+        with httpx.Client(timeout=15.0) as client:
+            resp = client.post(
+                f"{url}/api/predict/demo",
+                json={"seed": req.seed, "target_pathology": req.target_pathology},
+                headers={"X-RSNA-Offload-Hop": "1"},
+            )
+        if resp.status_code == 200:
+            out = resp.json()
+            out["executed_on"] = f"remote_gpu_worker ({status.get('gpu_name') or status.get('device') or 'yazem'})"
+            out["remote_worker_url"] = url
+            return out
+    except Exception:
+        _remote_gpu_cache["checked_at"] = time.monotonic()
+        _remote_gpu_cache["online"] = False
+    return None
 
 
 class ReportRequest(BaseModel):
@@ -68,8 +179,11 @@ def dashboard() -> HTMLResponse:
 
 
 @app.get("/health")
-def health():
-    return get_service().health()
+def health(x_rsna_offload_hop: Optional[str] = Header(default=None)):
+    info = get_service().health()
+    if x_rsna_offload_hop != "1":
+        info["remote_gpu_worker"] = _probe_remote_gpu_worker(force=True)
+    return info
 
 
 @app.get("/api/targets")
@@ -129,13 +243,22 @@ def kaggle_master_py():
 
 
 @app.post("/api/predict/demo")
-def predict_demo(req: DemoRequest):
-    return get_service().predict_demo_phantom(seed=req.seed, target_pathology=req.target_pathology)
+def predict_demo(req: DemoRequest, x_rsna_offload_hop: Optional[str] = Header(default=None)):
+    remote = _try_offload_demo(req, x_rsna_offload_hop)
+    if remote is not None:
+        return remote
+    res = get_service().predict_demo_phantom(seed=req.seed, target_pathology=req.target_pathology)
+    res["executed_on"] = "local"
+    return res
 
 
 @app.post("/api/predict/real-gold/{case_id}")
-def predict_real_gold(case_id: int = 1, target_pathology: Optional[str] = "Effusion"):
-    """Runs live CV + Grad-CAM + Triage on a real Gold58 patient knee MRI slice from D:\\w14 (or D:)."""
+def predict_real_gold(
+    case_id: int = 1,
+    target_pathology: Optional[str] = "Effusion",
+    x_rsna_offload_hop: Optional[str] = Header(default=None),
+):
+    """Runs live CV + Grad-CAM + Triage on a real Gold58 patient knee MRI slice from D:\\w14 (or C:\\w14)."""
     import json
     ser_path = detect_output_dir() / "ablation_v61" / "seriated_slots_n258.json"
     if not ser_path.exists():
@@ -150,11 +273,19 @@ def predict_real_gold(case_id: int = 1, target_pathology: Optional[str] = "Effus
     img_path = remap_moved_d_path(slots[sname]["triplet"][1])
     if not img_path.exists():
         raise HTTPException(status_code=404, detail=f"MR kesiti bulunamadı: {img_path}")
+    raw_bytes = img_path.read_bytes()
+    fname = f"GOLD58_{uid[-10:]}_{sname}.jpeg"
+    remote = _try_offload_image(raw_bytes, fname, target_pathology or "Effusion", x_rsna_offload_hop)
+    if remote is not None:
+        remote["real_study_uid"] = uid
+        remote["real_slot"] = sname
+        return remote
     res = get_service().predict_image_bytes(
-        file_bytes=img_path.read_bytes(),
-        filename=f"GOLD58_{uid[-10:]}_{sname}.jpeg",
+        file_bytes=raw_bytes,
+        filename=fname,
         target_pathology=target_pathology or "Effusion",
     )
+    res["executed_on"] = "local"
     res["real_study_uid"] = uid
     res["real_slot"] = sname
     return res
@@ -164,16 +295,23 @@ def predict_real_gold(case_id: int = 1, target_pathology: Optional[str] = "Effus
 async def predict_image(
     file: UploadFile = File(...),
     target_pathology: Optional[str] = Form(default=None),
+    x_rsna_offload_hop: Optional[str] = Header(default=None),
 ):
     data = await file.read()
     if not data:
         raise HTTPException(status_code=400, detail="Boş dosya yüklendi.")
+    fname = file.filename or "slice.dcm"
+    remote = _try_offload_image(data, fname, target_pathology or None, x_rsna_offload_hop)
+    if remote is not None:
+        return remote
     try:
-        return get_service().predict_image_bytes(
+        res = get_service().predict_image_bytes(
             file_bytes=data,
-            filename=file.filename or "slice.dcm",
+            filename=fname,
             target_pathology=target_pathology or None,
         )
+        res["executed_on"] = "local"
+        return res
     except Exception as exc:
         raise HTTPException(status_code=422, detail=f"Görüntü işlenemedi: {exc}") from exc
 
