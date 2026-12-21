@@ -44,6 +44,11 @@ IRIS_SECTOR_MAP: Dict[str, Dict[str, str]] = {
         "owner": "MLOps & Deploy Ekibi",
         "scope": "submission.csv şema doğrulama, Kaggle GPU push/submit, Railway 7/24 API & Web Portal köprüsü",
     },
+    "S07_V63_ABLATION": {
+        "module": "rsna_w13.sectors.s07_v63_ablation",
+        "owner": "Ortak Akıl & Ablasyon Hakem Ekibi",
+        "scope": "Asimetrik açık-çözüm eleştiri ağırlıkları, 9 Bayrak, 1-3-7-7 kümelenmiş merkeziyet ve %100 33-CV Ortak Akıl",
+    },
 }
 
 

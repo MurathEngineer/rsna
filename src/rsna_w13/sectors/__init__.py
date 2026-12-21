@@ -39,6 +39,18 @@ from .s05_calibration_xai import (
     clinical_red_button_triage,
 )
 from .s06_pipeline_submit import IRIS_SECTOR_MAP, validate_submission_df
+from .s07_v63_ablation import (
+    CANONICAL_3D_ROI_PRIORS,
+    PEER_OPEN_SOLUTIONS,
+    TIER_2_PILLARS_3,
+    TIER_3_CLUSTERS_7,
+    V63_NINE_FLAGS,
+    V63_TOPOLOGY_SPEC,
+    compute_peer_critique_weights,
+    extract_nine_study_flags,
+    fuse_1_3_7_7_common_mind_fold,
+    validate_asymmetric_peer_protocol,
+)
 
 __all__ = [
     "IRIS_SECTOR_MAP",
@@ -60,4 +72,14 @@ __all__ = [
     "apply_v56_monotonic_advisor",
     "clinical_red_button_triage",
     "validate_submission_df",
+    "V63_NINE_FLAGS",
+    "V63_TOPOLOGY_SPEC",
+    "TIER_2_PILLARS_3",
+    "TIER_3_CLUSTERS_7",
+    "CANONICAL_3D_ROI_PRIORS",
+    "PEER_OPEN_SOLUTIONS",
+    "validate_asymmetric_peer_protocol",
+    "compute_peer_critique_weights",
+    "extract_nine_study_flags",
+    "fuse_1_3_7_7_common_mind_fold",
 ]

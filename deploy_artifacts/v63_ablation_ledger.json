@@ -1,0 +1,711 @@
+{
+  "version": "V63.0_ABLATION",
+  "timestamp": "2026-12-21T16:07:35",
+  "elapsed_s": 401.82,
+  "gold58_fold_sha256": "c53c76900732",
+  "strictly_nested_zero_leak": true,
+  "topology_spec": {
+    "distribution": [
+      1,
+      3,
+      7,
+      7
+    ],
+    "tier_1_apex": 1,
+    "tier_2_plane_pillars": 3,
+    "tier_3_regional_clusters": 7,
+    "tier_4_primary_ring_per_cluster": 7,
+    "nine_flags_count": 9,
+    "cv_pool_total": 33,
+    "cv_pool_participation_pct": 100.0,
+    "v56_min_w_base": 0.82
+  },
+  "nine_flags_schema": [
+    {
+      "id": "F1",
+      "key": "has_SAG_FS",
+      "desc": "Sagittal Fluid-Sensitive (PD/T2 FS) sekans varlığı"
+    },
+    {
+      "id": "F2",
+      "key": "has_SAG_NOFS",
+      "desc": "Sagittal Yapısal (T1/PD Non-FS) sekans varlığı"
+    },
+    {
+      "id": "F3",
+      "key": "has_COR_FS",
+      "desc": "Coronal Fluid-Sensitive sekans varlığı"
+    },
+    {
+      "id": "F4",
+      "key": "has_COR_NOFS",
+      "desc": "Coronal Yapısal Non-FS sekans varlığı"
+    },
+    {
+      "id": "F5",
+      "key": "has_AX_FS",
+      "desc": "Axial Fluid-Sensitive (Patellofemoral/Popliteal) varlığı"
+    },
+    {
+      "id": "F6",
+      "key": "tri_plane_complete",
+      "desc": "3 ortogonal düzlem (Sagittal+Coronal+Axial) tamlığı"
+    },
+    {
+      "id": "F7",
+      "key": "laterality_canonical_conf",
+      "desc": "DICOM/LPS center_x/CNN sol->sağ + Sagittal Z kanonik güveni"
+    },
+    {
+      "id": "F8",
+      "key": "series_depth_density",
+      "desc": "Normalize çalışma seri/kesit yoğunluğu [0, 1]"
+    },
+    {
+      "id": "F9",
+      "key": "structural_fluid_balance",
+      "desc": "Sıvı + Yapısal sekans dengesi ve 140mm FOV eklem kapsaması"
+    }
+  ],
+  "tier_2_pillars_3": [
+    "Sagittal",
+    "Coronal",
+    "Axial"
+  ],
+  "tier_3_clusters_7": [
+    {
+      "id": "C1",
+      "name": "Cruciate Central Pivot",
+      "classes": [
+        "ACL"
+      ],
+      "upward_pillars": {
+        "Sagittal": 0.65,
+        "Coronal": 0.35
+      },
+      "neighbors": [
+        "C4",
+        "C6",
+        "C7"
+      ]
+    },
+    {
+      "id": "C2",
+      "name": "Medial Collateral Stabilizer",
+      "classes": [
+        "MCL"
+      ],
+      "upward_pillars": {
+        "Coronal": 0.7,
+        "Axial": 0.3
+      },
+      "neighbors": [
+        "C3",
+        "C6",
+        "C7"
+      ]
+    },
+    {
+      "id": "C3",
+      "name": "Medial Tibiofemoral Compartment",
+      "classes": [
+        "Medial Meniscus",
+        "Medial OA"
+      ],
+      "upward_pillars": {
+        "Sagittal": 0.5,
+        "Coronal": 0.5
+      },
+      "neighbors": [
+        "C2",
+        "C5",
+        "C6"
+      ]
+    },
+    {
+      "id": "C4",
+      "name": "Lateral Tibiofemoral Compartment",
+      "classes": [
+        "Lateral Meniscus",
+        "Lateral OA"
+      ],
+      "upward_pillars": {
+        "Sagittal": 0.5,
+        "Coronal": 0.5
+      },
+      "neighbors": [
+        "C1",
+        "C5",
+        "C7"
+      ]
+    },
+    {
+      "id": "C5",
+      "name": "Patellofemoral Anterior Articulation",
+      "classes": [
+        "PF OA"
+      ],
+      "upward_pillars": {
+        "Axial": 0.6,
+        "Sagittal": 0.4
+      },
+      "neighbors": [
+        "C3",
+        "C4",
+        "C6"
+      ]
+    },
+    {
+      "id": "C6",
+      "name": "Synovial & Popliteal Fluid Complex",
+      "classes": [
+        "Effusion",
+        "Synovitis",
+        "Baker's"
+      ],
+      "upward_pillars": {
+        "Axial": 0.5,
+        "Sagittal": 0.5
+      },
+      "neighbors": [
+        "C1",
+        "C3",
+        "C5"
+      ]
+    },
+    {
+      "id": "C7",
+      "name": "Osseous Subchondral Trauma",
+      "classes": [
+        "Contusion",
+        "Fracture"
+      ],
+      "upward_pillars": {
+        "Sagittal": 0.55,
+        "Coronal": 0.45
+      },
+      "neighbors": [
+        "C1",
+        "C2",
+        "C6"
+      ]
+    }
+  ],
+  "peer_protocol_audit": {
+    "valid": true,
+    "our_reference_lb": 0.872,
+    "above_peers": 5,
+    "below_peers": 3,
+    "total_advices": 11,
+    "total_critiques": 13,
+    "total_vectors": 24
+  },
+  "peer_critique_weights": [
+    {
+      "axis": "AX7_MULTI_FAMILY_SWA_DISCIPLINE",
+      "title": "Çok-Aileli E2E (ConvNeXt+EffNetV2/DenseNet) + SWA/EMA + Tek-Adım Ablasyon Disiplini",
+      "raw_score": 12.2013,
+      "critique_count": 2,
+      "advice_count": 4,
+      "sources": [
+        "U4:C",
+        "U4:A",
+        "U5:C",
+        "U5:A",
+        "L1:A",
+        "L2:A"
+      ],
+      "priority_rank": 1,
+      "weight_pct": 22.99
+    },
+    {
+      "axis": "AX1_3D_IPP_LATERALITY_Z",
+      "title": "3B IPP·IOP Fiziksel Sıralama + Test LPS/CNN Yan + Sagittal Sol-Diz Z-Tersleme",
+      "raw_score": 9.2139,
+      "critique_count": 2,
+      "advice_count": 1,
+      "sources": [
+        "U1:C",
+        "U2:C",
+        "U2:A"
+      ],
+      "priority_rank": 2,
+      "weight_pct": 17.36
+    },
+    {
+      "axis": "AX4_3D_ROI_INBOX_ATTN",
+      "title": "Kanonik 3B Anatomik ROI Öncülü + Sıfır-Başlatılmış In-Box Uzamsal/Kesit Dikkat",
+      "raw_score": 8.2711,
+      "critique_count": 1,
+      "advice_count": 3,
+      "sources": [
+        "U1:A",
+        "U3:C",
+        "L2:A",
+        "L3:A"
+      ],
+      "priority_rank": 3,
+      "weight_pct": 15.59
+    },
+    {
+      "axis": "AX2_LOSSLESS_2D_FOV",
+      "title": "Kayıpsız uint8 Tekil-Kesit 2B + 140mm Fiziksel FOV (Kayıplı 2.5D JPEG İptali)",
+      "raw_score": 6.9138,
+      "critique_count": 3,
+      "advice_count": 0,
+      "sources": [
+        "U1:C",
+        "U5:C",
+        "L2:C"
+      ],
+      "priority_rank": 4,
+      "weight_pct": 13.03
+    },
+    {
+      "axis": "AX5_HIERARCHY_1_3_7_7",
+      "title": "1-3-7-7 Kümelenmiş Merkeziyet (7 Alt-Bölge -> 3 Düzlem Direği -> 1 Zirve)",
+      "raw_score": 6.8694,
+      "critique_count": 2,
+      "advice_count": 1,
+      "sources": [
+        "U3:C",
+        "U3:A",
+        "L3:C"
+      ],
+      "priority_rank": 5,
+      "weight_pct": 12.94
+    },
+    {
+      "axis": "AX3_NINE_FLAGS_ZERO_GATE",
+      "title": "9 Bayrak Değerimiz (F1..F9) + Sıfır-Başlatılmış Maskeli Sekans Kapısı",
+      "raw_score": 5.5086,
+      "critique_count": 2,
+      "advice_count": 0,
+      "sources": [
+        "U2:C",
+        "U4:C"
+      ],
+      "priority_rank": 6,
+      "weight_pct": 10.38
+    },
+    {
+      "axis": "AX6_33_COMMON_MIND_V56",
+      "title": "33'lü Sistem %100 Yumuşak Katılım + Ortak Akıl Feraset Islahı & V56 (w_base>=0.82)",
+      "raw_score": 4.0892,
+      "critique_count": 1,
+      "advice_count": 2,
+      "sources": [
+        "L1:C",
+        "L1:A",
+        "L3:A"
+      ],
+      "priority_rank": 7,
+      "weight_pct": 7.71
+    }
+  ],
+  "ax1_3d_geometry_proof": {
+    "total_roi_boxes_audited": 292452,
+    "sagittal_series_audited": 9864,
+    "left_knee_test_share_corrupted_by_empty_sidemap": 0.4711,
+    "right_knee_P_lat_gt_med_z": 0.9994,
+    "left_knee_P_lat_lt_med_z_opposite": 0.9994,
+    "raw_uncanonicalized_lateral_meniscus_z_std": 0.1766,
+    "v63_z_reversed_canonical_lateral_meniscus_z_std": 0.0313,
+    "z_variance_reduction_pct": 96.86
+  },
+  "ablation_ledger": [
+    {
+      "step": "V63.0-REF",
+      "name": "V61.5 Kilitli Referans (4 Omurga Eşit Harman)",
+      "gold_auc": 0.7231,
+      "delta_gold_auc": 0.0,
+      "soft_nongold_auc": 0.7205,
+      "combined_cv_score": 0.7217,
+      "log_loss": 0.5467,
+      "macro_f1": 0.3112,
+      "participation_pct": 36.4,
+      "decision": "REFERANS",
+      "per_cluster_auc": {
+        "C1": 0.7243,
+        "C2": 0.5782,
+        "C3": 0.7977,
+        "C4": 0.6659,
+        "C5": 0.6615,
+        "C6": 0.7574,
+        "C7": 0.7569
+      },
+      "per_class_auc": {
+        "ACL": 0.7243,
+        "MCL": 0.5782,
+        "Medial Meniscus": 0.7861,
+        "Lateral Meniscus": 0.6199,
+        "Medial OA": 0.8093,
+        "Lateral OA": 0.7118,
+        "PF OA": 0.6615,
+        "Effusion": 0.8534,
+        "Synovitis": 0.5675,
+        "Baker's": 0.8514,
+        "Contusion": 0.7665,
+        "Fracture": 0.7472
+      }
+    },
+    {
+      "step": "V63-NEG1",
+      "name": "[NEGATİF KONTROL · AX1] Kanonik Yön Bozulması (Rastgele H-Flip vs Kanonik EffNet-B0)",
+      "gold_auc": 0.6973,
+      "delta_gold_auc": -0.0258,
+      "soft_nongold_auc": 0.6771,
+      "combined_cv_score": 0.6862,
+      "log_loss": 0.5595,
+      "macro_f1": 0.3813,
+      "participation_pct": 12.1,
+      "decision": "RED (Kanonik 0.7044'ten düşüş)",
+      "per_cluster_auc": {
+        "C1": 0.712,
+        "C2": 0.6304,
+        "C3": 0.7064,
+        "C4": 0.6745,
+        "C5": 0.7014,
+        "C6": 0.7128,
+        "C7": 0.7119
+      },
+      "per_class_auc": {
+        "ACL": 0.712,
+        "MCL": 0.6304,
+        "Medial Meniscus": 0.6887,
+        "Lateral Meniscus": 0.7068,
+        "Medial OA": 0.724,
+        "Lateral OA": 0.6422,
+        "PF OA": 0.7014,
+        "Effusion": 0.8335,
+        "Synovitis": 0.5006,
+        "Baker's": 0.8043,
+        "Contusion": 0.7544,
+        "Fracture": 0.6694
+      }
+    },
+    {
+      "step": "V63-NEG2",
+      "name": "[NEGATİF KONTROL · AX3] V62_Sonnet Sıfır-Başlatılmamış N(0,1) Embedding Gürültüsü",
+      "gold_auc": 0.5559,
+      "delta_gold_auc": -0.1672,
+      "soft_nongold_auc": 0.4661,
+      "combined_cv_score": 0.5065,
+      "log_loss": 0.6171,
+      "macro_f1": 0.0434,
+      "participation_pct": 12.1,
+      "decision": "RED (Temiz 0.6965'ten çöküş)",
+      "per_cluster_auc": {
+        "C1": 0.5674,
+        "C2": 0.6825,
+        "C3": 0.6146,
+        "C4": 0.6392,
+        "C5": 0.4852,
+        "C6": 0.4539,
+        "C7": 0.533
+      },
+      "per_class_auc": {
+        "ACL": 0.5674,
+        "MCL": 0.6825,
+        "Medial Meniscus": 0.7284,
+        "Lateral Meniscus": 0.6112,
+        "Medial OA": 0.5008,
+        "Lateral OA": 0.6673,
+        "PF OA": 0.4852,
+        "Effusion": 0.4484,
+        "Synovitis": 0.6523,
+        "Baker's": 0.2609,
+        "Contusion": 0.5978,
+        "Fracture": 0.4681
+      }
+    },
+    {
+      "step": "V63.1a",
+      "name": "33-CV Havuzu (Eski 5 Bayrak · Düz Ortalama)",
+      "gold_auc": 0.7317,
+      "delta_gold_auc": 0.0086,
+      "soft_nongold_auc": 0.7476,
+      "combined_cv_score": 0.7404,
+      "log_loss": 0.55,
+      "macro_f1": 0.3135,
+      "participation_pct": 100.0,
+      "decision": "BAZ HAVUZ",
+      "per_cluster_auc": {
+        "C1": 0.6961,
+        "C2": 0.6757,
+        "C3": 0.8078,
+        "C4": 0.6931,
+        "C5": 0.6461,
+        "C6": 0.7605,
+        "C7": 0.7397
+      },
+      "per_class_auc": {
+        "ACL": 0.6961,
+        "MCL": 0.6757,
+        "Medial Meniscus": 0.8017,
+        "Lateral Meniscus": 0.6435,
+        "Medial OA": 0.814,
+        "Lateral OA": 0.7427,
+        "PF OA": 0.6461,
+        "Effusion": 0.8596,
+        "Synovitis": 0.5651,
+        "Baker's": 0.8569,
+        "Contusion": 0.7557,
+        "Fracture": 0.7236
+      }
+    },
+    {
+      "step": "V63.1b",
+      "name": "9 Bayrak Değerimiz (F1..F9 Biyofiziksel & LPS Yan Bayrakları · 33-CV)",
+      "gold_auc": 0.7303,
+      "delta_gold_auc": 0.0072,
+      "soft_nongold_auc": 0.7479,
+      "combined_cv_score": 0.74,
+      "log_loss": 0.5504,
+      "macro_f1": 0.3135,
+      "participation_pct": 100.0,
+      "decision": "DENGE",
+      "per_cluster_auc": {
+        "C1": 0.6973,
+        "C2": 0.6712,
+        "C3": 0.8086,
+        "C4": 0.6924,
+        "C5": 0.6448,
+        "C6": 0.7593,
+        "C7": 0.7355
+      },
+      "per_class_auc": {
+        "ACL": 0.6973,
+        "MCL": 0.6712,
+        "Medial Meniscus": 0.8017,
+        "Lateral Meniscus": 0.6497,
+        "Medial OA": 0.8155,
+        "Lateral OA": 0.735,
+        "PF OA": 0.6448,
+        "Effusion": 0.8547,
+        "Synovitis": 0.5663,
+        "Baker's": 0.8569,
+        "Contusion": 0.7544,
+        "Fracture": 0.7167
+      }
+    },
+    {
+      "step": "V63.2a",
+      "name": "Eski 5 Bölge Merkezi (Medial+Lateral Birleşik · Sert 7'li Halka)",
+      "gold_auc": 0.7021,
+      "delta_gold_auc": -0.021,
+      "soft_nongold_auc": 0.7216,
+      "combined_cv_score": 0.7128,
+      "log_loss": 0.5602,
+      "macro_f1": 0.3212,
+      "participation_pct": 61.8,
+      "decision": "ARA ADIM",
+      "per_cluster_auc": {
+        "C1": 0.6691,
+        "C2": 0.6236,
+        "C3": 0.7765,
+        "C4": 0.6269,
+        "C5": 0.6499,
+        "C6": 0.7488,
+        "C7": 0.7149
+      },
+      "per_class_auc": {
+        "ACL": 0.6691,
+        "MCL": 0.6236,
+        "Medial Meniscus": 0.7344,
+        "Lateral Meniscus": 0.5826,
+        "Medial OA": 0.8186,
+        "Lateral OA": 0.6712,
+        "PF OA": 0.6499,
+        "Effusion": 0.8422,
+        "Synovitis": 0.5472,
+        "Baker's": 0.8569,
+        "Contusion": 0.7409,
+        "Fracture": 0.6889
+      }
+    },
+    {
+      "step": "V63.2b",
+      "name": "7 Kümelenmiş Bölge Merkezi (C1..C7 Medial/Lateral/PF Ayrı · 7'li Halka)",
+      "gold_auc": 0.7175,
+      "delta_gold_auc": -0.0056,
+      "soft_nongold_auc": 0.725,
+      "combined_cv_score": 0.7216,
+      "log_loss": 0.5535,
+      "macro_f1": 0.3094,
+      "participation_pct": 73.9,
+      "decision": "KABUL",
+      "per_cluster_auc": {
+        "C1": 0.6814,
+        "C2": 0.61,
+        "C3": 0.7867,
+        "C4": 0.695,
+        "C5": 0.6795,
+        "C6": 0.7488,
+        "C7": 0.7148
+      },
+      "per_class_auc": {
+        "ACL": 0.6814,
+        "MCL": 0.61,
+        "Medial Meniscus": 0.7764,
+        "Lateral Meniscus": 0.6435,
+        "Medial OA": 0.7969,
+        "Lateral OA": 0.7466,
+        "PF OA": 0.6795,
+        "Effusion": 0.8422,
+        "Synovitis": 0.5472,
+        "Baker's": 0.8569,
+        "Contusion": 0.7422,
+        "Fracture": 0.6875
+      }
+    },
+    {
+      "step": "V63.3",
+      "name": "33'lü Sistem %100 Yumuşak Katılım (7 Birincil Halka + 26 James-Stein Kuyruk)",
+      "gold_auc": 0.7209,
+      "delta_gold_auc": -0.0022,
+      "soft_nongold_auc": 0.7317,
+      "combined_cv_score": 0.7268,
+      "log_loss": 0.552,
+      "macro_f1": 0.3049,
+      "participation_pct": 100.0,
+      "decision": "KABUL",
+      "per_cluster_auc": {
+        "C1": 0.6777,
+        "C2": 0.6213,
+        "C3": 0.7965,
+        "C4": 0.6902,
+        "C5": 0.6782,
+        "C6": 0.7532,
+        "C7": 0.7203
+      },
+      "per_class_auc": {
+        "ACL": 0.6777,
+        "MCL": 0.6213,
+        "Medial Meniscus": 0.7837,
+        "Lateral Meniscus": 0.6435,
+        "Medial OA": 0.8093,
+        "Lateral OA": 0.7369,
+        "PF OA": 0.6782,
+        "Effusion": 0.8435,
+        "Synovitis": 0.552,
+        "Baker's": 0.8641,
+        "Contusion": 0.7544,
+        "Fracture": 0.6861
+      }
+    },
+    {
+      "step": "V63.4",
+      "name": "1-3-7-7 TAM ORTAK AKIL (7 Bölge -> 3 Düzlem Direği -> 1 Zirve + 9 Bayrak + V56)",
+      "gold_auc": 0.722,
+      "delta_gold_auc": -0.0011,
+      "soft_nongold_auc": 0.7348,
+      "combined_cv_score": 0.729,
+      "log_loss": 0.5518,
+      "macro_f1": 0.2963,
+      "participation_pct": 100.0,
+      "decision": "KAZANAN",
+      "per_cluster_auc": {
+        "C1": 0.6605,
+        "C2": 0.6168,
+        "C3": 0.8226,
+        "C4": 0.6939,
+        "C5": 0.6924,
+        "C6": 0.7505,
+        "C7": 0.7051
+      },
+      "per_class_auc": {
+        "ACL": 0.6605,
+        "MCL": 0.6168,
+        "Medial Meniscus": 0.8017,
+        "Lateral Meniscus": 0.6547,
+        "Medial OA": 0.8434,
+        "Lateral OA": 0.7331,
+        "PF OA": 0.6924,
+        "Effusion": 0.8298,
+        "Synovitis": 0.552,
+        "Baker's": 0.8696,
+        "Contusion": 0.7449,
+        "Fracture": 0.6653
+      }
+    },
+    {
+      "step": "V63-NEG3",
+      "name": "[NEGATİF KONTROL · V56] Monotonik Korumayı İhlal (w_base=0.35 < 0.82)",
+      "gold_auc": 0.6441,
+      "delta_gold_auc": -0.079,
+      "soft_nongold_auc": 0.7135,
+      "combined_cv_score": 0.6822,
+      "log_loss": 0.5905,
+      "macro_f1": 0.2644,
+      "participation_pct": 100.0,
+      "decision": "RED (V56 Koruması Doğrulandı)",
+      "per_cluster_auc": {
+        "C1": 0.614,
+        "C2": 0.6599,
+        "C3": 0.6926,
+        "C4": 0.6502,
+        "C5": 0.6641,
+        "C6": 0.6097,
+        "C7": 0.638
+      },
+      "per_class_auc": {
+        "ACL": 0.614,
+        "MCL": 0.6599,
+        "Medial Meniscus": 0.5962,
+        "Lateral Meniscus": 0.6099,
+        "Medial OA": 0.7891,
+        "Lateral OA": 0.6905,
+        "PF OA": 0.6641,
+        "Effusion": 0.7255,
+        "Synovitis": 0.4026,
+        "Baker's": 0.7011,
+        "Contusion": 0.5816,
+        "Fracture": 0.6944
+      }
+    }
+  ],
+  "common_mind_rescue": {
+    "swin_t_gold_auc_before": 0.6522,
+    "swin_t_gold_auc_after": 0.6818,
+    "roi_crop_gold_auc_before": 0.6921,
+    "roi_crop_gold_auc_after": 0.7144
+  },
+  "temperature_k_ref": 0.5495,
+  "temperature_k_v63": 0.5733,
+  "v63_winner": {
+    "step": "V63.1a",
+    "name": "33-CV Havuzu (Eski 5 Bayrak · Düz Ortalama)",
+    "gold_auc": 0.7317,
+    "delta_gold_auc": 0.0086,
+    "soft_nongold_auc": 0.7476,
+    "combined_cv_score": 0.7404,
+    "log_loss": 0.55,
+    "macro_f1": 0.3135,
+    "participation_pct": 100.0,
+    "decision": "BAZ HAVUZ",
+    "per_cluster_auc": {
+      "C1": 0.6961,
+      "C2": 0.6757,
+      "C3": 0.8078,
+      "C4": 0.6931,
+      "C5": 0.6461,
+      "C6": 0.7605,
+      "C7": 0.7397
+    },
+    "per_class_auc": {
+      "ACL": 0.6961,
+      "MCL": 0.6757,
+      "Medial Meniscus": 0.8017,
+      "Lateral Meniscus": 0.6435,
+      "Medial OA": 0.814,
+      "Lateral OA": 0.7427,
+      "PF OA": 0.6461,
+      "Effusion": 0.8596,
+      "Synovitis": 0.5651,
+      "Baker's": 0.8569,
+      "Contusion": 0.7557,
+      "Fracture": 0.7236
+    }
+  }
+}
