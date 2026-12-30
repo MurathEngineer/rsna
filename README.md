@@ -8,7 +8,8 @@ Bu proje, **SUBÜ BMM 517 (Doç. Dr. Ali Furkan Kamanlı)** biyomedikal yapay ze
    - **Hibrit Derin Ağ (`cv/backbones.py`):** `EfficientNet-B0 / ResNet-18 / ConvNeXt-Tiny` + **CBAM (Kanal + Uzamsal Dikkat)** + **ROI Box Attention Pooling** + **FP32 Ultra & 1.58-Bit Ternary (`BitLinear158`) DualCore Başlık** + `FocalBCELoss` + `ModelEMA`.
    - **Açıklanabilir Yapay Zekâ (`cv/gradcam.py`):** Gerçek **Grad-CAM** ısı haritası ve kısayol öğrenme (shortcut learning) odak kontrolü.
 2. **Cross-Validation (Sızıntısız 5-Katlı Çapraz Doğrulama — `cv/cross_validation.py`):**
-   - **Çalışma-Bazlı İzolasyon (`verify_zero_study_leakage`):** Aynı `StudyInstanceUID` asla hem eğitim hem doğrulama katmanında yer almaz.
+   - **Çalışma-Bazlı İzolasyon (`verify_zero_study_leakage`):** Aynı `StudyInstanceUID` asla hem eğitim hem doğrulama katmanında yer almaz. Hasta kimliği (`PatientID`) varsa bölme hasta düzeyinde yapılır; yarışma tablolarında bu sütun yoktur.
+   - **Erken Durdurma:** En iyi epoch, puanlanan katmanda değil eğitim katmanından ayrılan iç doğrulamada seçilir. Bu düzeltmeden önce raporlanan skorlar yeniden üretilmelidir.
    - **Çok Etiketli İteratif Tabakalama (`multilabel_stratified_study_kfold`):** Nadir patolojiler 5 katmana dengeli dağıtılır.
    - **Klinik Metrikler:** Accuracy yerine **Macro ROC-AUC**, sınıf bazlı ROC-AUC, **Macro-F1**, **Recall (Duyarlılık)**, **Log-Loss** ve **Confident Error**.
    - **V56 Monotonik Danışman Koruması (`cv/matoz_advisor.py`):** `w_base >= 0.82` kuralı + fold-içi OOF Temperature Scaling (`p' = σ(k·logit p + b)`).

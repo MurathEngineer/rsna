@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -145,6 +145,10 @@ class RSNAWorkflowAgent:
             if not test_df.empty
             else sample_sub["StudyInstanceUID"].astype(str).tolist()
         )
+        # Yarışma tablolarında hasta kimliği yoktur; eklenirse aynı hasta tek katmanda tutulur
+        patient_ids: Optional[np.ndarray] = None
+        if "PatientID" in train_df.columns and train_df["PatientID"].notna().all():
+            patient_ids = train_df["PatientID"].astype(str).to_numpy()
         Y_gold = np.nan_to_num(train_df[TARGET_COLS].to_numpy(dtype=np.float32), nan=0.0)
 
         self.tree.emit(
@@ -236,6 +240,7 @@ class RSNAWorkflowAgent:
         if n_img_tr > 0:
             active_idx = np.where(has_img_tr)[0]
             cv_uids = [train_uids[i] for i in active_idx]
+            patient_ids = None if patient_ids is None else patient_ids[active_idx]
             X_tr = np.hstack([X_geo_tr[active_idx], X_img_tr[active_idx]]).astype(np.float32)
             X_te = np.hstack([X_geo_te, X_img_te]).astype(np.float32)
             Y_gold_cv = Y_gold[active_idx]
@@ -272,6 +277,7 @@ class RSNAWorkflowAgent:
             plane_coverage_tr=plane_cov_cv,
             X_test=X_te,
             plane_coverage_te=plane_cov_te,
+            group_ids=patient_ids,
         )
 
         # Adım 5: Grad-CAM XAI Sağlamlık Testi (Gerçek MR kesiti varsa gerçek MR üzerinde, yoksa fantomda!)

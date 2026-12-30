@@ -24,7 +24,7 @@ from ..config import (
     get_system_resources,
 )
 from ..cv.backbones import KneeCVHybridNet
-from ..cv.gradcam import GradCAMExplainer, GradCAMResult
+from ..cv.gradcam import GradCAMExplainer, GradCAMResult, center_focus_check
 from ..data.preprocessing import (
     generate_synthetic_knee_mri,
     preprocess_mri_slice,
@@ -204,7 +204,8 @@ class RSNADeployService:
 
         weights = grad.mean(dim=(1, 2), keepdim=True)
         cam_t = torch.relu((weights * acts).sum(dim=0))
-        if float(cam_t.max().item()) <= 1e-8:
+        has_evidence = float(cam_t.max().item()) > 1e-8
+        if not has_evidence:
             cam_t = (weights.abs() * acts.abs()).sum(dim=0)
         cam = cam_t.cpu().numpy()
 
@@ -229,10 +230,7 @@ class RSNADeployService:
 
         py, px = np.unravel_index(int(np.argmax(cam_resized)), cam_resized.shape)
         peak_xy = (round(float(px) / max(width, 1), 3), round(float(py) / max(h, 1), 3))
-        y0, y1 = int(h * 0.15), int(h * 0.85)
-        x0, x1 = int(width * 0.15), int(width * 0.85)
-        center_focus = float(cam_resized[y0:y1, x0:x1].sum() / (float(cam_resized.sum()) + 1e-6))
-        sanity = "PASS" if center_focus >= 0.45 else "WARNING_EDGE_FOCUS"
+        center_focus, sanity = center_focus_check(cam_resized, has_evidence)
 
         cam_res = GradCAMResult(
             target_class_idx=cam_idx,
@@ -241,7 +239,7 @@ class RSNADeployService:
             heatmap_u8=heatmap_u8,
             overlay_rgb=overlay_rgb,
             peak_xy_norm=peak_xy,
-            center_focus_score=round(center_focus, 4),
+            center_focus_score=center_focus,
             sanity_status=sanity,
         )
         return probs, probs_ridge, probs_clf, cam_name, cam_res

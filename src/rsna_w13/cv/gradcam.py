@@ -28,12 +28,33 @@ class GradCAMResult:
     overlay_rgb: np.ndarray  # (H, W, 3) uint8
     peak_xy_norm: Tuple[float, float]  # (0..1, 0..1)
     center_focus_score: float  # 0..1 (yüksekse model diz anatomisine odaklandı)
-    sanity_status: str  # PASS | WARNING_EDGE_FOCUS
+    sanity_status: str  # PASS | WARNING_DIFFUSE_FOCUS | WARNING_EDGE_FOCUS
 
     def to_base64_png(self) -> str:
         buf = io.BytesIO()
         Image.fromarray(self.overlay_rgb).save(buf, format="PNG")
         return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def center_focus_check(cam: np.ndarray, has_positive_evidence: bool = True) -> Tuple[float, str]:
+    """Isının merkez kutudaki payını, kutunun alan payıyla karşılaştırır.
+
+    Merkez kutu (%15-%85) görüntünün yaklaşık %49'unu kaplar, yani dümdüz bir harita da 0.49 alır.
+    Bu yüzden sabit bir eşik yerine orana bakılır: 1.0 = rastgele düzey.
+    """
+    h, w = cam.shape
+    y0, y1, x0, x1 = int(h * 0.15), int(h * 0.85), int(w * 0.15), int(w * 0.85)
+    focus = float(cam[y0:y1, x0:x1].sum() / (float(cam.sum()) + 1e-6))
+    ratio = focus / ((y1 - y0) * (x1 - x0) / float(h * w))
+    if not has_positive_evidence:
+        status = "WARNING_DIFFUSE_FOCUS"  # yedek harita gösteriliyor, kanıt sayılmaz
+    elif ratio < 0.9:
+        status = "WARNING_EDGE_FOCUS"
+    elif ratio < 1.1:
+        status = "WARNING_DIFFUSE_FOCUS"
+    else:
+        status = "PASS"
+    return round(focus, 4), status
 
 
 class GradCAMExplainer:
@@ -56,6 +77,7 @@ class GradCAMExplainer:
         self.model.eval()
         self._activations = None
         self._gradients = None
+        has_evidence = False
 
         def fwd_hook(_module, _inp, output):
             self._activations = output.detach()
@@ -78,7 +100,8 @@ class GradCAMExplainer:
                 grads = self._gradients[0]  # (C, h, w)
                 weights = grads.mean(dim=(1, 2), keepdim=True)  # Global Average Pooling
                 cam_t = torch.relu((weights * acts).sum(dim=0))
-                if float(cam_t.max().item()) <= 1e-8:
+                has_evidence = float(cam_t.max().item()) > 1e-8
+                if not has_evidence:
                     # Eğitilmemiş ağırlıklarda tüm harita negatifse mutlak gradyan-aktivasyon enerjisi kullan
                     cam_t = (weights.abs() * acts.abs()).sum(dim=0)
                 cam = cam_t.cpu().numpy()
@@ -119,11 +142,7 @@ class GradCAMExplainer:
         py, px = np.unravel_index(int(np.argmax(cam_resized)), cam_resized.shape)
         peak_xy = (round(float(px) / max(w, 1), 3), round(float(py) / max(h, 1), 3))
 
-        y0, y1 = int(h * 0.15), int(h * 0.85)
-        x0, x1 = int(w * 0.15), int(w * 0.85)
-        total_energy = float(cam_resized.sum()) + 1e-6
-        center_focus = float(cam_resized[y0:y1, x0:x1].sum() / total_energy)
-        sanity = "PASS" if center_focus >= 0.45 else "WARNING_EDGE_FOCUS"
+        center_focus, sanity = center_focus_check(cam_resized, has_evidence)
 
         return GradCAMResult(
             target_class_idx=class_idx,
@@ -132,7 +151,7 @@ class GradCAMExplainer:
             heatmap_u8=heatmap_u8,
             overlay_rgb=overlay_rgb,
             peak_xy_norm=peak_xy,
-            center_focus_score=round(center_focus, 4),
+            center_focus_score=center_focus,
             sanity_status=sanity,
         )
 

@@ -2,12 +2,14 @@
 
 Doç. Dr. Ali Furkan Kamanlı (BMM 517) + RSNA 1. Sıra Prensipleri:
 1. Çalışma / Hasta Bazlı İzolasyon: Aynı StudyInstanceUID asla hem train hem val'de olmaz.
+   Hasta kimliği biliniyorsa `group_ids` ile verilir; aynı hastanın tüm çalışmaları tek katmanda kalır.
 2. Çok Etiketli İteratif Tabakalama (Multilabel Stratified K-Fold): Nadir sınıflar (Fracture, Synovitis)
    tüm 5 katmana dengeli dağıtılır.
 3. Sınıf Dengesizliği Klinik Metrikleri: Accuracy yerine Macro ROC-AUC, Per-Class ROC-AUC,
    Macro-F1, Macro-Recall (Duyarlılık), Precision, Log-Loss ve Confident Error Count.
 4. Sızıntısız Out-Of-Fold (OOF) Kalibrasyon: Temperature Scaling (`p' = σ(k · logit p)`) ve
    V56 MATOZ Danışman Hakemi yalnızca fold eğitim verisiyle fit edilip OOF üzerinde ölçülür.
+5. Erken Durdurma: En iyi epoch, puanlanan katmanda değil eğitim katmanından ayrılan iç doğrulamada seçilir.
 """
 
 from __future__ import annotations
@@ -15,7 +17,7 @@ from __future__ import annotations
 import copy
 import time
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 import torch
@@ -31,6 +33,8 @@ from ..config import TARGET_COLS, W13Config
 from ..observability import InstitutionalSectorMemory, SingleLineOperationalTree
 from .backbones import DualCoreClassifierHead, FocalBCELoss
 from .matoz_advisor import MatozAdvisorReferee
+
+INNER_SPLITS = 7  # erken durdurma için eğitim katmanının ~%15'i
 
 
 def multilabel_stratified_study_kfold(
@@ -89,9 +93,29 @@ def multilabel_stratified_study_kfold(
     return folds
 
 
-def verify_zero_study_leakage(study_uids: List[str], folds: np.ndarray) -> Dict[str, Any]:
-    """Her fold'da eğitim ve doğrulama arasında 0 ortak StudyInstanceUID olduğunu kanıtlar."""
+def grouped_multilabel_folds(
+    y_binary: np.ndarray, group_ids: Sequence[Any], n_splits: int = 5, seed: int = 42
+) -> np.ndarray:
+    """Tabakalamayı satır yerine grup (hasta) düzeyinde yapar; bir grup asla iki katmana bölünmez.
+
+    Her satır kendi grubuysa sonuç `multilabel_stratified_study_kfold` ile birebir aynıdır.
+    """
+    _, first, inv = np.unique(np.asarray(group_ids, dtype=str), return_index=True, return_inverse=True)
+    rank = np.empty(len(first), dtype=np.int64)
+    rank[np.argsort(first)] = np.arange(len(first))  # gruplar ilk görülme sırasında
+    g = rank[inv]
+    y_group = np.zeros((len(first), y_binary.shape[1]), dtype=y_binary.dtype)
+    np.maximum.at(y_group, g, y_binary)
+    return multilabel_stratified_study_kfold(y_group, n_splits=n_splits, seed=seed)[g]
+
+
+def verify_zero_study_leakage(
+    study_uids: Sequence[str], folds: np.ndarray, group_ids: Optional[Sequence[Any]] = None
+) -> Dict[str, Any]:
+    """Her fold'da eğitim ve doğrulama arasında 0 ortak çalışma (ve verildiyse 0 ortak hasta) olduğunu kanıtlar."""
     uids = np.asarray(study_uids)
+    groups = None if group_ids is None else np.asarray(group_ids, dtype=str)
+    group_overlaps = 0
     n_splits = int(folds.max()) + 1
     overlaps = 0
     fold_sizes = []
@@ -100,9 +124,13 @@ def verify_zero_study_leakage(study_uids: List[str], folds: np.ndarray) -> Dict[
         tr_set = set(uids[folds != f].tolist())
         overlaps += len(val_set & tr_set)
         fold_sizes.append(len(val_set))
+        if groups is not None:
+            group_overlaps += len(set(groups[folds == f].tolist()) & set(groups[folds != f].tolist()))
     return {
-        "leakage_free": overlaps == 0,
+        "leakage_free": overlaps == 0 and group_overlaps == 0,
         "overlapping_studies": overlaps,
+        "overlapping_groups": group_overlaps if groups is not None else None,
+        "isolation_level": "study" if groups is None else "group",
         "n_folds": n_splits,
         "fold_sizes": fold_sizes,
     }
@@ -194,13 +222,23 @@ def _train_dualcore_fold(
     Y_tr: np.ndarray,
     W_tr: np.ndarray,
     X_val: np.ndarray,
-    Y_val: np.ndarray,
+    groups_tr: Optional[np.ndarray] = None,
     seed: int = 42,
     epochs: int = 28,
     lr: float = 2e-3,
     weight_decay: float = 2e-2,
 ) -> Tuple[DualCoreClassifierHead, np.ndarray, np.ndarray, np.ndarray]:
-    """DualCore (FP32 + BitLinear158) başlığını AdamW + CosineAnnealing + EarlyStopping ile eğitir."""
+    """DualCore (FP32 + BitLinear158) başlığını AdamW + CosineAnnealing + EarlyStopping ile eğitir.
+
+    Epoch seçimi `X_tr` içinden ayrılan ~%15'lik iç doğrulamayla yapılır; `X_val` yalnızca tahmin
+    içindir ve etiketleri buraya hiç verilmez. İç bölme için veri çok azsa tüm epoch'lar koşulur.
+    """
+    groups = np.arange(len(X_tr)) if groups_tr is None else np.asarray(groups_tr)
+    inner = np.zeros(len(X_tr), dtype=bool)
+    if len(np.unique(groups)) >= 4 * INNER_SPLITS:
+        inner = grouped_multilabel_folds((Y_tr >= 0.5).astype(np.int32), groups, INNER_SPLITS, seed) == 0
+    X_stop, Y_stop, W_stop = X_tr[inner], Y_tr[inner], W_tr[inner]
+    X_tr, Y_tr, W_tr = X_tr[~inner], Y_tr[~inner], W_tr[~inner]
     torch.manual_seed(seed)
     device = torch.device("cpu")  # 8 GB RAM + eski NVIDIA sürücüsü için kararlı CPU (hızlı tablo/embedding)
     model = DualCoreClassifierHead(in_dim=X_tr.shape[1], num_classes=Y_tr.shape[1], hidden=128, dropout=0.25).to(device)
@@ -211,7 +249,9 @@ def _train_dualcore_fold(
     yt = torch.from_numpy(Y_tr.astype(np.float32)).to(device)
     wt = torch.from_numpy(W_tr.astype(np.float32)).unsqueeze(1).to(device)
     xv = torch.from_numpy(X_val.astype(np.float32)).to(device)
-    yv = torch.from_numpy(Y_val.astype(np.float32)).to(device)
+    xs = torch.from_numpy(X_stop.astype(np.float32)).to(device)
+    ys = torch.from_numpy(Y_stop.astype(np.float32)).to(device)
+    ws = torch.from_numpy(W_stop.astype(np.float32)).unsqueeze(1).to(device)
 
     best_loss = float("inf")
     best_state = copy.deepcopy(model.state_dict())
@@ -231,11 +271,13 @@ def _train_dualcore_fold(
             torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
             optimizer.step()
         scheduler.step()
+        if not inner.any():
+            continue
 
         model.eval()
         with torch.no_grad():
-            v_out = model(xv)
-            v_loss = float(nn.functional.binary_cross_entropy_with_logits(v_out["logits"], yv).item())
+            s_bce = nn.functional.binary_cross_entropy_with_logits(model(xs)["logits"], ys, reduction="none")
+            v_loss = float((s_bce * ws).mean().item())
         if v_loss < best_loss - 1e-4:
             best_loss = v_loss
             best_state = copy.deepcopy(model.state_dict())
@@ -245,7 +287,8 @@ def _train_dualcore_fold(
             if bad_epochs >= patience:
                 break
 
-    model.load_state_dict(best_state)
+    if inner.any():
+        model.load_state_dict(best_state)
     model.eval()
     with torch.no_grad():
         v_out = model(xv)
@@ -293,8 +336,12 @@ class LeakFreeCVEngine:
         plane_coverage_tr: np.ndarray,
         X_test: np.ndarray,
         plane_coverage_te: np.ndarray,
+        group_ids: Optional[Sequence[Any]] = None,
     ) -> CVRunArtifact:
-        """Tüm eğitim ve kalibrasyonu katı fold izolasyonuyla yürütür."""
+        """Tüm eğitim ve kalibrasyonu katı fold izolasyonuyla yürütür.
+
+        `group_ids`: satır başına hasta kimliği. Verilmezse izolasyon çalışma (study) düzeyindedir.
+        """
         t_start = time.time()
         n_tr = len(study_uids)
         n_te = len(X_test)
@@ -302,21 +349,25 @@ class LeakFreeCVEngine:
 
         # 1) Gold ve Weak çalışmalar için ayrı ayrı İteratif Çok-Etiketli Tabakalı 5-Fold
         folds = np.full(n_tr, -1, dtype=np.int32)
-        gold_idx = np.where(gold_mask)[0]
-        weak_idx = np.where(~gold_mask)[0]
+        groups = np.asarray(study_uids if group_ids is None else group_ids, dtype=str)
+        # Gold çalışması olan bir hastanın weak çalışmaları da o hastanın gold katmanına gider
+        gold_group = np.isin(groups, groups[gold_mask])
+        gold_idx = np.where(gold_group)[0]
+        weak_idx = np.where(~gold_group)[0]
 
-        if len(gold_idx) >= self.cfg.n_folds:
-            g_folds = multilabel_stratified_study_kfold(
-                Y_gold_targets[gold_idx].astype(np.int32), n_splits=self.cfg.n_folds, seed=self.cfg.seed
+        if len(gold_idx):
+            y_g = np.where(gold_mask[gold_idx, None], Y_gold_targets[gold_idx], 0).astype(np.int32)
+            folds[gold_idx] = grouped_multilabel_folds(
+                y_g, groups[gold_idx], n_splits=self.cfg.n_folds, seed=self.cfg.seed
             )
-            folds[gold_idx] = g_folds
 
-        if len(weak_idx) >= self.cfg.n_folds:
+        if len(weak_idx):
             w_bin = (Y_weak_soft[weak_idx] >= 0.5).astype(np.int32)
-            w_folds = multilabel_stratified_study_kfold(w_bin, n_splits=self.cfg.n_folds, seed=self.cfg.seed + 7)
-            folds[weak_idx] = w_folds
+            folds[weak_idx] = grouped_multilabel_folds(
+                w_bin, groups[weak_idx], n_splits=self.cfg.n_folds, seed=self.cfg.seed + 7
+            )
 
-        leak_audit = verify_zero_study_leakage(study_uids, folds)
+        leak_audit = verify_zero_study_leakage(study_uids, folds, group_ids)
         assert leak_audit["leakage_free"], f"VERİ SIZINTISI TESPİT EDİLDİ: {leak_audit}"
         self.tree.emit(
             "W2_CV_ENGINE",
@@ -364,7 +415,7 @@ class LeakFreeCVEngine:
                 Y_super[tr_m],
                 sample_w,
                 Xva_s,
-                Y_super[val_m],
+                groups_tr=groups[tr_m],
                 seed=self.cfg.seed + f * 17,
             )
             with torch.no_grad():

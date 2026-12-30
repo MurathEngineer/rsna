@@ -80,6 +80,8 @@ class ClinicalTriageAgent:
             hitl_reasons.append(f"K3 Umut-Korku ajan çatışması: {', '.join(k3_alerts)}")
         if gradcam_sanity == "WARNING_EDGE_FOCUS":
             hitl_reasons.append("Grad-CAM odak noktası MR kenar bölgesinde (kısayol öğrenme/artefakt kontrolü gerekli)")
+        elif gradcam_sanity == "WARNING_DIFFUSE_FOCUS":
+            hitl_reasons.append("Grad-CAM belirli bir bölgeye odaklanmıyor; ısı haritası kanıt sayılmamalı")
         if len(borderline) >= 3:
             hitl_reasons.append(f"{len(borderline)} patoloji çekimserlik bandında (0.38-0.62)")
 
