@@ -1,0 +1,54 @@
+# Kaggle puan kartını 3 saatte bir yeniler. Sonuç `kaggle-scores` dalına yazılır, main'e dokunmaz.
+# Gerekli tek sır: KAGGLE_API_TOKEN (Settings > Secrets and variables > Actions).
+name: Kaggle puanları
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/kaggle/**", ".github/workflows/kaggle-scores.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: kaggle-scores
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BRANCH: kaggle-scores
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Kaggle gönderim listesini al
+        id: fetch
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "$KAGGLE_API_TOKEN" ]; then
+            echo "::notice::KAGGLE_API_TOKEN eklenmemiş, puanlar yenilenmedi."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          env -u KAGGLE_API_TOKEN pip install -q --require-hashes --only-binary :all: -r .github/kaggle/requirements.txt
+          kaggle competitions submissions rsna-knee-abnormality-detection -v --page-size 100 > "$RUNNER_TEMP/subs.csv"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.fetch.outputs.ok == 'true'
+        with:
+          ref: kaggle-scores
+          path: out
+      - name: Kartı üret ve değiştiyse kaydet
+        if: steps.fetch.outputs.ok == 'true'
+        run: |
+          python .github/kaggle/update_scores.py --csv "$RUNNER_TEMP/subs.csv" --out out
+          cd out
+          git add -A
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Kaggle puanlarını yenile"
+          git push -q origin HEAD:"$BRANCH"

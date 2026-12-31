@@ -1,5 +1,9 @@
 # RSNA W13 — Biyomedikal CV + Çoklu Ajan + Deployable Klinik Sistem
 
+[![Kaggle puan kartı: en iyi gizli ve açık puan, sürüm geçmişi](https://raw.githubusercontent.com/MurathEngineer/rsna/kaggle-scores/scores.svg)](https://github.com/MurathEngineer/rsna/tree/kaggle-scores)
+
+Kart Kaggle gönderim listesinden üretilir ([kod](.github/kaggle/update_scores.py)); son kontrol tarihi kartın altında yazar. Bütün gönderimler: [`kaggle-scores` dalı](https://github.com/MurathEngineer/rsna/tree/kaggle-scores).
+
 Bu proje, **SUBÜ BMM 517 (Doç. Dr. Ali Furkan Kamanlı)** biyomedikal yapay zekâ prensiplerini, önceki sürümlerdeki **V52–V60 MATOZ / Danışman Otoritesi** mimarisini ve **RSNA 2026 1. Sıra (Team Kangaroo)** ajan-tabanlı kanıt-öncelikli yaklaşımını tek bir **deploy edilebilir** mimaride birleştirir.
 
 ## 1. Hangi İki "CV" Katmanı Eklendi?
