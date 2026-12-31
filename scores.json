@@ -1,0 +1,159 @@
+{
+ "checked": "2026-12-31",
+ "submissions": [
+  {
+   "name": "V64 ChaOS ConvNeXt-Tiny",
+   "date": "2026-12-31",
+   "public": "0.955",
+   "private": "0.945",
+   "late": true
+  },
+  {
+   "name": "V64 ChaOS Tiny + Small",
+   "date": "2026-12-31",
+   "public": "0.956",
+   "private": "0.944",
+   "late": true
+  },
+  {
+   "name": "V63.0 Ablation Winner",
+   "date": "2026-12-22",
+   "public": "0.939",
+   "private": "0.927",
+   "late": true
+  },
+  {
+   "name": "V62.0 ConvNeXt MIL",
+   "date": "2026-12-17",
+   "public": "0.872",
+   "private": "0.867",
+   "late": true
+  },
+  {
+   "name": "V62 Sonnet",
+   "date": "2026-12-18",
+   "public": "0.859",
+   "private": "0.850",
+   "late": true
+  },
+  {
+   "name": "V61.5 Master",
+   "date": "2026-12-16",
+   "public": "0.787",
+   "private": "0.780",
+   "late": true
+  },
+  {
+   "name": "Final v40",
+   "date": "2026-10-23",
+   "public": "0.705",
+   "private": "0.685",
+   "late": true
+  },
+  {
+   "name": "Final v46",
+   "date": "2026-10-25",
+   "public": "0.712",
+   "private": "0.684",
+   "late": true
+  },
+  {
+   "name": "(açıklamasız)",
+   "date": "2026-10-27",
+   "public": "0.701",
+   "private": "0.683",
+   "late": true
+  },
+  {
+   "name": "Final v37",
+   "date": "2026-10-22",
+   "public": "0.705",
+   "private": "0.682",
+   "late": false
+  },
+  {
+   "name": "Final v47",
+   "date": "2026-10-25",
+   "public": "0.706",
+   "private": "0.679",
+   "late": true
+  },
+  {
+   "name": "Final v45",
+   "date": "2026-10-25",
+   "public": "0.708",
+   "private": "0.678",
+   "late": true
+  },
+  {
+   "name": "Final v30",
+   "date": "2026-10-21",
+   "public": "0.700",
+   "private": "0.677",
+   "late": false
+  },
+  {
+   "name": "Final v9",
+   "date": "2026-10-19",
+   "public": "0.679",
+   "private": "0.669",
+   "late": false
+  },
+  {
+   "name": "Final v35",
+   "date": "2026-10-22",
+   "public": "0.649",
+   "private": "0.610",
+   "late": false
+  },
+  {
+   "name": "Final v16",
+   "date": "2026-10-20",
+   "public": "0.631",
+   "private": "0.594",
+   "late": false
+  },
+  {
+   "name": "Final v18",
+   "date": "2026-10-20",
+   "public": "0.630",
+   "private": "0.594",
+   "late": false
+  },
+  {
+   "name": "Final v15",
+   "date": "2026-10-20",
+   "public": "0.631",
+   "private": "0.593",
+   "late": false
+  },
+  {
+   "name": "After EDA v10",
+   "date": "2026-10-18",
+   "public": "0.576",
+   "private": "0.561",
+   "late": false
+  },
+  {
+   "name": "Final v38",
+   "date": "2026-10-22",
+   "public": "0.560",
+   "private": "0.546",
+   "late": false
+  },
+  {
+   "name": "Final v5",
+   "date": "2026-10-18",
+   "public": "0.502",
+   "private": "0.512",
+   "late": false
+  },
+  {
+   "name": "Final v3",
+   "date": "2026-10-18",
+   "public": "0.500",
+   "private": "0.500",
+   "late": false
+  }
+ ]
+}
