@@ -2,6 +2,13 @@
  "checked": "2027-01-01",
  "submissions": [
   {
+   "name": "V66 CosmOS A-E, 3 views (3x ConvNeXt-Tiny + 2x EfficientNetV2-S, probability mean)",
+   "date": "2027-01-01",
+   "public": "0.969",
+   "private": "0.959",
+   "late": true
+  },
+  {
    "name": "V66 CosmOS A+B+C+D, 3 views (3x ConvNeXt-Tiny + EfficientNetV2-S, probability mean)",
    "date": "2027-01-01",
    "public": "0.969",
