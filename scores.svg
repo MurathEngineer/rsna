@@ -1,21 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="438" viewBox="0 0 760 438" role="img" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
-<title>Kaggle RSNA diz MR: en iyi gizli puan 0.945, açık puan 0.955</title>
+<title>Kaggle RSNA diz MR: en iyi gizli puan 0.958, açık puan 0.968</title>
 <style>.bg{fill:#fff;stroke:#d0d7de}.t{fill:#1f2328}.m{fill:#59636e}.a{fill:#0969da}.l{stroke:#d0d7de}.hl{fill:#ddf4ff}@media(prefers-color-scheme:dark){.bg{fill:#0d1117;stroke:#3d444d}.t{fill:#f0f6fc}.m{fill:#9198a1}.a{fill:#4493f8}.l{stroke:#3d444d}.hl{fill:#132339}}.n{font-variant-numeric:tabular-nums}</style>
 <rect class="bg" x=".5" y=".5" width="759" height="437" rx="10"/>
 <text class="m" x="28" y="38" font-size="14">Kaggle · RSNA 2026 diz MR yarışması · ölçü: macro ROC-AUC</text>
-<text class="a n" x="28" y="100" font-size="54" font-weight="700">0.945</text>
+<text class="a n" x="28" y="100" font-size="54" font-weight="700">0.958</text>
 <text class="m" x="28" y="124" font-size="14">en iyi gizli puan (private)</text>
-<text class="t n" x="250" y="100" font-size="34" font-weight="600">0.955</text>
+<text class="t n" x="250" y="100" font-size="34" font-weight="600">0.968</text>
 <text class="m" x="250" y="124" font-size="14">aynı gönderimin açık puanı (public)</text>
-<text class="t" x="28" y="154" font-size="15" font-weight="600">V64 ChaOS ConvNeXt-Tiny · 31.12.2026</text>
+<text class="t" x="28" y="154" font-size="15" font-weight="600">V66 CosmOS A+B (2x ConvNeXt-Tiny, probability mean) · 01.01.2027</text>
 <line class="l" x1="28" x2="732" y1="170" y2="170"/>
 <text class="m" x="36" y="192" font-size="13">Sürüm</text><text class="m" x="500" y="192" font-size="13" text-anchor="end">Tarih</text><text class="m" x="612" y="192" font-size="13" text-anchor="end">Açık</text><text class="m" x="724" y="192" font-size="13" text-anchor="end">Gizli</text>
 <rect class="hl" x="28" y="199" width="704" height="28" rx="5"/>
-<text class="t" x="36" y="218" font-size="14" font-weight="600">V64 ChaOS ConvNeXt-Tiny</text><text class="m n" x="500" y="218" font-size="14" text-anchor="end">31.12.2026</text><text class="t n" x="612" y="218" font-size="14" text-anchor="end" font-weight="600">0.955</text><text class="t n" x="724" y="218" font-size="14" text-anchor="end" font-weight="600">0.945</text>
-<text class="t" x="36" y="248" font-size="14" >V64 ChaOS Tiny + Small</text><text class="m n" x="500" y="248" font-size="14" text-anchor="end">31.12.2026</text><text class="t n" x="612" y="248" font-size="14" text-anchor="end" >0.956</text><text class="t n" x="724" y="248" font-size="14" text-anchor="end" >0.944</text>
-<text class="t" x="36" y="278" font-size="14" >W13 V63.0 Ablation Winner (AX1 3D IPP+SagZ+…</text><text class="m n" x="500" y="278" font-size="14" text-anchor="end">22.12.2026</text><text class="t n" x="612" y="278" font-size="14" text-anchor="end" >0.939</text><text class="t n" x="724" y="278" font-size="14" text-anchor="end" >0.927</text>
-<text class="t" x="36" y="308" font-size="14" >W13 V62.0 E2E Fine-Tuned ConvNeXt-Tiny + 12…</text><text class="m n" x="500" y="308" font-size="14" text-anchor="end">17.12.2026</text><text class="t n" x="612" y="308" font-size="14" text-anchor="end" >0.872</text><text class="t n" x="724" y="308" font-size="14" text-anchor="end" >0.867</text>
-<text class="t" x="36" y="338" font-size="14" >W13 V62 Sonnet (6-Sector IRIS Consensus: 2.…</text><text class="m n" x="500" y="338" font-size="14" text-anchor="end">18.12.2026</text><text class="t n" x="612" y="338" font-size="14" text-anchor="end" >0.859</text><text class="t n" x="724" y="338" font-size="14" text-anchor="end" >0.850</text>
-<text class="t" x="36" y="368" font-size="14" >W13 V61.5 Master (4-backbone + 1st-place so…</text><text class="m n" x="500" y="368" font-size="14" text-anchor="end">16.12.2026</text><text class="t n" x="612" y="368" font-size="14" text-anchor="end" >0.787</text><text class="t n" x="724" y="368" font-size="14" text-anchor="end" >0.780</text>
+<text class="t" x="36" y="218" font-size="14" font-weight="600">V66 CosmOS A+B (2x ConvNeXt-Tiny, probabili…</text><text class="m n" x="500" y="218" font-size="14" text-anchor="end">01.01.2027</text><text class="t n" x="612" y="218" font-size="14" text-anchor="end" font-weight="600">0.968</text><text class="t n" x="724" y="218" font-size="14" text-anchor="end" font-weight="600">0.958</text>
+<text class="t" x="36" y="248" font-size="14" >V66 CosmOS A (ConvNeXt-Tiny, single model)</text><text class="m n" x="500" y="248" font-size="14" text-anchor="end">31.12.2026</text><text class="t n" x="612" y="248" font-size="14" text-anchor="end" >0.967</text><text class="t n" x="724" y="248" font-size="14" text-anchor="end" >0.957</text>
+<text class="t" x="36" y="278" font-size="14" >V64 ChaOS ConvNeXt-Tiny</text><text class="m n" x="500" y="278" font-size="14" text-anchor="end">31.12.2026</text><text class="t n" x="612" y="278" font-size="14" text-anchor="end" >0.955</text><text class="t n" x="724" y="278" font-size="14" text-anchor="end" >0.945</text>
+<text class="t" x="36" y="308" font-size="14" >V64 ChaOS Tiny + Small</text><text class="m n" x="500" y="308" font-size="14" text-anchor="end">31.12.2026</text><text class="t n" x="612" y="308" font-size="14" text-anchor="end" >0.956</text><text class="t n" x="724" y="308" font-size="14" text-anchor="end" >0.944</text>
+<text class="t" x="36" y="338" font-size="14" >W13 V63.0 Ablation Winner (AX1 3D IPP+SagZ+…</text><text class="m n" x="500" y="338" font-size="14" text-anchor="end">22.12.2026</text><text class="t n" x="612" y="338" font-size="14" text-anchor="end" >0.939</text><text class="t n" x="724" y="338" font-size="14" text-anchor="end" >0.927</text>
+<text class="t" x="36" y="368" font-size="14" >W13 V62.0 E2E Fine-Tuned ConvNeXt-Tiny + 12…</text><text class="m n" x="500" y="368" font-size="14" text-anchor="end">17.12.2026</text><text class="t n" x="612" y="368" font-size="14" text-anchor="end" >0.872</text><text class="t n" x="724" y="368" font-size="14" text-anchor="end" >0.867</text>
 <text class="m" x="28" y="404" font-size="12.5">Geç gönderim: yarışma 22 Ekim 2026&#x27;da kapandı, puan resmî sıralamaya sayılmaz.</text>
-<text class="m" x="28" y="423" font-size="12.5">Puanlanmış 22 gönderimden en iyi 6 tanesi · son kontrol 31.12.2026</text></svg>
+<text class="m" x="28" y="423" font-size="12.5">Puanlanmış 24 gönderimden en iyi 6 tanesi · son kontrol 01.01.2027</text></svg>

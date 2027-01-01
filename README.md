@@ -2,10 +2,12 @@
 
 [RSNA 2026 diz MR yarışması](https://www.kaggle.com/competitions/rsna-knee-abnormality-detection), ölçü macro ROC-AUC. Geç gönderim: yarışma 22 Ekim 2026'da kapandı, puan resmî sıralamaya sayılmaz.
 
-Puanlanmış 22 gönderim, gizli puana göre sıralı. Son kontrol: 31.12.2026. Bu dal otomatik yazılır, elle düzenlemeyin.
+Puanlanmış 24 gönderim, gizli puana göre sıralı. Son kontrol: 01.01.2027. Bu dal otomatik yazılır, elle düzenlemeyin.
 
 | Sürüm | Tarih (UTC) | Açık puan | Gizli puan | Geç gönderim |
 |---|---|---|---|---|
+| V66 CosmOS A+B (2x ConvNeXt-Tiny, probability mean) | 01.01.2027 | 0.968 | 0.958 | evet |
+| V66 CosmOS A (ConvNeXt-Tiny, single model) | 31.12.2026 | 0.967 | 0.957 | evet |
 | V64 ChaOS ConvNeXt-Tiny | 31.12.2026 | 0.955 | 0.945 | evet |
 | V64 ChaOS Tiny + Small | 31.12.2026 | 0.956 | 0.944 | evet |
 | W13 V63.0 Ablation Winner (AX1 3D IPP+SagZ+TestLPS + AX2 Lossless 140mm FOV + AX3 9-Flags + AX4 3D ROI InBoxAttn + AX5/6 1-3-7-7 V56 + ConvNeXt-T & DenseNet-121 SWA) | 22.12.2026 | 0.939 | 0.927 | evet |

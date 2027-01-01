@@ -1,6 +1,20 @@
 {
- "checked": "2026-12-31",
+ "checked": "2027-01-01",
  "submissions": [
+  {
+   "name": "V66 CosmOS A+B (2x ConvNeXt-Tiny, probability mean)",
+   "date": "2027-01-01",
+   "public": "0.968",
+   "private": "0.958",
+   "late": true
+  },
+  {
+   "name": "V66 CosmOS A (ConvNeXt-Tiny, single model)",
+   "date": "2026-12-31",
+   "public": "0.967",
+   "private": "0.957",
+   "late": true
+  },
   {
    "name": "V64 ChaOS ConvNeXt-Tiny",
    "date": "2026-12-31",
